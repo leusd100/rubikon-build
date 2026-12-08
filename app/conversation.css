@@ -204,7 +204,7 @@
   .conversation-journey p { font-size: 14.5px; line-height: 1.5; }
   .conversation-lead { margin-top: 16px; }
   .conversation-contact { margin-top: 24px; }
-  .conversation:not(.conversation-no-journey) .conversation-channels { column-gap: 6px; }
+  .conversation:not(.conversation-no-journey) .conversation-channels { column-gap: 3px; }
   .conversation:not(.conversation-no-journey) .conversation-channels :is(.conversation-channels-label, .messenger-link) {
     font-size: 13px;
   }
