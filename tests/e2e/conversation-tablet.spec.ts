@@ -114,11 +114,13 @@ test('on a wide tablet the form still opens without obscuring the process', asyn
     .toBeLessThanOrEqual(1);
 });
 
-test('option A retains two aligned columns in both themes at 880 and 1032px', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile-chromium', 'explicit tablet viewport');
-  for (const width of [880, 1032]) {
-    await page.setViewportSize({ width, height: 1376 });
-    for (const theme of ['light', 'dark']) {
+for (const width of [880, 1032]) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`option A at ${width}px is two aligned columns in ${theme} theme`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === 'mobile-chromium', 'explicit tablet viewport');
+      await page.setViewportSize({ width, height: 1376 });
+      // Each test has one deterministic pre-navigation theme selection. Multiple init scripts
+      // in a single page would run in unspecified order and could hide real regressions.
       await page.addInitScript((selected) => localStorage.setItem('rubikon-theme', selected), theme);
       await page.goto('/', { waitUntil: 'load' });
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -133,6 +135,6 @@ test('option A retains two aligned columns in both themes at 880 and 1032px', as
       expect(Math.abs(boxes.journey.top - boxes.intro.top)).toBeLessThanOrEqual(2);
       expect(Math.abs(boxes.call.width - boxes.formToggle.width)).toBeLessThanOrEqual(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-    }
+    });
   }
-});
+}
