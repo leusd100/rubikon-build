@@ -28,8 +28,8 @@ async function through(theme: 'light' | 'dark', chunks: Uint8Array[]) {
   return out;
 }
 
-const html = (body: string) => new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(bytes(body).length) } });
-const request = (cookie?: string) => new Request('https://rubikonbuild.com/angary', cookie ? { headers: { Cookie: cookie } } : {});
+const html = (body: string) => new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(bytes(body).length), 'Cache-Control': 'no-store, must-revalidate' } });
+const request = (cookie?: string, path = '/angary') => new Request(`https://rubikonbuild.com${path}`, cookie ? { headers: { Cookie: cookie } } : {});
 
 describe('hero sources pointed at the stored theme', () => {
   it('a stored Dark drops the OS condition, a stored Light switches the dark sources off; each keeps its own media', async () => {
@@ -80,6 +80,31 @@ describe('the stored theme of a request', () => {
     }
   });
 
+  it('only rewrites the six pages that actually have theme-specific hero sources', async () => {
+    for (const path of [
+      '/angary', '/zernoskhovyshcha', '/metalokonstruktsii', '/betonni-roboty', '/pokrivelni-roboty', '/napryamky',
+      '/angary/', '/napryamky/?from=nav',
+    ]) {
+      const rewritten = withHeroThemeSources(request('rubikon-theme=dark', path), html(PAGE));
+      expect(await rewritten.text(), path).toBe(expected('dark'));
+    }
+    for (const path of ['/', '/pro-nas', '/yak-pratsyuiemo', '/polityka-konfidentsiinosti', '/api/leads', '/angary-preview']) {
+      const original = html(PAGE);
+      expect(withHeroThemeSources(request('rubikon-theme=dark', path), original), path).toBe(original);
+    }
+  });
+
+  it('first visit with legacy localStorage but without a cookie cannot be rewritten by the Worker', async () => {
+    // localStorage is invisible to the first HTTP request. THEME_INIT_SCRIPT creates the cookie
+    // after this response arrives; WebKit may fetch both hero variants on this one navigation.
+    const first = html(PAGE);
+    expect(withHeroThemeSources(request(), first)).toBe(first);
+    expect(await first.text()).toBe(PAGE);
+    // The next navigation carries the newly written cookie, so its HTML is theme-specific.
+    const second = withHeroThemeSources(request('rubikon-theme=dark'), html(PAGE));
+    expect(await second.text()).toBe(expected('dark'));
+  });
+
   it('rewrites the HTML only for a stored theme, and leaves any other response as it was', async () => {
     const none = html(PAGE);
     expect(withHeroThemeSources(request(), none)).toBe(none);
@@ -88,6 +113,7 @@ describe('the stored theme of a request', () => {
     const rewritten = withHeroThemeSources(request('rubikon-theme=dark'), html(PAGE));
     expect(rewritten.headers.get('Content-Length')).toBeNull();
     expect(rewritten.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(rewritten.headers.get('Cache-Control')).toBe('no-store, must-revalidate');
     expect(await rewritten.text()).toBe(expected('dark'));
   });
 });

@@ -26,6 +26,18 @@ const QUOTE = 0x22;
 const MAX_MEDIA = 512;
 const COOKIE = new RegExp(`(?:^|;\\s*)${THEME_COOKIE}=(light|dark)(?:;|$)`);
 
+/** Only these pages ship the stored-theme <picture> sources. HOME and /pro-nas use different media;
+ * touching their HTML creates no benefit and unnecessarily adds another streaming transform.
+ * Keep this list aligned with DirectionHeroImage and DirectionsHeroImageSequence usage. */
+const THEMED_HERO_ROUTES = new Set([
+  '/angary',
+  '/zernoskhovyshcha',
+  '/metalokonstruktsii',
+  '/betonni-roboty',
+  '/pokrivelni-roboty',
+  '/napryamky',
+]);
+
 /** The theme a request's cookie stores, or null for System (no cookie, or a value that is neither light nor dark) */
 export function storedThemeOf(request: Request): StoredTheme | null {
   const match = COOKIE.exec(request.headers.get('Cookie') ?? '');
@@ -76,6 +88,10 @@ export function withHeroThemeSources(request: Request, response: Response) {
   const theme = storedThemeOf(request);
   const type = response.headers.get('Content-Type') ?? '';
   if (!theme || !response.body || !type.toLowerCase().startsWith('text/html')) return response;
+  // Do not stream-transform unrelated HTML or API responses when a visitor has a theme cookie.
+  // Match the URL pathname only (not its query string), tolerating a trailing slash.
+  const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+  if (!THEMED_HERO_ROUTES.has(pathname)) return response;
 
   const headers = new Headers(response.headers);
   // the body grows by the media each source keeps in data-dark

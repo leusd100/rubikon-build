@@ -50,3 +50,34 @@ for (const viewport of [
     });
   }
 }
+
+/** Migration case: existing visitors have localStorage but no theme cookie yet.
+ * The first response cannot be personalized by the Worker, but the head script must create
+ * the cookie and the NEXT navigation should request only the chosen hero image. */
+test('legacy stored theme primes the cookie on first visit, then WebKit downloads one hero', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'WebKit preload scanner regression');
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.addInitScript(() => localStorage.setItem('rubikon-theme', 'dark'));
+  await allowPlainHttpInWebKit(page);
+
+  // The first HTTP request has no cookie; do not assert one image on this migration-only visit.
+  await page.goto('/angary', { waitUntil: 'load' });
+  await expect.poll(async () => (await page.context().cookies()).find((cookie) => cookie.name === 'rubikon-theme')?.value).toBe('dark');
+
+  const requests: string[] = [];
+  const record = (request: { url(): string }) => {
+    if (/\/media-responsive\/direction-hero-[^/?#]+/.test(request.url())) requests.push(request.url());
+  };
+  page.on('request', record);
+  await page.goto('/metalokonstruktsii', { waitUntil: 'load' });
+  const image = page.locator('.direction-hero-image').first();
+  await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  await page.waitForLoadState('networkidle');
+  page.off('request', record);
+  const shown = await image.evaluate((node: HTMLImageElement) => node.currentSrc);
+  expect(requests, 'one hero request on the next navigation').toHaveLength(1);
+  expect(shown).toBe(requests[0]);
+  expect(shown).toMatch(/blue-hour|-dark-/);
+});

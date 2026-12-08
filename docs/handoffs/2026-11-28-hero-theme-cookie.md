@@ -35,3 +35,11 @@
 ## Відкрите
 - Власнику: текст абзацу в політиці і чи міняти `privacyVersion`.
 - Перевірка на справжньому iPhone після deploy: Web Inspector → Network, тема ≠ системна.
+
+## Targeted owner review follow-up · 08.12.2026
+
+- The new byte-stream HTML rewrite is limited to the six routes with theme-dependent `<picture>` sources, including trailing-slash URL forms; HOME, /pro-nas, other pages and APIs pass through unchanged. This narrows the transform's reach, without changing media logic.
+- Legacy visitor **first navigation**: localStorage may already contain light/dark while the new cookie is absent. The Worker cannot read localStorage from the initial HTTP request, so that first WebKit navigation **may still fetch two hero files**. The head script writes the cookie; subsequent navigation benefits from the fix. Cookie-disabled browsers retain the existing fallback.
+- Added unit coverage for all six routes, excluded routes, no-cookie → cookie transition, and preservation of `Cache-Control` / `Content-Type` / removal of stale `Content-Length`. The header test checks **preservation** of `no-store` when present, **not** whether an external deployment sets it; production previously returned `no-store, must-revalidate`.
+- Added WebKit E2E for migration (first visit only localStorage, next page with cookie). The original both-theme / both-viewport test matrix remains.
+- This is PR-only. No change to `company.privacyVersion`, no deployment or visual baseline update. Physical iPhone Safari still needs checking after owner-approved release.
