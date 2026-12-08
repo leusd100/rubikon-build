@@ -729,3 +729,33 @@ for (const route of routes.filter(route => route !== '/')) {
 }
 
 });
+
+
+test('HOME mobile hero keeps the server picture node across hydration', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile-chromium', 'explicit 390px viewport once');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const tracked = window as Window & { __homePosterRemounts?: number };
+    tracked.__homePosterRemounts = 0;
+    // This runs before app hydration, so replacing the server <picture> cannot escape the test.
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const removed of record.removedNodes) {
+          if (!(removed instanceof Element)) continue;
+          if ((removed.matches('picture') && removed.querySelector('img.direction-hero-poster'))
+            || removed.querySelector('picture img.direction-hero-poster')) {
+            tracked.__homePosterRemounts! += 1;
+          }
+        }
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const picture = page.locator('.hv2-hero .hero-media picture');
+  await expect(picture).toHaveCount(1);
+  const still = picture.locator('img.hv2-hero-still');
+  await expect(still).toBeVisible();
+  await expect.poll(() => still.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('.hero video')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as Window & { __homePosterRemounts?: number }).__homePosterRemounts)).toBe(0);
+});

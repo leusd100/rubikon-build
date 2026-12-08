@@ -8,6 +8,10 @@ import { useViewportVariant } from '../../hooks/useViewportVariant';
 
 // HOME v2. Desktop and tablet keep the existing footage; ≤760 px gets one still instead of the 2.6 MB
 // phone montage. Owner selected photo A, «Каркас і простір», on 03.11.
+// Keep the SAME <picture>/<img> DOM node from SSR through hydration on a phone.
+// Before this experiment the server rendered DirectionHeroVideo's responsive poster, then the client
+// replaced it with a new img.hv2-hero-still. That remount could register a late image LCP
+// candidate even when the responsive file was already fetched; verify LCP before/after in PSI.
 // This is a generated illustration, not a completed RUBIKON project. HOME keeps «Ілюстрація».
 const STATIC_QUERY = '(max-width: 760px)';
 export const HERO_STATIC_SRC = '/media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp';
@@ -33,42 +37,24 @@ function subscribe(onChange: () => void) {
 
 export function HomeV2HeroMedia() {
   const { variant, hasResolvedViewport } = useViewportVariant();
-  // Server snapshot = not static: the SSR markup is the video component, whose ≤760 poster IS the still,
-  // so a phone selects the same responsive source before and after hydration. The preload must use that
-  // srcset too: a fixed 752w preload made DPR-1 phones fetch both 752w and 480w on the first visit.
+  // The server does not know the viewport: SSR always produces the responsive poster <picture>.
+  // Keep its node and the same srcset/preload across hydration on ≤760px. The videos are not
+  // mounted there; tablet/desktop footage only appears after the viewport is known.
   const isStatic = useSyncExternalStore(subscribe, () => window.matchMedia(STATIC_QUERY).matches, () => false);
-
-  if (isStatic) {
-    return (
-      <img
-        className="direction-hero-poster hv2-hero-still"
-        src={HERO_STATIC_SRC}
-        srcSet={HERO_STATIC_SRCSET}
-        sizes="100vw"
-        width={1024}
-        height={1536}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      />
-    );
-  }
-
-  const tablet = variant === 'tablet';
+  const tablet = !isStatic && variant === 'tablet';
   return (
     <DirectionHeroVideo
-      key={`${variant}-${hasResolvedViewport}`}
+      key={tablet && hasResolvedViewport ? 'home-tablet' : 'home-default'}
       sources={tablet ? ['/media/about/home-tablet-montage-v3.mp4'] : desktopSources}
       poster={tablet ? '/media/about/home-tablet-poster.webp' : '/media/about/straight-line-poster.webp'}
+      posterClassName="hv2-hero-still"
       mobilePoster={HERO_STATIC_SRC}
       mobilePosterSrcSet={HERO_STATIC_SRCSET}
       mobilePosterSizes="100vw"
       clipDurationMs={2500}
       fadeDurationMs={800}
       loopSingleSource
+      omitVideoUntilEnabled
       videoMediaQuery={hasResolvedViewport ? '(min-width: 761px)' : '(min-width: 99999px)'}
     />
   );

@@ -7,6 +7,7 @@ import { useHeroControlPlacement } from './useHeroControlPlacement';
 type DirectionHeroVideoProps = {
   sources: string[];
   poster: string;
+  posterClassName?: string;
   mobilePoster: string;
   mobilePosterSrcSet?: string;
   mobilePosterSizes?: string;
@@ -18,6 +19,8 @@ type DirectionHeroVideoProps = {
   loopSingleSource?: boolean;
   playbackRate?: number;
   videoMediaQuery?: string;
+  /** HOME only: preserve its SSR poster on phones without mounting unused video nodes. */
+  omitVideoUntilEnabled?: boolean;
 };
 
 const DEFAULT_FADE_DURATION_MS = 1100;
@@ -25,6 +28,7 @@ const DEFAULT_FADE_DURATION_MS = 1100;
 export function DirectionHeroVideo({
   sources,
   poster,
+  posterClassName,
   mobilePoster,
   mobilePosterSrcSet,
   mobilePosterSizes,
@@ -36,6 +40,7 @@ export function DirectionHeroVideo({
   loopSingleSource = true,
   playbackRate = 1,
   videoMediaQuery = '(min-width: 761px)',
+  omitVideoUntilEnabled = false,
 }: Readonly<DirectionHeroVideoProps>) {
   // on a computer the pause / play stands on the line of the hero's buttons, clear of the cookie strip (08.10)
   const placeControl = useHeroControlPlacement();
@@ -51,7 +56,9 @@ export function DirectionHeroVideo({
   const sourceKey = sources.join('|');
   const { isVisible, shouldLoadMedia } = useDeferredMedia(observationRef, {
     fallbackDelayMs: 450,
-    observeKey: sourceKey,
+    // HOME's video nodes are intentionally absent until its media query matches; reattach the
+    // visibility observer once the first video node actually mounts.
+    observeKey: omitVideoUntilEnabled ? `${sourceKey}:${canUseVideo}` : sourceKey,
   });
   // Attached once loaded and kept: out of sight the clips only pause. Taking the source away on the way down and giving it
   // back on the way up reloaded the clip from its start, and the hero showed its bare ground until the first frame
@@ -171,7 +178,7 @@ export function DirectionHeroVideo({
         <source media={mobilePosterMediaQuery} srcSet={mobilePosterSrcSet ?? mobilePoster} sizes={mobilePosterSizes} />
         <img
           aria-hidden="true"
-          className={`direction-hero-poster${hasStartedPlayback && shouldAttachVideo ? ' is-hidden' : ''}`}
+          className={`direction-hero-poster${posterClassName ? ` ${posterClassName}` : ''}${hasStartedPlayback && shouldAttachVideo ? ' is-hidden' : ''}`}
           src={poster}
           alt=""
           loading="eager"
@@ -188,7 +195,7 @@ export function DirectionHeroVideo({
           <span className="hero-video-control-icon" aria-hidden="true" />
         </button>
       )}
-      {sources.map((source, index) => (
+      {(!omitVideoUntilEnabled || canUseVideo) && sources.map((source, index) => (
         <video
           key={source}
           ref={(video) => {
