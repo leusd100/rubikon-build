@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 // Responsive contact composition: narrow tablet = centered editorial list;
-// wide tablet = call/form on the left, process on the right, not a long left-only stack.
+// wide tablet = call and process in two columns, with a full-width form below.
 // The shared block also appears on pages with no journey and must stay one column there.
 for (const width of [768, 820, 860, 861, 880, 900, 960, 961, 1024, 1032, 1180]) {
   test(`conversation at ${width}px uses its intended tablet composition`, async ({ page }, testInfo) => {
@@ -48,8 +48,9 @@ for (const width of [768, 820, 860, 861, 880, 900, 960, 961, 1024, 1032, 1180]) 
     } else {
       expect(result.journey.left, 'wide tablet journey is right of the call').toBeGreaterThan(result.intro.right + 12);
       expect(Math.abs(result.journey.top - result.intro.top), 'columns share the same top edge').toBeLessThanOrEqual(2);
-      expect(Math.abs(result.form.left - result.intro.left), 'form stays with the call').toBeLessThanOrEqual(2);
-      expect(result.form.right, 'form stays in the left column').toBeLessThanOrEqual(result.intro.right + 2);
+      expect(result.form.top).toBeGreaterThanOrEqual(Math.max(result.intro.bottom, result.journey.bottom) - 1);
+      expect(result.form.left).toBeCloseTo(result.intro.left, 0);
+      expect(result.form.right).toBeCloseTo(result.journey.right, 0);
     }
 
     // Both calls to action use the available column width, rather than a 520px
@@ -100,19 +101,42 @@ test('tablet page without journey remains a single-column inquiry', async ({ pag
   expect(Math.abs(form.left - intro.left)).toBeLessThanOrEqual(2);
 });
 
-test('on a wide tablet the form still opens without obscuring the process', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile-chromium', 'explicit tablet viewport');
-  await page.setViewportSize({ width: 1032, height: 1376 });
-  await page.goto('/', { waitUntil: 'load' });
-  const toggle = page.locator('#inquiry .conversation-form-toggle');
-  const journey = page.locator('#inquiry .conversation-journey');
-  await expect(toggle).toBeVisible();
-  await toggle.click();
-  await expect(page.locator('#inquiry form.inquiry-form')).toBeVisible();
-  await expect(journey).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
-    .toBeLessThanOrEqual(1);
-});
+for (const [width, height] of [[861, 1000], [880, 1376], [900, 1440], [960, 1536], [1024, 768], [1024, 1366], [1032, 1376], [1080, 810], [1133, 744], [1180, 820]]) {
+  test(`the form spans both columns at ${width}×${height}`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile-chromium', 'explicit tablet viewport');
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'load' });
+    const toggle = page.locator('#inquiry .conversation-form-toggle');
+    const journey = page.locator('#inquiry .conversation-journey');
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    const form = page.locator('#inquiry form.inquiry-form');
+    await expect(form).toBeVisible();
+    await expect(journey).toBeVisible();
+    const geometry = await form.evaluate((element) => {
+      const formBox = element.getBoundingClientRect();
+      const grid = element.closest('.conversation-grid')!;
+      const journeyBox = grid.querySelector('.conversation-journey-wrap')!.getBoundingClientRect();
+      const channels = [...element.querySelectorAll('.inquiry-choice label > span')].map((channel) =>
+        channel.getBoundingClientRect(),
+      );
+      return {
+        formWidth: formBox.width,
+        gridWidth: grid.getBoundingClientRect().width,
+        formTop: formBox.top,
+        journeyBottom: journeyBox.bottom,
+        channelsFit: channels.length === 4 && channels.every((channel) =>
+          channel.right <= formBox.right && Math.abs(channel.top - channels[0].top) < 1,
+        ),
+      };
+    });
+    expect(geometry.formWidth).toBeCloseTo(geometry.gridWidth, 0);
+    expect(geometry.formTop).toBeGreaterThanOrEqual(geometry.journeyBottom - 1);
+    expect(geometry.channelsFit).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+      .toBeLessThanOrEqual(1);
+  });
+}
 
 for (const width of [880, 1032]) {
   for (const theme of ['light', 'dark'] as const) {
@@ -127,13 +151,13 @@ for (const width of [880, 1032]) {
       const boxes = await page.locator('#inquiry .conversation-grid').evaluate((grid) => {
         const intro = grid.querySelector('.conversation-intro')!.getBoundingClientRect();
         const journey = grid.querySelector('.conversation-journey-wrap')!.getBoundingClientRect();
-        const call = grid.querySelector('.conversation-call')!.getBoundingClientRect();
         const formToggle = grid.querySelector('.conversation-form-toggle')!.getBoundingClientRect();
-        return { intro: intro.toJSON(), journey: journey.toJSON(), call: call.toJSON(), formToggle: formToggle.toJSON() };
+        return { intro: intro.toJSON(), journey: journey.toJSON(), grid: grid.getBoundingClientRect().toJSON(), formToggle: formToggle.toJSON() };
       });
       expect(boxes.journey.left, `${width}px ${theme}: journey is on the right`).toBeGreaterThan(boxes.intro.right + 12);
       expect(Math.abs(boxes.journey.top - boxes.intro.top)).toBeLessThanOrEqual(2);
-      expect(Math.abs(boxes.call.width - boxes.formToggle.width)).toBeLessThanOrEqual(2);
+      expect(boxes.formToggle.width).toBeCloseTo(boxes.grid.width, 0);
+      expect(boxes.formToggle.top).toBeGreaterThanOrEqual(boxes.journey.bottom - 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     });
   }

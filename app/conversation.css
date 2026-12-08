@@ -179,19 +179,22 @@
 }
 
 /* Option A — 48/52 editorial columns from 861px, including 880/960px tablets.
-   Left: headline, contact actions, form toggle. Right: four numbered stages.
+   Contacts and stages share the first row. The inquiry spans both columns below.
    Unlike the previous 961px cutoff, a mid-width iPad no longer leaves a blank
    right half. The narrow and no-journey layouts remain separate. */
 @media (min-width: 861px) and (max-width: 1180px) {
   .conversation:not(.conversation-no-journey) .conversation-grid {
     grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
-    grid-template-areas: "intro journey" "form journey";
-    grid-template-rows: auto 1fr;
+    grid-template-areas: "intro journey" "form form";
+    grid-template-rows: auto auto;
     column-gap: clamp(24px, 3vw, 40px);
     row-gap: 20px;
   }
   .conversation:not(.conversation-no-journey) .conversation-journey-wrap {
     max-width: none;
+  }
+  :root[data-theme] .conversation:not(.conversation-no-journey) .conversation-form-toggle {
+    width: 100%;
   }
   .conversation-journey { margin-top: 12px; }
   .conversation-journey li:nth-child(n) {
