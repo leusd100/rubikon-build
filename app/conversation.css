@@ -188,7 +188,6 @@
     grid-template-areas: "intro journey" "form form";
     grid-template-rows: auto auto;
     column-gap: clamp(24px, 3vw, 40px);
-    row-gap: 20px;
   }
   .conversation:not(.conversation-no-journey) .conversation-journey-wrap {
     max-width: none;
