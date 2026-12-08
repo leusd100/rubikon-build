@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { stubTurnstile } from './turnstile.helpers';
 
@@ -122,22 +120,12 @@ for (const viewport of viewports) {
       await expectStableScreenshot(page.locator('#real-object'), `homepage-real-object-${viewport.name}.png`);
     });
 
-    test('homepage inquiry form', async ({ page }, testInfo) => {
+    test('homepage inquiry form', async ({ page }) => {
       await preparePage(page, '/');
-      try {
-        await expectStableScreenshot(
-          page.locator('#inquiry .conversation-grid'),
-          `homepage-inquiry-${viewport.name}.png`,
-        );
-      } catch (error) {
-        if (process.env.GITHUB_ACTIONS === 'true' && viewport.name === 'tablet-768' && testInfo.retry === 0) {
-          const snapshot = await readFile(testInfo.outputPath('homepage-inquiry-tablet-768-actual.png'));
-          const chunks = snapshot.toString('base64').match(/.{1,2048}/g)!;
-          console.log(`PR340_PNG_SHA256 ${createHash('sha256').update(snapshot).digest('hex')} ${chunks.length}`);
-          chunks.forEach((chunk, index) => console.log(`PR340_PNG_PART ${index} ${chunk}`));
-        }
-        throw error;
-      }
+      await expectStableScreenshot(
+        page.locator('#inquiry .conversation-grid'),
+        `homepage-inquiry-${viewport.name}.png`,
+      );
     });
 
     test('directions hub list', async ({ page }) => {
