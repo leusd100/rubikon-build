@@ -53,16 +53,19 @@ for (const width of [768, 820, 860, 861, 880, 900, 960, 961, 1024, 1032, 1180]) 
       expect(result.form.right).toBeCloseTo(result.journey.right, 0);
     }
 
-    // Both calls to action use the available column width, rather than a 520px
-    // fixed-width button floating against a large empty area.
     const sizes = await page.locator('#inquiry').evaluate((section) => {
       const contact = section.querySelector('.conversation-contact')!.getBoundingClientRect();
       const primary = section.querySelector('.conversation-call')!.getBoundingClientRect();
       const formToggle = section.querySelector('.conversation-form-toggle')!.getBoundingClientRect();
       return { contact: contact.width, primary: primary.width, formToggle: formToggle.width };
     });
-    expect(Math.abs(sizes.primary - sizes.formToggle), 'phone and form CTAs have matching widths').toBeLessThanOrEqual(2);
-    if (width <= 860) expect(sizes.primary, 'narrow tablet CTA uses its available width').toBeGreaterThan(600);
+    expect(Math.abs(sizes.primary - sizes.contact), 'phone CTA fills the contact block').toBeLessThanOrEqual(1);
+    if (width <= 860) {
+      expect(Math.abs(sizes.primary - sizes.formToggle), 'narrow tablet CTAs have matching widths').toBeLessThanOrEqual(2);
+      expect(sizes.primary, 'narrow tablet CTA uses its available width').toBeGreaterThan(600);
+    } else {
+      expect(Math.abs(sizes.formToggle - result.grid.width), 'wide tablet form CTA spans both columns').toBeLessThanOrEqual(1);
+    }
 
     await expect(page.locator('#inquiry .conversation-form-toggle')).toBeVisible();
     await expect(page.locator('#inquiry .conversation-journey-toggle')).toBeHidden();
