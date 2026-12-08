@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Responsive contact composition: narrow tablet = centered editorial list;
 // wide tablet = call/form on the left, process on the right, not a long left-only stack.
 // The shared block also appears on pages with no journey and must stay one column there.
-for (const width of [768, 820, 960, 961, 1024, 1032, 1180]) {
+for (const width of [768, 820, 860, 861, 880, 900, 960, 961, 1024, 1032, 1180]) {
   test(`conversation at ${width}px uses its intended tablet composition`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === 'mobile-chromium', 'explicit widths under desktop-chromium');
     await page.setViewportSize({ width, height: 1024 });
@@ -33,7 +33,7 @@ for (const width of [768, 820, 960, 961, 1024, 1032, 1180]) {
       const row = result.rows[index];
       expect(row.titleLeft, 'title is after the step number').toBeGreaterThan(row.numberLeft + 25);
       if (index) expect(row.top, 'steps are sequential rows').toBeGreaterThanOrEqual(result.rows[index - 1].bottom - 1);
-      if (width <= 960) {
+      if (width <= 860) {
         expect(row.detailLeft, 'description uses its own wide column on narrow tablets')
           .toBeGreaterThan(row.titleLeft + 100);
       } else {
@@ -42,7 +42,7 @@ for (const width of [768, 820, 960, 961, 1024, 1032, 1180]) {
       }
     }
 
-    if (width <= 960) {
+    if (width <= 860) {
       expect(result.journey.top, 'narrow tablet steps follow form').toBeGreaterThanOrEqual(result.form.bottom - 1);
       expect(result.journey.left, 'narrow tablet steps align to intro').toBeCloseTo(result.intro.left, 0);
     } else {
@@ -51,6 +51,17 @@ for (const width of [768, 820, 960, 961, 1024, 1032, 1180]) {
       expect(Math.abs(result.form.left - result.intro.left), 'form stays with the call').toBeLessThanOrEqual(2);
       expect(result.form.right, 'form stays in the left column').toBeLessThanOrEqual(result.intro.right + 2);
     }
+
+    // Both calls to action use the available column width, rather than a 520px
+    // fixed-width button floating against a large empty area.
+    const sizes = await page.locator('#inquiry').evaluate((section) => {
+      const contact = section.querySelector('.conversation-contact')!.getBoundingClientRect();
+      const primary = section.querySelector('.conversation-call')!.getBoundingClientRect();
+      const formToggle = section.querySelector('.conversation-form-toggle')!.getBoundingClientRect();
+      return { contact: contact.width, primary: primary.width, formToggle: formToggle.width };
+    });
+    expect(Math.abs(sizes.primary - sizes.formToggle), 'phone and form CTAs have matching widths').toBeLessThanOrEqual(2);
+    if (width <= 860) expect(sizes.primary, 'narrow tablet CTA uses its available width').toBeGreaterThan(600);
 
     await expect(page.locator('#inquiry .conversation-form-toggle')).toBeVisible();
     await expect(page.locator('#inquiry .conversation-journey-toggle')).toBeHidden();
@@ -101,4 +112,27 @@ test('on a wide tablet the form still opens without obscuring the process', asyn
   await expect(journey).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
     .toBeLessThanOrEqual(1);
+});
+
+test('option A retains two aligned columns in both themes at 880 and 1032px', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile-chromium', 'explicit tablet viewport');
+  for (const width of [880, 1032]) {
+    await page.setViewportSize({ width, height: 1376 });
+    for (const theme of ['light', 'dark']) {
+      await page.addInitScript((selected) => localStorage.setItem('rubikon-theme', selected), theme);
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const boxes = await page.locator('#inquiry .conversation-grid').evaluate((grid) => {
+        const intro = grid.querySelector('.conversation-intro')!.getBoundingClientRect();
+        const journey = grid.querySelector('.conversation-journey-wrap')!.getBoundingClientRect();
+        const call = grid.querySelector('.conversation-call')!.getBoundingClientRect();
+        const formToggle = grid.querySelector('.conversation-form-toggle')!.getBoundingClientRect();
+        return { intro: intro.toJSON(), journey: journey.toJSON(), call: call.toJSON(), formToggle: formToggle.toJSON() };
+      });
+      expect(boxes.journey.left, `${width}px ${theme}: journey is on the right`).toBeGreaterThan(boxes.intro.right + 12);
+      expect(Math.abs(boxes.journey.top - boxes.intro.top)).toBeLessThanOrEqual(2);
+      expect(Math.abs(boxes.call.width - boxes.formToggle.width)).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  }
 });

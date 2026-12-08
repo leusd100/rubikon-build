@@ -163,26 +163,32 @@
   .conversation-journey p { margin: 0; line-height: 1.55; }
 }
 
-/* 761–960px: one readable column, centered rather than stranded at the left edge.
-   Leave phone ≤760px and the full desktop layout ≥1181px unchanged. */
-@media (min-width: 761px) and (max-width: 960px) {
+/* Narrow tablets: one balanced, centered column, without the former 520px CTA
+   sitting at the far left of a nearly full-width sheet. No change to phone <=760px. */
+@media (min-width: 761px) and (max-width: 860px) {
   .conversation:not(.conversation-no-journey) .conversation-grid {
     max-width: 760px;
     margin-inline: auto;
   }
+  .conversation:not(.conversation-no-journey) .conversation-contact {
+    width: min(100%, 680px);
+  }
+  :root[data-theme] .conversation:not(.conversation-no-journey) .conversation-form-toggle {
+    width: min(100%, 680px);
+  }
 }
 
-/* 961–1180px: the actual tablet composition. A left contact column and a right
-   process column share the top edge; the folded form CTA remains with the call.
-   This avoids a tall mostly empty right half on 1024/1032px iPad Pro, while
-   preserving the single-column design on narrower tablets. */
-@media (min-width: 961px) and (max-width: 1180px) {
+/* Option A — 48/52 editorial columns from 861px, including 880/960px tablets.
+   Left: headline, contact actions, form toggle. Right: four numbered stages.
+   Unlike the previous 961px cutoff, a mid-width iPad no longer leaves a blank
+   right half. The narrow and no-journey layouts remain separate. */
+@media (min-width: 861px) and (max-width: 1180px) {
   .conversation:not(.conversation-no-journey) .conversation-grid {
     grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
     grid-template-areas: "intro journey" "form journey";
     grid-template-rows: auto 1fr;
-    column-gap: clamp(28px, 3.4vw, 44px);
-    row-gap: 22px;
+    column-gap: clamp(24px, 3vw, 40px);
+    row-gap: 20px;
   }
   .conversation:not(.conversation-no-journey) .conversation-journey-wrap {
     max-width: none;
