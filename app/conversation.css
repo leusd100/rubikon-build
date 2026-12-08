@@ -133,6 +133,36 @@
   .conversation-grid { grid-template-columns: 1fr; grid-template-areas: "intro" "form" "journey"; row-gap: 40px; }
   .conversation-journey-wrap { max-width: none; }
 }
+/* Tablet (761–1180): a legible editorial sequence, not four cramped half-width cards.
+   The phone's disclosure and the desktop's 2×2 title block are unchanged.
+   Numbers | step titles | descriptions line up in four compact rows. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .conversation-journey-wrap { max-width: 860px; }
+  .conversation-journey {
+    display: block;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--color-border-strong);
+  }
+  .conversation-journey li:nth-child(n) {
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    padding: 18px 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .conversation-journey li > div {
+    display: grid;
+    grid-template-columns: minmax(176px, .85fr) minmax(0, 1.5fr);
+    align-items: start;
+    gap: 18px;
+    min-width: 0;
+  }
+  .conversation-journey h3 { margin: 0; }
+  .conversation-journey p { margin: 0; line-height: 1.55; }
+}
+
 /* Every page its own part of the survey, so the form does not read as one stamped picture (owner 01.11). The size grows with
    the screen and the offset stays inside the picture's 1800×1100 */
 @media (min-width: 1181px) {
