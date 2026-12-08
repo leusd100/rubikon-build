@@ -163,6 +163,43 @@
   .conversation-journey p { margin: 0; line-height: 1.55; }
 }
 
+/* 761–960px: one readable column, centered rather than stranded at the left edge.
+   Leave phone ≤760px and the full desktop layout ≥1181px unchanged. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .conversation:not(.conversation-no-journey) .conversation-grid {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
+
+/* 961–1180px: the actual tablet composition. A left contact column and a right
+   process column share the top edge; the folded form CTA remains with the call.
+   This avoids a tall mostly empty right half on 1024/1032px iPad Pro, while
+   preserving the single-column design on narrower tablets. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .conversation:not(.conversation-no-journey) .conversation-grid {
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+    grid-template-areas: "intro journey" "form journey";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(28px, 3.4vw, 44px);
+    row-gap: 22px;
+  }
+  .conversation:not(.conversation-no-journey) .conversation-journey-wrap {
+    max-width: none;
+  }
+  .conversation-journey { margin-top: 12px; }
+  .conversation-journey li:nth-child(n) {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    padding: 13px 0;
+  }
+  .conversation-journey li > div { display: block; }
+  .conversation-journey h3 { margin-bottom: 5px; }
+  .conversation-journey p { font-size: 14.5px; line-height: 1.5; }
+  .conversation-lead { margin-top: 16px; }
+  .conversation-contact { margin-top: 24px; }
+}
+
 /* Every page its own part of the survey, so the form does not read as one stamped picture (owner 01.11). The size grows with
    the screen and the offset stays inside the picture's 1800×1100 */
 @media (min-width: 1181px) {
