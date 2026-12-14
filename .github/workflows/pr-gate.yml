@@ -25,6 +25,7 @@ jobs:
     outputs:
       planner: ${{ steps.changes.outputs.planner }}
       inquiry: ${{ steps.changes.outputs.inquiry }}
+      service_pages: ${{ steps.changes.outputs.service_pages }}
       leads: ${{ steps.changes.outputs.leads }}
       configurator: ${{ steps.changes.outputs.configurator }}
       visual: ${{ steps.changes.outputs.visual }}
@@ -50,6 +51,7 @@ jobs:
 
   fast:
     name: Fast Gate
+    needs: classify
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -82,6 +84,10 @@ jobs:
 
       - name: Critical desktop/mobile routes and mocked lead submit
         run: pnpm test:e2e:critical
+
+      - name: Check privacy policy and 404 layouts
+        if: needs.classify.outputs.service_pages == 'true'
+        run: pnpm exec playwright test --project=desktop-chromium --project=mobile-chromium tests/e2e/service-pages.spec.ts
 
       - name: Upload Fast Gate diagnostics
         if: failure()

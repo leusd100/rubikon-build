@@ -32,6 +32,11 @@ export function classifyChanges(files) {
     exact(['app/data/grainPage.ts', 'app/data/grainPlannerPresentation.ts', 'app/globals.css', 'app/layout.tsx']),
   );
 
+  const servicePages = infrastructure || matches(
+    prefix(['app/polityka-konfidentsiinosti/']),
+    exact(['app/not-found.tsx', 'app/globals.css', 'app/layout.tsx', 'tests/e2e/service-pages.spec.ts']),
+  );
+
   const inquiry = infrastructure || matches(
     prefix(['app/components/inquiry/', 'app/lib/inquiry/']),
     exact([
@@ -39,6 +44,7 @@ export function classifyChanges(files) {
       'app/data/conversation.ts',
       'app/conversation.css',
       'app/components/ProjectInquiryForm.tsx',
+      'tests/e2e/conversation-tablet.spec.ts',
       'tests/e2e/form.spec.ts',
       'tests/e2e/consent.spec.ts',
       'tests/e2e/analytics-consent.spec.ts',
@@ -89,12 +95,13 @@ export function classifyChanges(files) {
   return {
     planner,
     inquiry,
+    service_pages: servicePages,
     leads,
     configurator,
     visual,
     wide_visual: wideVisual,
     brand_visual: brandVisual,
-    risk_any: planner || inquiry || leads || configurator || visual,
+    risk_any: servicePages || planner || inquiry || leads || configurator || visual,
   };
 
 }

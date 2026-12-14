@@ -91,8 +91,12 @@ rationale; actual values are never committed to this repo.
 |---|---|---|
 | `DB` | D1 database | `leads`, `lead_submit_log`, `lead_notify_failures` tables |
 | `IP_HASH_SALT` | Secret | Salts the rate-limit IP hash — the raw IP is never stored |
+| `TURNSTILE_SECRET` | Secret | Verifies the form challenge on the server. A missing secret causes HTTP 500. |
 | `TELEGRAM_BOT_TOKEN` | Secret | Sends new-lead notifications |
 | `TELEGRAM_CHAT_ID` | Secret | Where those notifications are sent |
+
+For the read-only D1 inbox, missing Telegram alerts and consent-aware GA4 checks, see the
+[lead reconciliation guide](docs/operations/lead-reconciliation.md).
 
 ## Deployment
 
@@ -102,6 +106,6 @@ via the Cloudflare Dashboard rather than declared in version control. Don't assu
 command works here without first confirming how the live deployment pipeline actually resolves
 bindings.
 
-To apply a new D1 migration: run the SQL file in `migrations/` against the `rubikon-leads` database
-via the Cloudflare Dashboard's D1 console, or `wrangler d1 execute rubikon-leads --file=migrations/<file>.sql`
-if you have `wrangler` authenticated against the right account.
+Use [the Worker recovery checklist](docs/operations/lead-recovery.md) for local, preview and
+production settings, D1 verification and post-rollback checks. The authoritative SQL lives in
+[`migrations/`](migrations/). Do not apply the duplicate initial schema in `drizzle/` as a second migration.
