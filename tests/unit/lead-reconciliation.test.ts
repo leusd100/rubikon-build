@@ -38,16 +38,20 @@ function localD1(db: DatabaseSync) {
 const direction = inquiryDirectionOptions[0];
 const contactMethod = 'Дзвінок';
 const parameters = { contact_method: contactMethod.toLowerCase(), project_direction: direction };
-async function submit(submissionId: string) {
-  const response = await POST(new Request('https://rubikonbuild.test/api/leads', {
+async function postLead(submissionId: string, privacyVersion: string) {
+  return POST(new Request('https://rubikonbuild.test/api/leads', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' },
     body: JSON.stringify({
       name: 'QA Test', phone: '+380671234567', direction, contactMethod,
-      consentAt: new Date().toISOString(), privacyVersion: company.privacyVersion,
+      consentAt: new Date().toISOString(), privacyVersion,
       turnstileToken: crypto.randomUUID(), submissionId,
     }),
   }));
+}
+
+async function submit(submissionId: string) {
+  const response = await postLead(submissionId, company.privacyVersion);
   expect(response.status).toBe(200);
   return await response.json() as { id: number; isNew: boolean; ok: boolean };
 }
@@ -81,6 +85,19 @@ describe('lead reconciliation across notification failures and analytics consent
       if (!Object.hasOwn(originalBindings, key)) Reflect.deleteProperty(env, key);
     }
     Object.assign(env, originalBindings);
+  });
+
+  it('accepts the consent ID from an already open tab and rejects the editorial date', async () => {
+    // Keep the pre-release payload independent of the current company config.
+    const oldTab = await postLead(crypto.randomUUID(), '2026-09-19');
+    expect(oldTab.status).toBe(200);
+    expect(await oldTab.json()).toMatchObject({ ok: true, isNew: true });
+
+    const wrongDate = await postLead(crypto.randomUUID(), '2026-12-08');
+    expect(wrongDate.status).toBe(400);
+    expect(await wrongDate.json()).toMatchObject({ error: 'validation', fields: ['privacyVersion'] });
+    expect(db.prepare('SELECT privacy_version FROM leads').all()).toEqual([{ privacy_version: '2026-09-19' }]);
+    expect(telegram).toHaveBeenCalledOnce();
   });
 
   it.each(['granted', 'denied'])('recovers a lost response once with analytics %s', async (analytics) => {

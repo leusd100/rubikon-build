@@ -18,10 +18,9 @@ export const company = {
   /** One line under the HOME hero actions and in the footer: where we are, said once, the same promise as `geography`. */
   geographyShort: 'Дніпро та область · інші регіони за погодженням',
   founders: ['Леус Сергій Іванович', 'Леус Дмитро Сергійович'],
-  // Single source of truth for "consent under which policy version" — bump this string
-  // (and the matching date on the privacy policy page) whenever that page's content changes.
+  // The inquiry form sends this ID and the API checks it strictly before saving it in D1.
+  // Editorial updates have their own date on the policy page. Changing this ID affects open tabs.
   privacyVersion: '2026-09-19',
-  privacyUpdatedDisplay: '19 вересня 2026 року',
   phone: {
     digits: '380682614264',
     international: '+380682614264',

@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
           <Breadcrumbs items={[{ label: 'Головна', href: siteRoutes.home }, { label: 'Політика конфіденційності', href: siteRoutes.privacy }]} />
           <p className="eyebrow light"><span /> Дані та конфіденційність</p>
           <h1>Політика<br />конфіденційності</h1>
-          <p>Останнє оновлення: {company.privacyUpdatedDisplay}</p>
+          <p>Останнє оновлення: <time dateTime="2026-12-08">8 грудня 2026 року</time></p>
         </div>
       </section>
 
