@@ -144,6 +144,22 @@ async function serverText(page: Page, path: string, selectors: Record<string, st
   }, { markup: await response.text(), queries: selectors });
 }
 
+// Keep disclosure changes in the PR gate, independently of service-pages.spec.ts's layout checks.
+test('the privacy policy separates the five disclosures, including the functional theme cookie', async ({ page }) => {
+  const { heading, paragraphs } = await serverText(page, '/polityka-konfidentsiinosti', {
+    heading: '.privacy-content article:first-of-type > h2',
+    paragraphs: '.privacy-content article:first-of-type > p',
+  });
+  expect(heading).toEqual(['Які дані ми отримуємо']);
+  expect(paragraphs).toEqual([
+    expect.stringMatching(/^Форма запиту може .*Підтвердження у формі означає, що запит збережено[.]$/),
+    expect.stringMatching(/^Ми також фіксуємо .*без такої згоди він не зберігається[.]$/),
+    expect.stringMatching(/^Для захисту форми .*Cloudflare Turnstile.*ми отримуємо лише результат перевірки[.]$/),
+    expect.stringMatching(/^Для оцінки швидкості .*Cloudflare Web Analytics.*без аналітичних cookie/),
+    expect.stringMatching(/^Якщо ви обираєте .*«rubikon-theme».*до 12 місяців.*не використовується для аналітики чи реклами.*«Як у системі»[.]$/),
+  ]);
+});
+
 test('server HTML of every public route speaks the Delivery Model taxonomy', async ({ request }) => {
   for (const path of PUBLIC_PATHS) {
     const response = await getFromServer(request, path);

@@ -57,6 +57,16 @@ test.describe('/napryamky leaves formats, stages and responsibility to /yak-prat
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/napryamky', { waitUntil: 'load' });
+      // The first visit adds the fixed banner's height to the footer after hydration (134 px at 360).
+      // Check overflow with it open too, then measure the page after an actual necessary-only choice.
+      const banner = page.locator('body > .cookie-banner');
+      await expect(banner).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await banner.getByRole('button', { name: 'Лише необхідні', exact: true }).click();
+      await expect(banner).toHaveCount(0);
+      await expect(page.locator('html')).not.toHaveAttribute('data-consent-pending');
+      await page.evaluate(() => document.fonts.ready);
       const { height, overflow } = await page.evaluate(() => ({
         height: document.documentElement.scrollHeight,
         overflow: document.documentElement.scrollWidth - innerWidth,

@@ -47,6 +47,31 @@ GitHub's 90-day limit as long as one night runs within those 90 days, and it nee
 run's Step Summary shows the last 14 nights. To read all of it: `gh run download <run> -n nightly-history`. Reporting only:
 the job never changes the night's verdict, and a run dispatched on a branch keeps a history of that branch.
 
+Main Regression and Nightly share `scripts/ci/run-e2e-shard.sh` for desktop and mobile Chromium. The first
+shard used to reach the 12-minute suite limit while the last finished in about three minutes. The script assigns
+a smaller share of tests to the slower groups. The 15-minute job limit leaves time for setup and report upload.
+Visual and PR runs keep their own splits.
+
+Playwright 1.62.1 reads `PWTEST_SHARD_WEIGHTS` internally. After a Playwright upgrade or a large suite change,
+compare the eight lists with the full inventory from the repository root in Bash. Check that the first slice
+still gets about 7% of tests. Equal counts would suggest the option has stopped working. Use actual job timings
+from several full runs to adjust the weights.
+
+```bash
+(
+  set -euo pipefail
+  tmp=$(mktemp -d)
+  trap 'rm -f "$tmp"/{full,shards,part} && rmdir "$tmp"' EXIT
+  pnpm test:e2e --list --reporter=list | grep '^  \[' | sort > "$tmp/full"
+  for i in {1..8}; do
+    bash scripts/ci/run-e2e-shard.sh "$i" --list --reporter=list | grep '^  \[' > "$tmp/part"
+    echo "Shard $i $(wc -l < "$tmp/part")"
+    cat "$tmp/part" >> "$tmp/shards"
+  done
+  sort "$tmp/shards" | diff -u "$tmp/full" -
+)
+```
+
 `--shard` splits the listed tests by count, and a test that skips itself at run time is listed too. A spec that skips
 every test on one project at file level (a top-level `test.skip`, or a skip as the first statement of a top-level
 `beforeEach`) is therefore also in that project's `testIgnore` in `playwright.config.ts`, its in-file skip kept as the
