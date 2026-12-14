@@ -59,11 +59,7 @@ jobs:
           path: dist
       - uses: ./.github/actions/setup-playwright
       - name: Run full E2E shard
-        # Eight count-based shards reduce the configurator-heavy buckets; the 12-min cap stays (Nightly 03.11).
-        # The split and limits of Main Regression (#232): 12 min of tests + ~1 min of setup and upload fit the 15-min job
-        # limit, so a slow shard fails with a named global timeout and still uploads its blob report, instead of being
-        # cancelled without one, as shard 1/4 was on 23.10 and nearly was on 28.10 (17.8 of 18 min).
-        run: pnpm exec playwright test --project=desktop-chromium --project=mobile-chromium --shard=${{ matrix.shard }}/8 --global-timeout=720000
+        run: bash scripts/ci/run-e2e-shard.sh ${{ matrix.shard }}
       - name: Upload shard report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

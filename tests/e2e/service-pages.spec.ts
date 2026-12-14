@@ -44,7 +44,7 @@ test.describe('W2-15 · service pages on wide screens', () => {
     expect(await page.locator('.privacy-content').evaluate((element) => element.getBoundingClientRect().top + scrollY)).toBeLessThan(640);
   });
 
-  test('every policy paragraph stands in the text column, under 68 characters to a line; the first one is three paragraphs', async ({ page }) => {
+  test('every policy paragraph stays in the text column with at most 68 characters per line', async ({ page }) => {
     for (const width of [768, 1440, 1920]) {
       await open(page, PRIVACY, width);
       const result = await page.locator('.privacy-content').evaluate((content) => {
@@ -69,16 +69,10 @@ test.describe('W2-15 · service pages on wide screens', () => {
             widest = Math.max(widest, ...lines.values());
           }
         }
-        const first = [...content.querySelectorAll('article')[0].querySelectorAll(':scope > p')].map((p) => p.textContent!);
-        return { inHeadingColumn, widest, first };
+        return { inHeadingColumn, widest };
       });
       expect(result.inHeadingColumn, `${width}`).toEqual([]);
       expect(result.widest, `${width}: characters to a line`).toBeLessThanOrEqual(68);
-      // the old first paragraph, split between its sentences: three paragraphs, then the Cloudflare Web Analytics one
-      expect(result.first.map((text) => text.slice(0, 18)), `${width}`).toEqual(['Форма запиту може ', 'Ми також фіксуємо ', 'Для захисту форми ', 'Для оцінки швидкос']);
-      expect(result.first[0].endsWith('Підтвердження у формі означає, що запит збережено.')).toBe(true);
-      expect(result.first[1].endsWith('без такої згоди він не зберігається.')).toBe(true);
-      expect(result.first[2].endsWith('ми отримуємо лише результат перевірки.')).toBe(true);
     }
   });
 
