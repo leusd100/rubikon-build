@@ -61,6 +61,9 @@ Linux reference was regenerated on macOS. Hero pause placement was separately in
 
 ## Release and rollback
 
+Use the [Worker recovery checklist](operations/lead-recovery.md) to verify the target, bindings,
+D1 compatibility and form behavior before and after a rollback.
+
 Only the owner may authorize deployment. This PR neither deploys nor merges. After approval,
 verify the actual deployed revision and use a controlled test inquiry only with separate approval.
 Check consent revoke in two tabs, same-ID retry after a simulated lost acknowledgement, mobile

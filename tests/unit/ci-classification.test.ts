@@ -32,8 +32,21 @@ describe('CI change classification', () => {
       expect(withVisualMode(classifyChanges([file]), 'standard').hero_playback, file).toBe(true);
     }
   });
+  it.each(['app/polityka-konfidentsiinosti/page.tsx', 'app/not-found.tsx', 'tests/e2e/service-pages.spec.ts'])(
+    '%s selects only the service page checks', (file) => {
+      expect(classifyChanges([file])).toMatchObject({
+        service_pages: true, risk_any: true, inquiry: false, leads: false, planner: false, configurator: false, visual: false,
+      });
+    },
+  );
+  it('runs the tablet spec on its own edit and preserves both suites on mixed edits', () => {
+    const tablet = 'tests/e2e/conversation-tablet.spec.ts';
+    expect(classifyChanges([tablet])).toMatchObject({ inquiry: true, service_pages: false, risk_any: true });
+    expect(withVisualMode(classifyChanges([tablet, 'tests/e2e/service-pages.spec.ts']), 'prototype'))
+      .toMatchObject({ inquiry: true, service_pages: true });
+  });
   it('keeps documentation-only changes outside focused regression jobs', () => {
-    expect(classifyChanges(['docs/audit.md']).risk_any).toBe(false);
+    expect(classifyChanges(['docs/audit.md', 'README.md'])).toMatchObject({ risk_any: false, service_pages: false, inquiry: false });
   });
 });
 
@@ -101,6 +114,14 @@ describe('PR gate workflow', () => {
     for (const id of jobIds.filter((job) => !['classify', 'fast', 'pr-gate'].includes(job))) {
       expect(workflow, id).toContain(`\${{ needs.${id}.result }}`);
     }
+  });
+
+  it('runs the selected service suite on both projects and the tablet spec in Inquiry', () => {
+    const fast = workflow.slice(workflow.indexOf('\n  fast:'), workflow.indexOf('\n  planner:'));
+    expect(workflow).toContain('service_pages: ${{ steps.changes.outputs.service_pages }}');
+    expect(fast).toContain('needs: classify');
+    expect(fast).toMatch(/if: needs\.classify\.outputs\.service_pages == 'true'\s+run: pnpm exec playwright test --project=desktop-chromium --project=mobile-chromium tests\/e2e\/service-pages\.spec\.ts/);
+    expect(workflow.slice(workflow.indexOf('\n  inquiry:'), workflow.indexOf('\n  leads:'))).toContain('tests/e2e/conversation-tablet.spec.ts');
   });
 
   it('runs conversion, frame polish and assembly ordering before merge', () => {

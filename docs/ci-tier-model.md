@@ -22,7 +22,7 @@ Pull request (opened, synchronize, reopened, ready for review, labeled, unlabele
 │                                        ├─ configurator regression (conditional, 2 shards)
 │                                        ├─ hero playback regression (conditional, every visual mode)
 │                                        └─ visual regression (conditional; deferred for a design/* prototype)
-├─ Fast Gate: lint → typecheck → unit → build → critical E2E
+├─ Fast Gate: lint → typecheck → unit → build → critical E2E → service pages (conditional)
 └─ PR Gate: stable aggregate result for branch protection
 
 Push to main / workflow_dispatch
@@ -90,7 +90,8 @@ pull-request diff.
 | Area | Representative paths | Focused coverage |
 | --- | --- | --- |
 | Planner | `app/components/grain-planner/`, `app/components/planner/`, `app/lib/planner/`, `app/zernoskhovyshcha/` | Grain page, planner, mobile, stabilization, handoff and planner visual suites |
-| Inquiry | `ProjectInquiryForm`, `ConversationSection`, conversation data/CSS, `app/components/inquiry/`, `app/lib/inquiry/`, conversion Phase 2 test | Form, consent, GA endpoint checks, both attachment handoff suites and conversion Phase 2 (including centered contact rows at 320–1440 px) |
+| Service pages | `app/polityka-konfidentsiinosti/`, `app/not-found.tsx`, global CSS, root layout, `service-pages.spec.ts` | Fast Gate runs the privacy and 404 layout tests on desktop and mobile Chromium |
+| Inquiry | `ProjectInquiryForm`, `ConversationSection`, conversation data/CSS, `app/components/inquiry/`, `app/lib/inquiry/`, conversion Phase 2 test, `conversation-tablet.spec.ts` | Tablet conversation layouts, form, consent, GA endpoint checks, both attachment handoff suites and conversion Phase 2 (including centered contact rows at 320–1440 px) |
 | Leads API | `app/api/leads/`, `drizzle/`, `migrations/`, leads route unit test | Full unit gate plus mocked browser lead submission; when Inquiry is also selected, its identical desktop form suite owns the browser execution and the standalone Leads job is skipped with an explanation in the PR Gate summary |
 | Configurator | `app/components/configurator/`, `app/lib/configurator/`, configurator preview, `/angary` composition and tests | Configurator, 3D, build-up, accessibility, handoff and polish suites in two shards |
 | Brand visual | `public/brand/`, `SiteChrome`, favicon and brand snapshots | Brand visual suite |
