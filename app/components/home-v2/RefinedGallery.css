@@ -56,5 +56,5 @@ main[data-home="v2"] .hv2-work-scope { max-width: 64ch; margin: 14px 0 0; font-s
 main[data-home="v2"] .hv2-work-outcome { border-left: 2px solid var(--hv2-copper); padding-left: clamp(16px, 2vw, 32px); }
 main[data-home="v2"] .hv2-work-outcome p:last-child { margin: 12px 0 0; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.45; color: var(--hv2-text); }
 @media (max-width: 760px) {
-  main[data-home="v2"] .hv2-work-record { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  main[data-home="v2"] .hv2-work-record { grid-template-columns: minmax(0, 1fr); gap: 22px; scroll-margin-top: 88px; }
 }
