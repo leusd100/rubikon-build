@@ -124,11 +124,13 @@ describe('PR gate workflow', () => {
     expect(workflow.slice(workflow.indexOf('\n  inquiry:'), workflow.indexOf('\n  leads:'))).toContain('tests/e2e/conversation-tablet.spec.ts');
   });
 
-  it('runs conversion, frame polish and assembly ordering before merge', () => {
+  it('runs conversion, frame polish, laptop layout and assembly ordering before merge', () => {
     expect(workflow.slice(workflow.indexOf('\n  inquiry:'), workflow.indexOf('\n  leads:'))).toContain('tests/e2e/ux-conversion-phase2.spec.ts');
     expect(workflow.slice(workflow.indexOf('\n  configurator:'), workflow.indexOf('\n  hero:'))).toContain('tests/e2e/configurator-polish.spec.ts');
-    expect(workflow.slice(workflow.indexOf('\n  hero:'), workflow.indexOf('\n  visual:'))).toContain("tests/e2e/home-proof-contour.spec.ts --grep 'load way waits'");
-    expect(workflow.slice(workflow.indexOf('\n  hero:'), workflow.indexOf('\n  visual:'))).toContain('--repeat-each=3 --retries=0 tests/e2e/theme.spec.ts');
+    const hero = workflow.slice(workflow.indexOf('\n  hero:'), workflow.indexOf('\n  visual:'));
+    expect(hero).toContain("--grep 'on a laptop the sheet fits|without a script the usual rest'");
+    expect(hero).toContain("tests/e2e/home-proof-contour.spec.ts --grep 'load way waits'");
+    expect(hero).toContain('--repeat-each=3 --retries=0 tests/e2e/theme.spec.ts');
   });
 
   it('runs hero playback on its own path-selected job and the screenshot suites only when visual is selected', () => {

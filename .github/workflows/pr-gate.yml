@@ -238,6 +238,11 @@ jobs:
           tests/e2e/direction-static-hero.spec.ts
           tests/e2e/directions-hero-sequence.spec.ts
           --grep 'saved dark theme|responsive images|approved order|remains on the first|evening slides|changing theme'
+      - name: Check the hangar caption and photo height on laptops
+        run: >-
+          pnpm exec playwright test --project=desktop-chromium
+          tests/e2e/home-proof-contour.spec.ts
+          --grep 'on a laptop the sheet fits|without a script the usual rest'
       - name: Run node assembly ordering regression
         run: pnpm exec playwright test --project=desktop-chromium --project=mobile-chromium tests/e2e/home-proof-contour.spec.ts --grep 'load way waits'
 
