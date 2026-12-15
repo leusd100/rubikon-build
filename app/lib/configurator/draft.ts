@@ -98,7 +98,7 @@ export function readConfiguration(raw: unknown): ConfiguratorState {
     scope: Array.isArray(value.scope) ? SCOPE_ORDER.filter((item) => (value.scope as unknown[]).includes(item)) : base.scope,
     // Openings nobody answered were the example's when the draft was saved: they are the example's now. The example
     // changed on 19.11 (two gates and a door); a draft from before kept one gate and no door, and read as a choice.
-    // Every change to the openings confirms them (ConfiguratorControls withOpeningsAnswer), so this keeps every answer.
+    // Every change to the openings confirms them (openingAnswers.ts withOpeningsAnswer), so this keeps every answer.
     ...(confirmed.includes('openings')
       ? {
         gates: oneOf(GATES_OPTIONS, value.gates, base.gates),
