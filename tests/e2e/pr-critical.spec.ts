@@ -92,6 +92,7 @@ test('shared inquiry submits one mocked lead successfully', async ({ page }) => 
   await expect(page.locator('.inquiry-status')).toContainText('Дякуємо! Запит надіслано');
   expect(submittedPayload).toMatchObject({
     name: 'CI Test',
+    privacyVersion: '2026-09-19',
     phone: '+380671234567',
     sourcePage: '/',
   });
@@ -146,10 +147,14 @@ async function serverText(page: Page, path: string, selectors: Record<string, st
 
 // Keep disclosure changes in the PR gate, independently of service-pages.spec.ts's layout checks.
 test('the privacy policy separates the five disclosures, including the functional theme cookie', async ({ page }) => {
-  const { heading, paragraphs } = await serverText(page, '/polityka-konfidentsiinosti', {
+  const { updated, isoDate, heading, paragraphs } = await serverText(page, '/polityka-konfidentsiinosti', {
+    updated: '.privacy-hero time',
+    isoDate: '.privacy-hero time::datetime',
     heading: '.privacy-content article:first-of-type > h2',
     paragraphs: '.privacy-content article:first-of-type > p',
   });
+  expect(updated).toEqual(['8 грудня 2026 року']);
+  expect(isoDate).toEqual(['2026-12-08']);
   expect(heading).toEqual(['Які дані ми отримуємо']);
   expect(paragraphs).toEqual([
     expect.stringMatching(/^Форма запиту може .*Підтвердження у формі означає, що запит збережено[.]$/),
