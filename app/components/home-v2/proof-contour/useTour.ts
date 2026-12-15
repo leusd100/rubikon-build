@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { queueProofEvent } from '../../../lib/proofAnalytics';
 import type { DetailId } from '../ProofDetails';
-import type { Layer } from '../ProofContour';
+import type { Layer } from './layers';
 import { DEFAULT_SPLIT } from './useSeam';
 
 /** «Тур за 20 секунд» (owner, 05.10): the block shows itself to whoever presses nothing — the frame put up, the snow, a

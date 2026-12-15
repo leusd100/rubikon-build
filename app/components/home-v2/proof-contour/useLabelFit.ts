@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import type { Layer } from '../ProofContour';
+import type { Layer } from './layers';
 import type { Snap } from './useSeam';
 
 // What fits right of the seam (review, 04.10). The stamp and the load's chain lie on the right side only, clipped at the
