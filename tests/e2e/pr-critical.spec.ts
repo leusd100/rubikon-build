@@ -193,6 +193,7 @@ for (const { width, height, theme } of [
     await expect(record).toBeInViewport();
     await expect(record).toContainText('Досвід до створення RUBIKON BUILD');
     await expect(record).toContainText('Співпраця на цьому ж майданчику тривала ще рік.');
+    expect(await record.innerText()).not.toMatch(/\d/);
     expect(await record.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const ratios = await record.evaluate((el) => {

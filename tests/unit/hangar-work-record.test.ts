@@ -27,7 +27,6 @@ describe('hangar work record', () => {
     expect(article).toContain('Сергій Іванович Леус відповідав за виготовлення й монтаж усіх металоконструкцій ангарів');
     expect(article).toContain('заливання підлоги, обшивку стін і влаштування покрівлі');
     expect(article).toContain('Замовник прийняв роботи. Співпраця на цьому ж майданчику тривала ще рік.');
-    expect(article.replace(/<[^>]*>/g, '')).not.toMatch(/\d/);
     expect(home).not.toContain(proof.caseId);
   });
 
