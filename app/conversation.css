@@ -130,7 +130,7 @@
   .conversation-journey p { font-size: 14.5px; line-height: 1.45; }
 }
 @media (max-width: 1180px) {
-  .conversation-grid { grid-template-columns: 1fr; grid-template-areas: "intro" "form" "journey"; row-gap: 40px; }
+  .conversation-grid { grid-template-columns: 1fr; grid-template-areas: "intro" "form" "journey"; }
   .conversation-journey-wrap { max-width: none; }
 }
 /* Tablet (761–1180): a legible editorial sequence, not four cramped half-width cards.

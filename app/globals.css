@@ -947,9 +947,7 @@ html[data-daylight="a"][data-theme="light"] .directions-page .directions-subhero
 .page-section-dark .eyebrow { color: var(--color-dark-text-secondary); }
 .page-two-col { display: grid; grid-template-columns: .92fr 1.08fr; align-items: center; gap: var(--grid-gap); }
 .page-two-col.align-start { align-items: start; }
-.copy-column h2, .page-heading h2, .sticky-heading h2, .faq-grid h2 { margin: 0; font-family: var(--font-display), var(--font-manrope), sans-serif; font-size: var(--type-h2); font-weight: 400; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
-.copy-column > p:not(.eyebrow) { margin: 22px 0 0; color: var(--color-text-muted); font-size: 15px; line-height: 1.85; }
-.copy-column .lead-copy { margin-top: 32px; color: var(--color-text-secondary); font-size: 18px; line-height: 1.7; }
+.page-heading h2, .sticky-heading h2, .faq-grid h2 { margin: 0; font-family: var(--font-display), var(--font-manrope), sans-serif; font-size: var(--type-h2); font-weight: 400; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
 .page-heading { margin-bottom: var(--rhythm-header); }
 
 .logo-lab { min-height: 100vh; background: var(--color-surface-alt); }
@@ -1467,8 +1465,7 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .service-subhero-content > p.service-subhero-note { display: block; max-width: 560px; margin: 16px 0 0; padding-top: 12px; color: rgba(255, 255, 255, .78); border-top: 1px solid rgba(255, 255, 255, .22); font-size: 14px; line-height: 1.6; }
   .page-section { padding-block: var(--section-space); }
   .page-two-col, .faq-grid { grid-template-columns: 1fr; gap: 44px; }
-  .copy-column h2, .page-heading h2, .sticky-heading h2, .faq-grid h2 { font-size: var(--type-h2); }
-  .copy-column .lead-copy { font-size: 16px; }
+  .page-heading h2, .sticky-heading h2, .faq-grid h2 { font-size: var(--type-h2); }
   .use-case-grid { grid-template-columns: 1fr; }
   .direction-editorial-grid { grid-template-columns: 1fr; gap: 36px; }
   .direction-editorial-grid[data-layout="media-first"] { grid-template-columns: 1fr; }
@@ -1549,7 +1546,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
     .hero-lead,
     .service-subhero-content > p:last-child,
     .subhero-side > p,
-    .copy-column > p:not(.eyebrow),
     .faq-list p
   ) {
     text-align: left;
@@ -1751,7 +1747,6 @@ a.route-service:focus-visible { color: var(--color-dark-text); --color-accent-st
   .nav-wrap { gap: 10px; }
   .desktop-nav { gap: 14px; font-size: 15px; }
   .header-contact { padding-inline: 10px; }
-  .header-phone { min-width: 150px; }
   :is(.header-messengers .messenger-link, .header-email) { width: 36px; }
   .header-messengers .messenger-brand-icon { width: 21px; height: 21px; }
   .header-actions { gap: 8px; }
@@ -1831,7 +1826,7 @@ a.route-service:focus-visible { color: var(--color-dark-text); --color-accent-st
    The section headings had nine sizes. The large ones (section header 74 px, /yak start 74 px, /angary people 84 px)
    come down to the site's one section size, var(--type-h2); editorial and conversation headings stay one step
    smaller. */
-.section-header h2, .process-page .proc-start-head h2, .angary-page .angary-people-copy h2 { font-size: var(--type-h2); line-height: 1.02; }
+.section-header h2, .process-page .proc-start-head h2 { font-size: var(--type-h2); line-height: 1.02; }
 
 /* ── UX pass 2026-10 · One provenance stamp on concept heroes ───────────────────────────────────────────────────────
    The five direction heroes and the /napryamky slides are concept images, like the /yak-pratsyuiemo hero that already

@@ -1,4 +1,4 @@
-/* The configurator's controls: «Об’єкт» and the three steps (07.10). Imported by ConfiguratorControls.tsx only. The
+/* The configurator's controls. Imported by ConfiguratorControls.tsx only. The
    shared look of fields, cards and notes stays in configurator-preview/configurator.css. */
 
 /* Choreography (Motion v1, ui-system §6): this file's own times */
@@ -46,10 +46,7 @@
   .hc-stamp-row .hc-summary-facts > div.hc-fact-purpose { border-left: 0; }
 }
 
-/* ── Three steps (07.10) ──────────────────────────────────────────────────────────────────────────────────────────────
-   The tabs sit on top of the panel as one row of three equal cells, a drawing's title-block row: the number, the step's
-   name, and on a second line what is set in it. The open step is the paper-coloured cell; a passed step keeps its
-   number in copper. */
+/* The step tabs share one row. On phones the current step's name sits below the numbered tabs. */
 .hc-steps {
   position: relative;
   display: grid;
@@ -86,15 +83,6 @@
 }
 .hc-step-tab[aria-selected='true']::after { transform: none; }
 .hc-step-tab:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -4px; } /* a tab: the inner ring */
-.hc-step-value {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font: 500 13px/1.3 var(--font-manrope), sans-serif;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.hc-step-tab[aria-selected='true'] .hc-step-value { color: var(--color-text-secondary); }
 
 /* Under each step: a square back arrow on the left, the next step filling the rest of the row */
 .hc-step-nav {
@@ -143,9 +131,6 @@
 :root:not([data-theme]) :is(.hc-steps, .hc-step-nav) { display: none; }
 
 @media (max-width: 760px) {
-  .hc-step-tab { min-height: 84px; padding: 10px 10px 9px; row-gap: 6px; }
-  .hc-step-title { font-size: 11px; letter-spacing: .04em; }
-  .hc-step-value { font-size: 12px; }
   .hc-step-nav { padding: 16px 20px 20px; }
 }
 
@@ -264,10 +249,6 @@
 .hc-control-group h3 { font: 700 17px/1.2 var(--font-manrope), sans-serif; letter-spacing: 0; text-transform: none; }
 .hc-step-panel > .hc-control-group:only-of-type > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 760px) {
-  .hc-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .hc-step-title { font-size: 12.5px; }
-  .hc-step-value { display: none; }
-  .hc-step-tab { min-height: 64px; padding: 10px 8px; }
   .hc-frame-panel { padding: 20px 20px 4px; }
 }
 /* A phone's small print (10.10, audit F54): the hints and notes a choice depends on, the line under «Обговорити» and the
@@ -303,11 +284,12 @@
 }
 .hc-draft-reset:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 
-/* ── The route after the GPT review (07.10) ───────────────────────────────────────────────────────────────────────── */
+/* Step navigation by viewport */
 .hc-step-current { display: none; }
 @media (max-width: 760px) {
   .hc-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .hc-step-tab { min-height: 52px; place-items: center; padding: 8px 4px; }
+  .hc-step-tab { min-height: 52px; place-items: center; row-gap: 6px; padding: 8px 4px; }
+  .hc-step-title { font-size: 12.5px; letter-spacing: .04em; }
   .hc-step-tab .hc-step-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hc-step-current {
     display: block; margin: 0; padding: 12px 20px 0; color: var(--color-text); font: 700 15px/1.3 var(--font-manrope), sans-serif;

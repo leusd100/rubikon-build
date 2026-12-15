@@ -468,7 +468,6 @@
   .grain-planner-root .planner-approach-grid, .grain-planner-root .planner-approach-grid.is-count-2,
   .grain-planner-root .planner-clarification-grid, .grain-planner-root .planner-development-grid { grid-template-columns: minmax(0, 1fr); }
   .grain-planner-root .planner-development-grid li + li { border-top: 1px solid var(--planner-line); border-left: 0; }
-  .grain-planner-root .planner-scenario { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
   .grain-planner-root .planner-scenario ul { grid-row: auto; }
   .grain-planner-root .planner-change { grid-template-columns: minmax(0, 1fr); }
   .grain-planner-root .planner-change button { justify-self: start; }
@@ -478,7 +477,6 @@
   .grain-planner-root .planner-brief-aside { padding: 22px 16px; }
   .grain-planner-root .planner-handoff .button { width: 100%; }
   .grain-planner-root .planner-clarification .planner-button-outline { width: 100%; }
-  .grain-planner-root .planner-scenario .planner-button-outline { justify-self: start; }
 }
 
 /* ── Motion: only for visitors who have not asked for less ──────────────────────────── */

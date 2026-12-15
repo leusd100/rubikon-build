@@ -115,7 +115,6 @@ main[data-home="v2"] {
   --hv2-ink: #121413;
   --hv2-graphite: #171a18;
   --hv2-graphite-2: #1d201e;
-  --hv2-graphite-3: #242825;
   --hv2-line: rgba(245, 242, 235, .12);
   --hv2-line-strong: rgba(245, 242, 235, .24);
   /* The charcoal band's roles (theme.css), the same in both modes (W3-01, PDO-87). The brief's fill stays a literal: the
@@ -1338,7 +1337,7 @@ main[data-home="v2"] .hv2-contour-hint {
 main[data-home="v2"] .hv2-contour-stage[data-layer="load"]:not([data-pointed], [data-snapped]) .hv2-contour-hint { opacity: 1; visibility: visible; }
 /* A phone's right side is narrow: the hint in two short lines, inside it */
 @media (max-width: 760px) {
-  main[data-home="v2"] .hv2-contour-hint { max-width: 132px; white-space: normal; font-size: 11px; }
+  main[data-home="v2"] .hv2-contour-hint { bottom: 6px; max-width: 132px; padding: 4px 7px; white-space: normal; font-size: 11px; }
   main[data-home="v2"] .hv2-proof-hover-tip { padding: 4px 8px; font-size: 11.5px; }
 }
 main[data-home="v2"] .hv2-contour-hint [data-input="touch"] { display: none; }
@@ -1346,7 +1345,6 @@ main[data-home="v2"] .hv2-contour-hint [data-input="touch"] { display: none; }
   main[data-home="v2"] .hv2-contour-hint [data-input="hover"] { display: none; }
   main[data-home="v2"] .hv2-contour-hint [data-input="touch"] { display: inline; }
 }
-@media (max-width: 760px) { main[data-home="v2"] .hv2-contour-hint { bottom: 6px; padding: 4px 7px; font-size: 11px; } }
 
 /* --- The details (ProofDetails): a dashed ring round each node, its letter beside it, and the node drawn ---
    On «Каркас» only. The letter is a button (44 px to a finger); the drawing opens over the photo's side */

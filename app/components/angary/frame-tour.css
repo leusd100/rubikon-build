@@ -147,7 +147,6 @@
   .ft-clear :is(.ft-clear-line, .ft-clear-row) { stroke-dasharray: 1; animation: ft-draw var(--ft-for-answer-draw) var(--ease-premium, ease) both; }
   .ft-answer { animation: ft-in var(--ft-for-answer-in) ease var(--ft-at-answer-in) both; }
 }
-@keyframes ft-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* The loads: the frame stays in graphite under them; the lit links glow. Pure picture (aria-hidden), so they never take
    the pointer (09.10, audit F09): drawn after the nodes, the invisible snow and wind layers caught the clicks meant for
