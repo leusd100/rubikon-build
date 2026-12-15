@@ -72,6 +72,7 @@ import { keepHeadingWords, keepShortWords } from '../../lib/typography';
 import { formatNumber } from '../../lib/configurator/formatNumber';
 import './configurator-controls.css';
 import { Arrow } from '../Arrow';
+import { ConfiguratorNextSteps } from './ConfiguratorNextSteps';
 
 type Props = {
   state: ConfiguratorState;
@@ -1143,17 +1144,7 @@ export function ConfiguratorControls({ state, onChange, step, onStep: setStep, f
             {item.id === 'frame' && <div className="hc-frame-panel" id="hc-frame-panel" />}
             {/* after the last step, before the stamp: what happens once the brief is sent, in the route's own words —
                 the whole route, with what the visitor does at each step, is the section under the configurator */}
-            {!next && nextSteps && nextSteps.length > 0 && (
-              <div className="hc-next">
-                <p className="hc-next-title">Що далі, після запиту</p>
-                <ol className="hc-next-steps">
-                  {nextSteps.map((title, number) => (
-                    <li key={title}><span className="hc-next-number" aria-hidden="true">{String(number + 1).padStart(2, '0')}</span>{title}</li>
-                  ))}
-                </ol>
-                <a className="hc-next-more" href="#process">Увесь шлях і хто відповідає <Arrow to="down" /></a>
-              </div>
-            )}
+            {!next && <ConfiguratorNextSteps steps={nextSteps} />}
             <div className="hc-step-nav">
               {previous && (
                 // the arrow alone, so the next step's button keeps the row beside it; named for what it opens

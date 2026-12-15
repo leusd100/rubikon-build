@@ -73,8 +73,6 @@
   /* Logo (BrandLogo.tsx): the accent shapes. The steel lettering switches with the surface, see .brand */
   --color-logo-accent: #B76432;
 
-  --color-ghost-fill: rgba(21, 24, 22, .018);
-  --color-ghost-stroke: rgba(21, 24, 22, .13);
   --color-shadow: rgba(14, 17, 15, .14);
 
   /* Focus: a copper ring with a gap in the surface colour (globals.css :focus-visible) */
@@ -114,8 +112,6 @@
   --color-status-text: #F5F2EB;
   --color-dark: #121413;
   --color-dark-surface: #1E201F;
-  --color-ghost-fill: rgba(245, 242, 235, .016);
-  --color-ghost-stroke: rgba(245, 242, 235, .09);
   --color-shadow: rgba(0, 0, 0, .42);
 }
 
@@ -152,8 +148,6 @@
     --color-status-text: #F5F2EB;
     --color-dark: #121413;
     --color-dark-surface: #1E201F;
-    --color-ghost-fill: rgba(245, 242, 235, .016);
-    --color-ghost-stroke: rgba(245, 242, 235, .09);
     --color-shadow: rgba(0, 0, 0, .42);
   }
 }

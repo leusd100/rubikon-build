@@ -651,7 +651,7 @@ function buildFrames(widthM: number, eaveM: number, ridgeM: number, stationsM: n
 }
 
 /** Side walls only. The front/rear faces are gables and get their own pentagon. */
-function buildWallSegments(widthM: number, lengthM: number, eaveM: number, stationsM: number[]): WallSegment[] {
+function buildWallSegments(widthM: number, eaveM: number, stationsM: number[]): WallSegment[] {
   const segmentCount = stationsM.length - 1;
   const segments: WallSegment[] = [];
 
@@ -1473,7 +1473,7 @@ export function buildParametricModel(domain: HangarDomainModel): ParametricBuild
   const internalColumns = buildInternalColumns(
     widthM, eaveHeightM, ridgeM, stationsM, openings, domain.structural.scheme, domain.structural.roofStructure,
   );
-  const wallSegments = buildWallSegments(widthM, lengthM, eaveHeightM, stationsM);
+  const wallSegments = buildWallSegments(widthM, eaveHeightM, stationsM);
   // The purlins follow the roof structure in force, as the centre row follows the scheme: a truss
   // seats them on its nodes, a portal rafter spaces them evenly — see `roofPurlinPositionsM`.
   const roofPurlins = buildRoofPurlins(widthM, lengthM, eaveHeightM, ridgeM, domain.structural.roofStructure);

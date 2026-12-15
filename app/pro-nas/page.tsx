@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { AboutHeroVideo } from '../components/AboutHeroVideo';
-import { Breadcrumbs, HeroCallButton, SectionHeader, TeamSection } from '../components/SiteChrome';
+import { Breadcrumbs, HeroCallButton, SectionHeader } from '../components/SiteChrome';
 import { keepHeadingWords, keepShortWords } from '../lib/typography';
 import { ConversationSection } from '../components/ConversationSection';
 import { ProcessMotion } from '../components/process/ProcessMotion';
 import { PhoneHeroScroll } from '../components/PhoneHeroScroll';
 import { CapabilityFigure } from '../components/about/CapabilityFigure';
 import { PrincipleMark } from '../components/about/PrincipleMark';
+import { TeamSection } from '../components/about/TeamSection';
 import { RegionBlock } from '../components/about/RegionBlock';
 import { PracticeSteps, type PracticeStep } from '../components/about/PracticeSteps';
 import { brandedTitle, createPageMetadata } from '../lib/seo';
@@ -127,7 +128,7 @@ export default function AboutPage() {
       </section>
 
       {/* 2 · The two people and what each answers for */}
-      <TeamSection variant="about" id="about-team" />
+      <TeamSection />
 
       {/* 3 · What we do ourselves and what we organise, then where: the Delivery Model's capability layers (the five
           directions are on /napryamky, one link away); the region closes the block on a copper line */}

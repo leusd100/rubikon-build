@@ -1,9 +1,5 @@
-import type { CSSProperties } from 'react';
 import type { DirectionPageConfig } from '../../types/directionPage';
-import { SectionHeader } from '../SiteChrome';
-import { PrefillInquiryLink } from '../directions/PrefillInquiryLink';
-import { keepHeadingWords } from '../../lib/typography';
-import { Arrow } from '../Arrow';
+import { DirectionEntry } from '../directions/DirectionEntry';
 
 // «Яка у вас ситуація?» on /zernoskhovyshcha (owner, 06.10: «можна поцікавіше зробити цей блок»): the four situations of
 // DirectionEntry, each over a small drawing of itself in the page's key — copper for the building part RUBIKON does,
@@ -71,25 +67,9 @@ function SituationDrawing({ kind }: Readonly<{ kind: Kind }>) {
 
 export function GrainSituations({ entry }: Readonly<{ entry: NonNullable<DirectionPageConfig['entry']> }>) {
   return (
-    <section className="page-section direction-entry gs" aria-labelledby="direction-entry-title">
-      <div className="shell">
-        <SectionHeader className="page-heading" eyebrow={entry.eyebrow} title={entry.title} supporting={entry.text} titleId="direction-entry-title" />
-        <ol className="direction-entry-list gs-list" data-motion>
-          {entry.items.map((item, index) => (
-            <li key={item.situation} className="gs-card" style={{ '--i': index } as CSSProperties}>
-              <div className="direction-entry-copy">
-                <SituationDrawing kind={KINDS[index] ?? 'new'} />
-                <h3>{keepHeadingWords(item.situation)}</h3>
-                <p>{item.text}</p>
-              </div>
-              <p className="direction-entry-start"><b>Почнемо з</b> {item.start}</p>
-              <PrefillInquiryLink className="link-arrow direction-entry-link" text={`${item.situation}. `}>
-                Обговорити <Arrow to="down" />
-              </PrefillInquiryLink>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
+    <DirectionEntry
+      entry={entry}
+      grainDrawing={(index) => <SituationDrawing kind={KINDS[index] ?? 'new'} />}
+    />
   );
 }
