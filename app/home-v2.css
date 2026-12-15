@@ -1506,6 +1506,9 @@ main[data-home="v2"] .hv2-contour-nodes[data-place="block"] { flex-wrap: wrap; g
    wrap in it), and the note gives up the room: two lines of it, not a row of pills in three */
 @container sheet (min-width: 1101px) {
   main[data-home="v2"] .hv2-contour .hv2-contour-right { flex: 0 0 auto; }
+  /* Keep the full name within the one-row stamp even when the node label returns above 1300px.
+     Three caption lines plus the exit link fit beside the controls without resizing the photo. */
+  main[data-home="v2"] .hv2-contour-line { font-size: 15.5px; line-height: 1.3; }
   main[data-home="v2"] .hv2-contour-legend { contain: none; }
   main[data-home="v2"] .hv2-contour-legend-set:not([data-layer="frame"]) { inline-size: 0; min-inline-size: 100%; }
   main[data-home="v2"] .hv2-contour-nodes[data-place="block"] { flex-wrap: nowrap; }
@@ -1513,9 +1516,6 @@ main[data-home="v2"] .hv2-contour-nodes[data-place="block"] { flex-wrap: wrap; g
 /* …and where the sheet is tight the row drops its word: the pills say what they are */
 @container sheet (min-width: 1101px) and (max-width: 1300px) {
   main[data-home="v2"] .hv2-contour-nodes[data-place="block"] .hv2-contour-nodes-label { display: none; }
-  /* (the line a size down there: in two lines, or three no taller than the pills' cell. 15.5 px of Fixel Display has the
-     x-height Jost had at 17 px and its width runs ~15 % wider: at 17 px it took a fourth line at 1440 × 700) */
-  main[data-home="v2"] .hv2-contour-line { font-size: 15.5px; line-height: 1.3; }
 }
 /* outlined at rest — the brief stays the sheet's one filled button — the letter a brass disc as on the scheme; filled
    under the cursor and while its node is open */
