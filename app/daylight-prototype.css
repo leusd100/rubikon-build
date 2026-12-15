@@ -4,7 +4,6 @@ html[data-daylight="a"][data-theme="light"] {
   --day-paper: #f3f0e9;
   --day-sheet: #e7e2d9;
   --day-ink: #20211f;
-  --day-secondary: #4c504a;
   --day-rule: #c4bdb1;
   --day-copper: #874520;
   --day-phone-early-veil: linear-gradient(180deg,transparent 67px,rgb(231 226 217 / .08) 110px,rgb(231 226 217 / .74) 164px,rgb(231 226 217 / .92) 210px,rgb(231 226 217 / .96) 280px,#e7e2d9 70%);

@@ -16,15 +16,6 @@
    Over it: a pool of light from the top right corner, drawn as the block's colour closing in, and a cut-off at the void's
    foot. So --material-ground has to be the block's own colour, and a tile works on any ground of its side. */
 :root {
-  --material-tread: url('/media/materials/tread-paper.webp');
-  --material-tread-size: 92px 92px;
-  --material-panel: url('/media/materials/panel-paper.webp');
-  --material-panel-size: 9px 2px;
-  --material-sheet: url('/media/materials/sheet-paper.webp');
-  --material-sheet-size: 124px 2px;
-  --material-dots: url('/media/materials/dots-paper.webp');
-  --material-dots-size: 28px 48.5px;
-  --material-concrete: url('/media/materials/concrete-paper.webp');
   --material-grain: url('/media/materials/grainfall-paper.svg');
   --scene-sparks: url('/media/materials/scene-sparks-paper.svg');
   --scene-pour: url('/media/materials/scene-pour-paper.svg');
@@ -38,13 +29,6 @@
 }
 /* In Dark a paper block is graphite, so it takes the surface's dark side */
 :root[data-theme="dark"] {
-  --material-tread: url('/media/materials/tread-dark.webp');
-  --material-panel: url('/media/materials/panel-dark.webp');
-  --material-panel-size: 210px 2px;
-  --material-sheet: url('/media/materials/sheet-dark.webp');
-  --material-dots: url('/media/materials/knurl-dark.webp');
-  --material-dots-size: 16px 16px;
-  --material-concrete: url('/media/materials/concrete-dark.webp');
   --material-grain: url('/media/materials/grainfall-dark.svg');
   --scene-sparks: url('/media/materials/scene-sparks-dark.svg');
   --scene-pour: url('/media/materials/scene-pour-dark.svg');
@@ -58,13 +42,6 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --material-tread: url('/media/materials/tread-dark.webp');
-    --material-panel: url('/media/materials/panel-dark.webp');
-    --material-panel-size: 210px 2px;
-    --material-sheet: url('/media/materials/sheet-dark.webp');
-    --material-dots: url('/media/materials/knurl-dark.webp');
-    --material-dots-size: 16px 16px;
-    --material-concrete: url('/media/materials/concrete-dark.webp');
     --material-grain: url('/media/materials/grainfall-dark.svg');
     --scene-sparks: url('/media/materials/scene-sparks-dark.svg');
     --scene-pour: url('/media/materials/scene-pour-dark.svg');

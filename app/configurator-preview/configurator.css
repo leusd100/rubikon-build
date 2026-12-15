@@ -147,17 +147,6 @@
   font: 600 14px/1 var(--font-manrope), sans-serif;
 }
 
-/* Final QA pass (2026-09-03): color moved from --accent-dark to a neutral dark — with 3 dimension
-   values plus 2 selected-state fills, the panel had 5 simultaneous orange elements in a totally
-   neutral state ("no overuse of orange" review). Emphasis now comes from weight/size alone, which
-   also makes the genuinely *interactive* selected states (envelope/gates) read as the only
-   orange, more singular signal instead of one among several. */
-.hc-field-value {
-  font: 700 14px/1 var(--font-condensed), sans-serif;
-  color: var(--color-text);
-  font-variant-numeric: tabular-nums;
-}
-
 .hc-field-controls {
   display: grid;
   grid-template-columns: 1fr 72px;
@@ -1031,16 +1020,8 @@
 
 .hc-summary-body { margin-top: 16px; }
 
-.hc-summary-selected,
-.hc-summary-preliminary {
+.hc-summary-selected {
   min-width: 0;
-}
-
-.hc-summary-preliminary {
-  display: flex;
-  flex-direction: column;
-  padding-left: clamp(28px, 3vw, 44px);
-  border-left: 1px solid var(--color-border);
 }
 
 .hc-summary-kind {
@@ -1111,23 +1092,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hc-summary-structure {
-  margin: 14px 0 0;
-  max-width: 32ch;
-  color: var(--color-text-secondary);
-  font: 500 15px/1.6 var(--font-manrope), sans-serif;
-}
-
-.hc-summary-scheme-label {
-  margin: 0;
-  max-width: 22ch;
-  color: var(--color-text);
-  font: 600 clamp(20px, 1.7vw, 22px)/1.15 var(--font-condensed), sans-serif;
-  letter-spacing: -.01em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
 .hc-summary-disclaimer {
   margin: auto 0 0;
   padding-top: 22px;
@@ -1193,12 +1157,6 @@
   .hc-summary-handoff { grid-template-columns: 1fr; }
   .hc-summary-action { width: 100%; }
   .hc-summary-grid { grid-template-columns: 1fr; }
-  .hc-summary-preliminary {
-    margin-top: 24px;
-    padding: 24px 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
-  }
   .hc-summary-disclaimer { margin-top: 22px; }
   /* Raised from 62vw/260px (Visual Refinement Pass v1) — "the model must still feel worth
      showing on mobile", not merely technically responsive. */
@@ -1218,12 +1176,6 @@
   .hangar-configurator-embedded .hc-summary-handoff { grid-template-columns: 1fr; }
   .hangar-configurator-embedded .hc-summary-action { width: 100%; }
   .hangar-configurator-embedded .hc-summary-grid { grid-template-columns: 1fr; }
-  .hangar-configurator-embedded .hc-summary-preliminary {
-    margin-top: 24px;
-    padding: 24px 0 0;
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
-  }
   .hangar-configurator-embedded .hc-summary-disclaimer { margin-top: 22px; }
   .hangar-configurator-embedded .hc-preview-svg,
   .hangar-configurator-embedded .hc-preview-canvas,
@@ -1267,7 +1219,6 @@
    «Обговорити цю конфігурацію» never showed while configuring and the gates were set with 38% of the drawing in view. */
 /* no vocabulary row any more (it repeated the groups under other names) */
 @media (min-width: 1024px) { .hangar-configurator-embedded .hc-hero { grid-template-areas: "eyebrow eyebrow" "title lede"; } }
-@media (max-width: 1023px) { .hangar-configurator-embedded .hc-hero { grid-template-areas: "eyebrow" "title" "lede"; } }
 .hangar-configurator-embedded .hc-preview-svg { height: clamp(320px, min(46vw, 100vh - 250px), 560px); }
 .hangar-configurator-embedded .hc-mode-switch button { min-height: 40px; }
 .hangar-configurator-embedded .hc-mode-switch button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
