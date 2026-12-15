@@ -1,8 +1,8 @@
 import type { LifecyclePhase } from '../../../lib/configurator/layerLifecycle';
 
 // Phase 3B — the maths behind 3D build-up, deliberately pure and framework-free so it is
-// unit-testable without a WebGL context, a DOM, or React. `ThreeHangarView.tsx` is the only
-// consumer, and it supplies wall-clock time and drives `useFrame`/`invalidate()` around this.
+// unit-testable without a WebGL context, a DOM, or React. StructureMeshes uses the initial progress.
+// useBuildProgress supplies wall-clock time and drives `useFrame` and `invalidate()`.
 //
 // This file does NOT introduce a second animation state machine. `layerLifecycle.ts` (hidden →
 // materializing → visible → dematerializing, with its own interruption rules) is the only

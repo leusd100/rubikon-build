@@ -77,7 +77,7 @@ async function openConfigurator(page: Page) {
  * Phase 3F.1 — a deterministic replacement for a blind `waitForTimeout`, built and kept even
  * though the module-level comment above traces this harness's actual reliability bug to
  * comparison sensitivity, not frame timing (both were checked directly — see that comment).
- * `window.__HANGAR_3D_TEST_API__` (ThreeHangarView.tsx's `TestRenderSyncAPI`, test/dev-only) waits
+ * `window.__HANGAR_3D_TEST_API__` (SceneEffects.tsx's `TestRenderSyncAPI`, test/dev-only) waits
  * for an ACTUAL new WebGL render (via `useFrame`, which frameloop="demand" only fires during a
  * real triggered render — never a busy-poll) and then two further animation frames for the browser
  * compositor to catch up, before resolving. Still strictly better than an arbitrary timeout for a

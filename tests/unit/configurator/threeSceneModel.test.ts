@@ -282,7 +282,7 @@ describe('buildThreeScene', () => {
   });
 
   it('Phase 3D: material colour never appears in — and so can never invalidate — the 3D envelope geometry cache key', () => {
-    // envelopeGeometryFor's own cache key (ThreeHangarView.tsx) is built from cladding SYSTEM and
+    // envelopeGeometryFor's own cache key (sceneResources.ts) is built from cladding SYSTEM and
     // real dimensions only. Asserted here from the domain/scene side, the only place a colour
     // preset change actually enters the pipeline: two scenes differing ONLY in nothing colour-
     // related — there is no colour field on PanelMesh at all — must describe identical panel

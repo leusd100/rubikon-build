@@ -15,7 +15,7 @@ import type { CladdingSystem } from '../../../lib/configurator/types';
 // and wrong, instead of more ribs at the same real pitch. Building geometry directly from the
 // panel's own real width/height in metres has no such trap: pitch is correct by construction.
 //
-// Built via THREE.ExtrudeGeometry — the SAME primitive `Gable` (in ThreeHangarView.tsx) already
+// Built via THREE.ExtrudeGeometry — the SAME primitive `Gable` (in EnvelopeMeshes.tsx) already
 // uses for its own pentagon-with-holes shape — rather than hand-assembled triangle strips: a
 // swept 2D cross-section is exactly what a corrugated or seamed panel IS (one profile, constant
 // along the panel's height), and Three's own extruder already gets every side wall and both end
@@ -28,7 +28,7 @@ import type { CladdingSystem } from '../../../lib/configurator/types';
 // Cost is bounded and was measured, not assumed — see the Phase 3D report's performance section.
 // Panels are still one draw call each (same as before); only their own triangle count grew, and
 // only for the two envelope surfaces this phase actually targets (gable ends stay flat — see
-// ThreeHangarView's own note on why).
+// the Gable component in EnvelopeMeshes.tsx).
 
 /** An axis-aligned rectangle as a `THREE.Shape`, in the winding `ExtrudeGeometry` expects.
  *  Five call sites in this file built this by hand, which is five chances to transpose a corner
@@ -100,8 +100,7 @@ function buildFlatPanel(widthM: number, heightM: number, thicknessM: number): TH
  * Sweeps a front-face cross-section (given as (x, depth) points, depth ≤ 0, from x=0 to
  * x=widthM) into a solid panel: closes it into a polygon against a flat back at `backDepth`,
  * extrudes that polygon by `heightM`, and re-orients the result into this file's own (X=width,
- * Y=height, Z=depth) convention — front face at Z=0, matching `Panel`'s placement matrix in
- * ThreeHangarView.tsx exactly the way the pre-Phase-3D flat box already did.
+ * Y=height, Z=depth) convention — front face at Z=0, matching envelopePlacement in meshTransforms.ts.
  *
  * The coordinate mapping is the one part of this file that is not obvious from the shape alone:
  * `THREE.ExtrudeGeometry` extrudes a shape authored in its own local (x, y) along local +Z by
@@ -198,8 +197,8 @@ function buildSandwichPanel(widthM: number, heightM: number, thicknessM: number)
 /**
  * The single entry point every envelope panel (wall and roof alike) builds its geometry through.
  * Always returns geometry occupying local [0,widthM] × [0,heightM] × [-thicknessM,0] — the front
- * face sits at local Z=0, matching the convention `ThreeHangarView`'s own panel-placement matrix
- * already expects (see that file's `Panel` component). `widthM`/`heightM` MUST be the panel's own
+ * face sits at local Z=0 as expected by `envelopePlacement` in meshTransforms.ts.
+ * `widthM` and `heightM` must be the panel's own
  * real dimensions in metres, never a unit box scaled afterwards — that is the entire reason this
  * module exists rather than a shader: real dimensions in means correct, un-stretched rib pitch out.
  *
@@ -227,7 +226,7 @@ export function buildEnvelopePanelGeometry(
 // ── Phase 3D.1 — gable/end-wall cladding overlay ────────────────────────────
 //
 // The gable is a pentagon (rectangle + triangular peak) with a rectangular gate hole, extruded by
-// `THREE.ExtrudeGeometry` in `Gable` (ThreeHangarView.tsx) — unlike a wall/roof bay, its own top
+// `THREE.ExtrudeGeometry` in `Gable` (EnvelopeMeshes.tsx) — unlike a wall/roof bay, its own top
 // boundary is not a straight line, it follows the roof slope, so `buildProfiledSheetPanel`'s own
 // "swept cross-section" technique does not apply directly: that technique sweeps ONE profile along
 // a straight extrusion axis, and the gable's usable height varies with X.
@@ -416,7 +415,7 @@ const RIDGE_CAP_LIFT_M = 0.003; // tiny stand-off along each slope's own normal,
 /**
  * The ridge cap's own geometry, built directly in the building's real (X = width, Y = height)
  * coordinates rather than a per-panel local frame: unlike a wall/roof bay panel, this piece is
- * never re-oriented by a placement basis matrix (see `RidgeCap`'s call site in ThreeHangarView.tsx)
+ * never re-oriented by a placement basis matrix (see `RidgeCap`'s call site in EnvelopeMeshes.tsx)
  * — the ridge already runs along the building's own +Z, exactly the direction `ExtrudeGeometry`
  * sweeps a shape by default, so authoring the cross-section in real world (X, Y) and extruding
  * `lengthM` along Z needs no rotation at all, unlike `extrudeCrossSection` above.
