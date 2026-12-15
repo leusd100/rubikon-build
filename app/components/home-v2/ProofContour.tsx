@@ -3,6 +3,7 @@
 import { memo, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { queueProofEvent } from '../../lib/proofAnalytics';
+import { serhiiName } from '../../data/people';
 import type { HomeProofCase } from '../../data/homeProof';
 import { homeProofContour, type ContourLine } from '../../data/homeProofContour';
 import { homeProofDetailSpots, homeProofFrame, memberAt, onRoof, pointLoadAt, type PointLoad, type SchemeHit } from '../../data/homeProofFrame';
@@ -751,7 +752,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
           // provenance — before RUBIKON BUILD, the foreground retouched — stays under the sheet (EngineeringSignature)
           value: (
             <>
-              <span className="hv2-contour-line">Реальний ангар, який вів Сергій Іванович, і схема каркаса такого типу, без розмірів.</span>
+              <span className="hv2-contour-line">{`Реальний ангар, який вів ${serhiiName}, і схема каркаса такого типу, без розмірів.`}</span>
               {exitLink('line')}
             </>
           ),

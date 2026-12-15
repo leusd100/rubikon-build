@@ -176,6 +176,44 @@ test('server HTML of every public route speaks the Delivery Model taxonomy', asy
   }
 });
 
+for (const { width, height, theme } of [
+  { width: 1440, height: 900, theme: 'light' },
+  { width: 390, height: 844, theme: 'dark' },
+]) {
+  test(`the hangar photo links to Serhii’s prior work at ${width}px in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((value) => localStorage.setItem('rubikon-theme', value), theme);
+    await page.goto('/angary#real-object', { waitUntil: 'load' });
+    await acceptEssentialCookies(page);
+    const link = page.locator('#real-object').getByRole('link', { name: 'Обсяг робіт і результат' });
+    await expect(link).toHaveAttribute('href', '/#hangar-work');
+    await link.click();
+    await expect(page).toHaveURL(/\/#hangar-work$/);
+    const record = page.getByRole('article', { name: 'Ангари для виробництва добрив' });
+    await expect(record).toBeInViewport();
+    await expect(record).toContainText('Досвід до створення RUBIKON BUILD');
+    await expect(record).toContainText('Співпраця на цьому ж майданчику тривала ще рік.');
+    expect(await record.innerText()).not.toMatch(/\d/);
+    expect(await record.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const ratios = await record.evaluate((el) => {
+      const luminance = (rgb: string) => {
+        const [r, g, b] = rgb.match(/[\d.]+/g)!.slice(0, 3).map((channel) => {
+          const c = Number(channel) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const bg = luminance(getComputedStyle(el.closest('#engineering')!).backgroundColor);
+      return Array.from(el.querySelectorAll('p, h3'), (line) => {
+        const fg = luminance(getComputedStyle(line).color);
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+    });
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+  });
+}
+
 test('homepage server HTML carries the H1, the real-object proof, the conversation steps and cooperation options', async ({ page }) => {
   const text = await serverText(page, '/', {
     h1: '.hero h1',
@@ -189,10 +227,10 @@ test('homepage server HTML carries the H1, the real-object proof, the conversati
 
   expect(text.h1).toEqual(['Промислове будівництво — від окремих робіт до комплексної реалізації об’єкта']);
   expect(text.proofCaption.map((caption) => caption.replace(/\s+/g, ' '))).toEqual([
-    'Реальний ангар, який вів Сергій Іванович, і схема каркаса такого типу, без розмірів.',
+    'Реальний ангар, який вів Леус Сергій Іванович, і схема каркаса такого типу, без розмірів.',
   ]);
   expect(text.proofProvenance.map((line) => line.replace(/\s+/g, ' '))).toEqual([
-    'Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.',
+    'Леус Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.',
   ]);
   expect(text.proofScope).toEqual(['Каркас', 'Стінові панелі', 'Покрівля']);
   expect(text.conversationSteps).toEqual(['Уточнюємо задачу', 'Дивимося, що вже є', 'Узгоджуємо склад робіт', 'Готуємо кошторис']);
@@ -276,7 +314,7 @@ test('homepage invites a project conversation while showing real team experience
 
   // Provenance follows the images in the refined gallery; the same evidence remains in server HTML.
   expect(text.proof.join(' ')).toContain('Реалізований об’єкт до створення RUBIKON BUILD');
-  expect(text.proof.join(' ')).toContain('Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD');
+  expect(text.proof.join(' ')).toContain('Леус Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD');
   expect(text.proof.join(' ')).toMatch(/Каркас.*Стінові панелі.*Покрівля/);
   expect(text.proof.join(' ')).not.toContain('Виконала наша команда');
   // The P01 limit on «комплексної реалізації» stays in the hero.
@@ -353,6 +391,7 @@ test('the conversation intro never slides over the steps, and sticks only where 
 test('/pro-nas shows who answers for what, what we build and where, principles with their mechanisms', async ({ page }) => {
   await page.goto('/pro-nas', { waitUntil: 'load' });
   await expect(page.locator('.team-about .person-story')).toHaveCount(2);
+  await expect(page.locator('.team-about .person-info h3')).toHaveText(['Леус Сергій Іванович', 'Леус Дмитро Сергійович']);
   // the paragraph says what each answers for; the chips that repeated it are gone (PDO-101, ABT-05 B, owner 23.10)
   await expect(page.locator('.team-about .person-focus')).toHaveCount(0);
   await expect(page.locator('.team-bond')).toHaveText('Два покоління — одна відповідальність');

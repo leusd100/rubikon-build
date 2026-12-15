@@ -1,3 +1,5 @@
+import { serhiiGenitive, serhiiName } from './people';
+
 /**
  * One documented object on HOME. The owner confirmed that the frame, panels and roof are Serhii's
  * prior experience, before RUBIKON BUILD. It must never be presented as a RUBIKON BUILD project or
@@ -26,7 +28,20 @@ export type HomeProofCase = {
   scope: { subject: readonly string[]; others?: readonly string[] };
   /** Optional anonymised place or period. */
   context?: string;
+  /** Owner-approved site-wide scope. The photo and its three visible elements cover one hangar. */
+  workRecord?: Readonly<{
+    publicationApproved: true;
+    title: string;
+    responsibility: string;
+    outcome: string;
+  }>;
 };
+
+export function publishedWorkRecord(proof: HomeProofCase | null) {
+  const record = proof?.workRecord;
+  if (proof?.provenance !== 'serhii-prior' || !record?.publicationApproved) return null;
+  return [record.title, record.responsibility, record.outcome].every((field) => field.trim()) ? record : null;
+}
 
 export const homeProofCase: HomeProofCase | null = {
   caseId: 'SERHII-PRIOR-HANGAR-01',
@@ -34,11 +49,17 @@ export const homeProofCase: HomeProofCase | null = {
   provenance: 'serhii-prior',
   photo: {
     src: '/photos/serhii-prior-hangar-retouched.jpeg',
-    alt: 'Збудований ангар із попереднього досвіду Сергія Івановича Леуса: торцевий фасад із двома секційними воротами та довгий бічний корпус; передній план ретушовано',
+    alt: `Збудований ангар із попереднього досвіду ${serhiiGenitive}: торцевий фасад із двома секційними воротами та довгий бічний корпус; передній план ретушовано`,
     width: 1536,
     height: 788,
   },
-  caption: 'Вид на фасад і бічний корпус ангара',
-  attribution: 'Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD.',
+  caption: 'Один з ангарів для виробництва добрив',
+  attribution: `${serhiiName} працював над цим об’єктом до створення RUBIKON BUILD.`,
+  workRecord: {
+    publicationApproved: true,
+    title: 'Ангари для виробництва добрив',
+    responsibility: `${serhiiName} відповідав за виготовлення й монтаж усіх металоконструкцій ангарів, заливання підлоги, обшивку стін і влаштування покрівлі.`,
+    outcome: 'Замовник прийняв роботи. Співпраця на цьому ж майданчику тривала ще рік.',
+  },
   scope: { subject: ['Каркас', 'Стінові панелі', 'Покрівля'] },
 };

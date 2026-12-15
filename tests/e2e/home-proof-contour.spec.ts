@@ -184,8 +184,8 @@ const nodeLabel = (node: ProofNode) => `Вузол ${node.letter}: ${node.title}
 // The note under the picture, word for word (owner, 05.10: shorter — the drawing's stamp says «Схема · без розмірів»;
 // pr-critical holds the server's to the same)
 // The title block's one line (audit 08.10); the provenance and the retouch are said under the sheet
-const LINE = 'Реальний ангар, який вів Сергій Іванович, і схема каркаса такого типу, без розмірів.';
-const PROVENANCE = 'Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.';
+const LINE = 'Реальний ангар, який вів Леус Сергій Іванович, і схема каркаса такого типу, без розмірів.';
+const PROVENANCE = 'Леус Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.';
 // «Тур за 20 секунд» (ProofContour's TOUR): each step's name and how long it holds, ms
 const TOUR = [
   ['Каркас збирається', 4800], ['Сніг: куди йде вага', 3600], ['Вага на даху', 3000], ['Вітер: куди тисне', 3600], ['Вузол крупно', 4200], ['Такий, але ваш', 2600],

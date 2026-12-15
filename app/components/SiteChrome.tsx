@@ -9,6 +9,7 @@ import PrimaryNavLinks from './PrimaryNavLinks';
 import { ThemeOptions, ThemeSwitch } from './ThemeControl';
 import ViberContactButton from './ViberContactButton';
 import { company, companyContactLinks } from '../data/company';
+import { serhiiName, dmytroName } from '../data/people';
 import { directions } from '../data/directions';
 import { messengerContacts } from '../data/contactMethods';
 import { primaryNavigation, siteRoutes } from '../data/navigation';
@@ -369,7 +370,7 @@ export function TeamSection({ variant = 'home', id }: Readonly<{ variant?: TeamV
           <article className="person-story">
             <div className="person-info">
               <span>{sergii.role}</span>
-              <h3>Сергій Іванович Леус</h3>
+              <h3>{serhiiName}</h3>
               {sergii.paragraphs.map((text) => <p key={text}>{text}</p>)}
               <PersonFocus items={sergii.focus} />
             </div>
@@ -377,7 +378,7 @@ export function TeamSection({ variant = 'home', id }: Readonly<{ variant?: TeamV
           <article className="person-story person-story-reverse">
             <div className="person-info">
               <span>{dmytro.role}</span>
-              <h3>Дмитро Сергійович Леус</h3>
+              <h3>{dmytroName}</h3>
               {dmytro.paragraphs.map((text) => <p key={text}>{text}</p>)}
               <PersonFocus items={dmytro.focus} />
             </div>

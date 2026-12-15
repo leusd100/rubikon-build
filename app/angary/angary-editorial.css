@@ -30,6 +30,7 @@
 .angary-real-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 4vw, 64px); align-items: center; padding-top: clamp(40px, 4.5vw, 64px); border-top: 1px solid var(--color-border-strong); }
 /* The record's whole frame (1536 × 788): evidence, so not cropped while there is room */
 .angary-real-sheet .angary-real-media { flex: none; aspect-ratio: 1536 / 788; height: auto; }
+.angary-real-facts > .link-arrow { margin-top: 16px; min-height: 44px; }
 .angary-real-facts .eyebrow { margin-bottom: 18px; }
 .angary-real-facts h2 { margin: 0; font: 400 var(--type-h2-minor)/1.06 var(--font-display), var(--font-manrope), sans-serif; letter-spacing: -.02em; text-wrap: balance; }
 .angary-real-facts > p:not(.eyebrow) { max-width: 520px; margin: 16px 0 0; color: var(--color-text-secondary); font-size: 16px; line-height: 1.6; }

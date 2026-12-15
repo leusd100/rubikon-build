@@ -179,7 +179,7 @@ html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-signature-
   background-image: linear-gradient(rgb(75 67 53 / .055) 1px, transparent 1px), linear-gradient(90deg, rgb(75 67 53 / .055) 1px, transparent 1px);
   opacity: .7;
 }
-html[data-daylight="a"][data-theme="light"] main[data-home="v2"] :is(.hv2-signature-head, .hv2-proof-facts, .hv2-signature-foot, .hv2-frame-brief) {
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] :is(.hv2-signature-head, .hv2-work-record, .hv2-proof-facts, .hv2-signature-foot, .hv2-frame-brief) {
   --hv2-text: #20211f; --hv2-text-2: #4c504a; --hv2-text-3: #5c6059;
   --hv2-copper-text: #92502b; --hv2-line: #c4bdb1; --hv2-line-strong: #a49e92;
 }

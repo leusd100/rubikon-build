@@ -1,4 +1,4 @@
-import type { HomeProofCase } from '../../data/homeProof';
+import { publishedWorkRecord, type HomeProofCase } from '../../data/homeProof';
 import { siteRoutes } from '../../data/navigation';
 import { leadership } from '../../data/people';
 import { ProofContour } from './ProofContour';
@@ -84,6 +84,7 @@ function ProofStage({ proof }: Readonly<{ proof: HomeProofCase }>) {
 }
 
 export function EngineeringSignature({ proof }: Readonly<{ proof: HomeProofCase | null }>) {
+  const record = publishedWorkRecord(proof);
   return (
     <section className="hv2-signature section" id="engineering" aria-labelledby="hv2-signature-title">
       <div className="hv2-signature-lines" aria-hidden="true" />
@@ -112,6 +113,19 @@ export function EngineeringSignature({ proof }: Readonly<{ proof: HomeProofCase 
           <a className="link-arrow hv2-people-link" href="/angary#configurator">Такий ангар, але ваш: сформувати бриф <Arrow to="right" /></a>
         </p>
 
+        {record && (
+          <article className="hv2-work-record" id="hangar-work" aria-labelledby="hangar-work-title">
+            <div>
+              <p className="hv2-kicker"><span aria-hidden="true" /> Досвід до створення RUBIKON BUILD</p>
+              <h3 id="hangar-work-title">{keepHeadingWords(record.title)}</h3>
+              <p className="hv2-work-scope">{record.responsibility}</p>
+            </div>
+            <div className="hv2-work-outcome">
+              <p className="hv2-kicker">Результат</p>
+              <p>{record.outcome}</p>
+            </div>
+          </article>
+        )}
         {proof && <ProofStage proof={proof} />}
 
         <div className="hv2-signature-foot">

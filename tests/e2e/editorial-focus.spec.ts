@@ -18,8 +18,8 @@ test('homepage shows named team roles without synthetic portraits at each layout
     const people = page.locator('#real-object .hv2-people');
     await expect(people.locator('.hv2-person')).toHaveCount(2);
     await expect(people.locator('img')).toHaveCount(0);
-    await expect(people).toContainText('Сергій Іванович Леус');
-    await expect(people).toContainText('Дмитро Сергійович Леус');
+    await expect(people).toContainText('Леус Сергій Іванович');
+    await expect(people).toContainText('Леус Дмитро Сергійович');
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);

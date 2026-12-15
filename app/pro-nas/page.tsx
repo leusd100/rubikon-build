@@ -13,6 +13,7 @@ import { brandedTitle, createPageMetadata } from '../lib/seo';
 import { capabilityLedger } from '../lib/deliveryModelPresentation';
 import { siteRoutes } from '../data/navigation';
 import { company } from '../data/company';
+import { serhiiGenitive } from '../data/people';
 import '../components/about/region.css';
 import '../components/about/capability.css';
 import './about.css';
@@ -31,9 +32,9 @@ import { Arrow } from '../components/Arrow';
 export const metadata = createPageMetadata({
   path: '/pro-nas',
   title: brandedTitle('Про родинну компанію'),
-  description: `${company.name} — родинна будівельна компанія з Дніпра. Практичний досвід Сергія Івановича поєднуємо із системною організацією роботи та зрозумілою комунікацією з клієнтом.`,
+  description: `${company.name} — родинна будівельна компанія з Дніпра. Практичний досвід ${serhiiGenitive} поєднуємо із системною організацією роботи та зрозумілою комунікацією з клієнтом.`,
   socialTitle: `Про ${company.name} — досвід двох поколінь`,
-  socialDescription: 'Родинна відповідальність, практичний досвід Сергія Івановича та сучасний підхід до розвитку компанії.',
+  socialDescription: `Родинна відповідальність, практичний досвід ${serhiiGenitive} та сучасний підхід до розвитку компанії.`,
   image: '/media/about-industrial-concept.jpg',
   imageAlt: `${company.name} — від інженерної концепції до промислової споруди`,
 });
@@ -113,7 +114,7 @@ export default function AboutPage() {
             </h1>
           </div>
           <div className="subhero-side about-subhero-side">
-            <p>{keepShortWords('RUBIKON BUILD — родинна будівельна компанія з Дніпра. Практичний досвід Сергія Івановича поєднуємо із системною організацією роботи та зрозумілою комунікацією з клієнтом.')}</p>
+            <p>{keepShortWords(`RUBIKON BUILD — родинна будівельна компанія з Дніпра. Практичний досвід ${serhiiGenitive} поєднуємо із системною організацією роботи та зрозумілою комунікацією з клієнтом.`)}</p>
             <div className="about-hero-actions" data-hero-actions>
               <HeroCallButton />
               <a className="button button-hero-secondary about-hero-cta" href="#inquiry" data-open-inquiry="">

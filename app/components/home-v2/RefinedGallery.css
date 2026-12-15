@@ -35,3 +35,26 @@ main[data-home="v2"] .hv2-gallery-a .hv2-person h4 { font-size: clamp(20px, 1.7v
   main[data-home="v2"] .hv2-gallery-a .hv2-scope-hint [data-arrow] { flex-shrink: 0; }
   main[data-home="v2"] .hv2-gallery-a .hv2-people { gap: 18px; margin-top: 26px; padding-top: 22px; }
 }
+
+main[data-home="v2"] .hv2-work-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+  margin-top: clamp(32px, 4vw, 60px);
+  padding-top: clamp(24px, 3vw, 40px);
+  border-top: 1px solid var(--hv2-line-strong);
+  scroll-margin-top: 116px;
+}
+main[data-home="v2"] .hv2-work-record h3 {
+  margin: 16px 0 0;
+  font: 400 clamp(28px, 3vw, 44px)/1.1 var(--font-display), var(--font-manrope), sans-serif;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+main[data-home="v2"] .hv2-work-scope { max-width: 64ch; margin: 14px 0 0; font-size: 17px; line-height: 1.55; color: var(--hv2-text-2); }
+main[data-home="v2"] .hv2-work-outcome { border-left: 2px solid var(--hv2-copper); padding-left: clamp(16px, 2vw, 32px); }
+main[data-home="v2"] .hv2-work-outcome p:last-child { margin: 12px 0 0; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.45; color: var(--hv2-text); }
+@media (max-width: 760px) {
+  main[data-home="v2"] .hv2-work-record { grid-template-columns: minmax(0, 1fr); gap: 22px; scroll-margin-top: 88px; }
+}
