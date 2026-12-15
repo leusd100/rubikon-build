@@ -1,3 +1,5 @@
+import { serhiiGenitive, serhiiName } from './people';
+
 /**
  * One documented object on HOME. The owner confirmed that the frame, panels and roof are Serhii's
  * prior experience, before RUBIKON BUILD. It must never be presented as a RUBIKON BUILD project or
@@ -47,16 +49,16 @@ export const homeProofCase: HomeProofCase | null = {
   provenance: 'serhii-prior',
   photo: {
     src: '/photos/serhii-prior-hangar-retouched.jpeg',
-    alt: 'Збудований ангар із попереднього досвіду Сергія Івановича Леуса: торцевий фасад із двома секційними воротами та довгий бічний корпус; передній план ретушовано',
+    alt: `Збудований ангар із попереднього досвіду ${serhiiGenitive}: торцевий фасад із двома секційними воротами та довгий бічний корпус; передній план ретушовано`,
     width: 1536,
     height: 788,
   },
   caption: 'Один з ангарів для виробництва добрив',
-  attribution: 'Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD.',
+  attribution: `${serhiiName} працював над цим об’єктом до створення RUBIKON BUILD.`,
   workRecord: {
     publicationApproved: true,
     title: 'Ангари для виробництва добрив',
-    responsibility: 'Сергій Іванович Леус відповідав за виготовлення й монтаж усіх металоконструкцій ангарів, заливання підлоги, обшивку стін і влаштування покрівлі.',
+    responsibility: `${serhiiName} відповідав за виготовлення й монтаж усіх металоконструкцій ангарів, заливання підлоги, обшивку стін і влаштування покрівлі.`,
     outcome: 'Замовник прийняв роботи. Співпраця на цьому ж майданчику тривала ще рік.',
   },
   scope: { subject: ['Каркас', 'Стінові панелі', 'Покрівля'] },

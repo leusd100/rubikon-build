@@ -24,7 +24,7 @@ describe('hangar work record', () => {
     const article = home.split('id="hangar-work"')[1].split('</article>')[0];
     expect(article).toContain('Досвід до створення RUBIKON BUILD');
     expect(article).toContain('Ангари для виробництва добрив');
-    expect(article).toContain('Сергій Іванович Леус відповідав за виготовлення й монтаж усіх металоконструкцій ангарів');
+    expect(article).toContain('Леус Сергій Іванович відповідав за виготовлення й монтаж усіх металоконструкцій ангарів');
     expect(article).toContain('заливання підлоги, обшивку стін і влаштування покрівлі');
     expect(article).toContain('Замовник прийняв роботи. Співпраця на цьому ж майданчику тривала ще рік.');
     expect(home).not.toContain(proof.caseId);

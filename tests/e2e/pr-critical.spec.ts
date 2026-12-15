@@ -227,10 +227,10 @@ test('homepage server HTML carries the H1, the real-object proof, the conversati
 
   expect(text.h1).toEqual(['Промислове будівництво — від окремих робіт до комплексної реалізації об’єкта']);
   expect(text.proofCaption.map((caption) => caption.replace(/\s+/g, ' '))).toEqual([
-    'Реальний ангар, який вів Сергій Іванович, і схема каркаса такого типу, без розмірів.',
+    'Реальний ангар, який вів Леус Сергій Іванович, і схема каркаса такого типу, без розмірів.',
   ]);
   expect(text.proofProvenance.map((line) => line.replace(/\s+/g, ' '))).toEqual([
-    'Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.',
+    'Леус Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD. Фото з ретушшю переднього плану.',
   ]);
   expect(text.proofScope).toEqual(['Каркас', 'Стінові панелі', 'Покрівля']);
   expect(text.conversationSteps).toEqual(['Уточнюємо задачу', 'Дивимося, що вже є', 'Узгоджуємо склад робіт', 'Готуємо кошторис']);
@@ -314,7 +314,7 @@ test('homepage invites a project conversation while showing real team experience
 
   // Provenance follows the images in the refined gallery; the same evidence remains in server HTML.
   expect(text.proof.join(' ')).toContain('Реалізований об’єкт до створення RUBIKON BUILD');
-  expect(text.proof.join(' ')).toContain('Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD');
+  expect(text.proof.join(' ')).toContain('Леус Сергій Іванович працював над цим об’єктом до створення RUBIKON BUILD');
   expect(text.proof.join(' ')).toMatch(/Каркас.*Стінові панелі.*Покрівля/);
   expect(text.proof.join(' ')).not.toContain('Виконала наша команда');
   // The P01 limit on «комплексної реалізації» stays in the hero.
@@ -391,6 +391,7 @@ test('the conversation intro never slides over the steps, and sticks only where 
 test('/pro-nas shows who answers for what, what we build and where, principles with their mechanisms', async ({ page }) => {
   await page.goto('/pro-nas', { waitUntil: 'load' });
   await expect(page.locator('.team-about .person-story')).toHaveCount(2);
+  await expect(page.locator('.team-about .person-info h3')).toHaveText(['Леус Сергій Іванович', 'Леус Дмитро Сергійович']);
   // the paragraph says what each answers for; the chips that repeated it are gone (PDO-101, ABT-05 B, owner 23.10)
   await expect(page.locator('.team-about .person-focus')).toHaveCount(0);
   await expect(page.locator('.team-bond')).toHaveText('Два покоління — одна відповідальність');
