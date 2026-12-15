@@ -176,6 +176,23 @@ test('server HTML of every public route speaks the Delivery Model taxonomy', asy
   }
 });
 
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`the hangar photo links to Serhii’s prior work at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/angary#real-object', { waitUntil: 'load' });
+    await acceptEssentialCookies(page);
+    const link = page.locator('#real-object').getByRole('link', { name: 'Обсяг робіт і результат' });
+    await expect(link).toHaveAttribute('href', '/#hangar-work');
+    await link.click();
+    await expect(page).toHaveURL(/\/#hangar-work$/);
+    const record = page.getByRole('article', { name: 'Ангари для виробництва добрив' });
+    await expect(record).toBeInViewport();
+    await expect(record).toContainText('Досвід до створення RUBIKON BUILD');
+    await expect(record).toContainText('Співпраця на цьому ж майданчику тривала ще рік.');
+    expect(await record.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
 test('homepage server HTML carries the H1, the real-object proof, the conversation steps and cooperation options', async ({ page }) => {
   const text = await serverText(page, '/', {
     h1: '.hero h1',

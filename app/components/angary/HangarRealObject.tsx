@@ -1,4 +1,6 @@
-import type { HomeProofCase } from '../../data/homeProof';
+import { publishedWorkRecord, type HomeProofCase } from '../../data/homeProof';
+import { siteRoutes } from '../../data/navigation';
+import { Arrow } from '../Arrow';
 import { DrawingSheet } from '../DrawingSheet';
 import { ScopeCells } from '../home-v2/ScopeCells';
 import { keepHeadingWords } from '../../lib/typography';
@@ -53,6 +55,9 @@ export function HangarRealObject({ proof }: Readonly<{ proof: HomeProofCase }>) 
           <h2 id="angary-real-title">{keepHeadingWords(title)}</h2>
           <p>{proof.attribution}</p>
           <ScopeCells items={scope.subject} />
+          {publishedWorkRecord(proof) && (
+            <a className="link-arrow" href={`${siteRoutes.home}#hangar-work`}>Обсяг робіт і результат <Arrow to="right" /></a>
+          )}
         </div>
       </div>
     </section>
