@@ -24,8 +24,8 @@ import type { MaterialKey } from '../../../lib/configurator/threeSceneModel';
 // THE TECHNICAL LOOK (10.10) replaces Phase 3F's «Premium Industrial» studio, after the owner's review of /angary:
 // walls and roof in one grey-blue on the dark field, no outlines, both visible walls one tone, the gate barely there,
 // the slab hardly. The model now speaks the language of the site's line drawings — ink outlines on every part
-// (inkOutlines.ts), a light lid over two walls in two clearly different tones (the key light, ThreeHangarView's
-// SceneLighting), a slab that reads as its own part, dark gate leaves in copper frames. What changed here, and why:
+// (inkOutlines.ts), a light lid over two walls in two clearly different tones (the key light in
+// SceneLighting.tsx), a slab that reads as its own part, dark gate leaves in copper frames. What changed here, and why:
 //   • metalness down to 0.06–0.2 everywhere — there is no environment map in this scene (on purpose: no HDRI), so a
 //     metallic surface reflects nothing but the key's highlight and goes dark off it. That is what made the steel
 //     frame and the 0.26-metal walls read as one dark mass. Value now comes from the light, predictably;
@@ -33,7 +33,7 @@ import type { MaterialKey } from '../../../lib/configurator/threeSceneModel';
 //     the roof, louder than the outlines it now sits under. The ribs and joints are geometry (envelopePanelGeometry.ts)
 //     and still read; the roughness-noise stays as the quiet breakup it was;
 //   • the frame is the drawing's: paper-ink primary members, muted secondary ones (and copper bracing,
-//     ThreeHangarView's BRACE_MATERIAL), so the frame-only states echo the «Каркас» drawing;
+//     sharedBraceMaterial in sceneResources.ts), so the frame-only states echo the «Каркас» drawing;
 //   • the gate and door leaves turn DARK (they were the lightest surfaces in the scene): a leaf now reads by its copper
 //     frame and its sections' ink, the opening as an opening, rather than as a pale patch in the wall.
 //
@@ -108,7 +108,7 @@ export const MATERIALS: Record<MaterialKey, MaterialSpec> = {
   slab: { color: '#8f8a80', roughness: 0.96, metalness: 0, roughnessNoiseRepeat: 5 },
   footing: { color: '#a29d93', roughness: 0.9, metalness: 0, roughnessNoiseRepeat: 5 },
   // The gate leaf (10.10): dark painted steel. It was lightened past every wall tone to stand out of its near-black
-  // recess; now its copper frame and its sections' ink do that (ThreeHangarView's GateLeaf), and a pale leaf read as a
+  // recess; now its copper frame and its sections' ink do that (GateLeaf in EnvelopeMeshes.tsx), and a pale leaf read as a
   // patch in the wall rather than as a gate. Rougher than the walls, so it stays a different substance at a glance.
   gate: { color: '#3a3f44', roughness: 0.66, metalness: 0.14 },
   // The door: the gate's leaf a half-step lighter, so a 1 m door beside a 4 m gate still reads as a second, smaller
