@@ -176,9 +176,13 @@ test('server HTML of every public route speaks the Delivery Model taxonomy', asy
   }
 });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-  test(`the hangar photo links to Serhii’s prior work at ${viewport.width}px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
+for (const { width, height, theme } of [
+  { width: 1440, height: 900, theme: 'light' },
+  { width: 390, height: 844, theme: 'dark' },
+]) {
+  test(`the hangar photo links to Serhii’s prior work at ${width}px in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((value) => localStorage.setItem('rubikon-theme', value), theme);
     await page.goto('/angary#real-object', { waitUntil: 'load' });
     await acceptEssentialCookies(page);
     const link = page.locator('#real-object').getByRole('link', { name: 'Обсяг робіт і результат' });
@@ -190,6 +194,22 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await expect(record).toContainText('Досвід до створення RUBIKON BUILD');
     await expect(record).toContainText('Співпраця на цьому ж майданчику тривала ще рік.');
     expect(await record.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const ratios = await record.evaluate((el) => {
+      const luminance = (rgb: string) => {
+        const [r, g, b] = rgb.match(/[\d.]+/g)!.slice(0, 3).map((channel) => {
+          const c = Number(channel) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const bg = luminance(getComputedStyle(el.closest('#engineering')!).backgroundColor);
+      return Array.from(el.querySelectorAll('p, h3'), (line) => {
+        const fg = luminance(getComputedStyle(line).color);
+        return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+      });
+    });
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
   });
 }
 
