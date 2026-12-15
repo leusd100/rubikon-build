@@ -9,12 +9,10 @@ import PrimaryNavLinks from './PrimaryNavLinks';
 import { ThemeOptions, ThemeSwitch } from './ThemeControl';
 import ViberContactButton from './ViberContactButton';
 import { company, companyContactLinks } from '../data/company';
-import { serhiiName, dmytroName } from '../data/people';
 import { directions } from '../data/directions';
 import { messengerContacts } from '../data/contactMethods';
 import { primaryNavigation, siteRoutes } from '../data/navigation';
 import { keepHeadingWords, keepShortWords } from '../lib/typography';
-import { Arrow } from './Arrow';
 
 /** The direction pages, which the navigation marks as the «Напрямки» section (PDO-57) */
 const directionPaths = directions.map((direction) => direction.href);
@@ -98,25 +96,6 @@ export function SectionHeader({
       {lead && <p className="section-header-support">{lead}</p>}
       {aside && <div className="section-header-aside" aria-hidden="true">{aside}</div>}
     </div>
-  );
-}
-
-export function GhostWord({
-  word,
-  tone = 'light',
-  align = 'end',
-}: Readonly<{
-  word: string;
-  tone?: 'light' | 'dark';
-  align?: 'start' | 'end';
-}>) {
-  return (
-    <span
-      className={`ghost-word ghost-word-${tone} ghost-word-${align}`}
-      aria-hidden="true"
-    >
-      {word}
-    </span>
   );
 }
 
@@ -286,112 +265,5 @@ export function Breadcrumbs({ items }: Readonly<{ items: Array<{ label: string; 
         ))}
       </nav>
     </>
-  );
-}
-
-type TeamVariant = 'home' | 'about';
-
-type TeamBio = {
-  role: string;
-  paragraphs: readonly string[];
-  /** /pro-nas: what the person answers for — the bio's own nouns, never a new claim. */
-  focus?: readonly string[];
-};
-
-// Two genuinely different bio sets, not one CSS toggle over one bio — Home gets a quick-trust
-// summary, `/pro-nas` gets real depth (responsibility split, how the two founders hand off to
-// each other). See the content audit's TeamSection finding for why this used to be a no-op prop.
-const teamContent: Record<TeamVariant, { sergii: TeamBio; dmytro: TeamBio }> = {
-  home: {
-    sergii: {
-      role: 'Засновник / керівник будівельного напряму',
-      paragraphs: [
-        'Керує будівельним напрямом. Його практичний досвід охоплює організацію робіт на майданчику, бригади, якість виконання та складні конструктивні вузли.',
-      ],
-    },
-    dmytro: {
-      role: 'Розвиток компанії / робота з клієнтами',
-      paragraphs: [
-        'Веде роботу з клієнтами й розвиток компанії. Допомагає розібрати завдання, зібрати наявні матеріали та підготувати предметну розмову про будівельні роботи.',
-      ],
-    },
-  },
-  // /pro-nas keeps the fuller paragraph and no «Відповідає за» chips (PDO-101, ABT-05 B, owner 23.10): the chips
-  // repeated the paragraph, Serhii's four areas word for word
-  about: {
-    sergii: {
-      role: 'Засновник / керівник будівельного напряму',
-      paragraphs: [
-        'Керує будівельним напрямом. Його практичний досвід охоплює організацію робіт на майданчику, бригади, якість виконання та складні конструктивні вузли.',
-      ],
-    },
-    dmytro: {
-      role: 'Розвиток компанії / робота з клієнтами',
-      paragraphs: [
-        'Веде розвиток RUBIKON і роботу з клієнтами. Допомагає перетворити початкову задачу, креслення або наявні матеріали на зрозумілу основу для предметної розмови про роботи.',
-      ],
-    },
-  },
-};
-
-function PersonFocus({ items }: Readonly<{ items?: readonly string[] }>) {
-  if (!items?.length) return null;
-  return (
-    <>
-      <p className="person-focus-label">Відповідає за</p>
-      <ul className="person-focus">
-        {items.map((item) => <li key={item}>{item}</li>)}
-      </ul>
-    </>
-  );
-}
-
-export function TeamSection({ variant = 'home', id }: Readonly<{ variant?: TeamVariant; id?: string }>) {
-  const { sergii, dmytro } = teamContent[variant];
-  const isHome = variant === 'home';
-
-  return (
-    <section className={`team section team-${variant} team-text-only`} id={id ?? (isHome ? 'about' : undefined)}>
-      <div className="shell">
-        {/* HOME: the one place the family / responsibility thesis is stated (it used to be split between «Наша основа»
-            and this block). Experience is told without a number until Serhii himself confirms one; responsibility is
-            bounded by the contract. */}
-        <SectionHeader
-          className="team-heading"
-          eyebrow="Люди й відповідальність"
-          title={isHome ? 'Два покоління. Одна відповідальність' : 'Хто стоїть за RUBIKON'}
-          supporting={isHome
-            ? 'Практичний досвід будівництва й сучасна система роботи з клієнтом — в одній родинній компанії. За свою частину робіт і за домовленості в договорі відповідаємо особисто.'
-            // /pro-nas: who they are, plainly (the owner's wording, 01.10); the family thesis itself is said once, by
-            // the copper line under the cards
-            : 'Батько й син — дві зони відповідальності: будівельна частина й робота з клієнтами.'}
-        />
-        <div className="team-stories" data-motion={isHome ? undefined : ''}>
-          <article className="person-story">
-            <div className="person-info">
-              <span>{sergii.role}</span>
-              <h3>{serhiiName}</h3>
-              {sergii.paragraphs.map((text) => <p key={text}>{text}</p>)}
-              <PersonFocus items={sergii.focus} />
-            </div>
-          </article>
-          <article className="person-story person-story-reverse">
-            <div className="person-info">
-              <span>{dmytro.role}</span>
-              <h3>{dmytroName}</h3>
-              {dmytro.paragraphs.map((text) => <p key={text}>{text}</p>)}
-              <PersonFocus items={dmytro.focus} />
-            </div>
-          </article>
-          {/* /pro-nas: the family thesis ties the two cards together — one copper line across both */}
-          {!isHome && <p className="team-bond"><span>Два покоління — одна відповідальність</span></p>}
-        </div>
-        {isHome && (
-          <a className="link-arrow section-link team-home-link" href={siteRoutes.about}>
-            Познайомитися з командою <Arrow to="up-right" />
-          </a>
-        )}
-      </div>
-    </section>
   );
 }

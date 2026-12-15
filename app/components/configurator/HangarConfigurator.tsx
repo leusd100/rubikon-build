@@ -6,6 +6,7 @@ import { anythingChosen, deriveDomainModel, sizesProvenance } from '../../lib/co
 import { DEFAULT_CONFIGURATOR_STATE, type ConfiguratorState } from '../../lib/configurator/types';
 import { CONTROL_STEPS } from '../../lib/configurator/controlGroups';
 import { ConfiguratorControls, landOnSteps } from './ConfiguratorControls';
+import { ConfiguratorNextSteps } from './ConfiguratorNextSteps';
 import { ConfiguratorSummary } from './ConfiguratorSummary';
 import { useHangarInquiryContext } from './HangarInquiryContext';
 import { InquiryFormSlot } from '../inquiry/InquiryFormHost';
@@ -13,7 +14,6 @@ import { HangarPreviewModes } from './HangarPreviewModes';
 import { keepHeadingWords, keepShortWords } from '../../lib/typography';
 import { sheetObjectLabel } from './sheetLabels';
 import './configurator-sheet.css';
-import { Arrow } from '../Arrow';
 
 /** Fallback for an absent site header; the live compact/safe-area edge is measured below. */
 const PHONE_HEADER_PX = 77;
@@ -393,17 +393,7 @@ export function HangarConfigurator({ embedded = false, nextSteps }: Readonly<{ e
         <InquiryFormSlot
           id="hc-inquiry"
           className="hc-inquiry"
-          aside={nextSteps && nextSteps.length > 0 && (
-            <div className="hc-next hc-inquiry-next">
-              <p className="hc-next-title">Що далі, після запиту</p>
-              <ol className="hc-next-steps">
-                {nextSteps.map((title, number) => (
-                  <li key={title}><span className="hc-next-number" aria-hidden="true">{String(number + 1).padStart(2, '0')}</span>{title}</li>
-                ))}
-              </ol>
-              <a className="hc-next-more" href="#process">Увесь шлях і хто відповідає <Arrow to="down" /></a>
-            </div>
-          )}
+          aside={<ConfiguratorNextSteps steps={nextSteps} besideInquiry />}
         />
       )}
     </section>

@@ -175,6 +175,8 @@ export function deriveDomainModel(answered: ConfiguratorState): HangarDomainMode
   else if (state.internalSupports === 'allowed' && byWidth.roofStructure === 'truss') structural = { ...byWidth, scheme: 'centerSupport' };
 
   const doorSelection = clampDoorSelection(state.doors, gateSelection.gates, gateSelection.gateType, width, structural.scheme === 'centerSupport');
+  const scope = drawnScope(state);
+  const topics = exampleTopics(state);
   return {
     objectType: 'hangar',
     dimensions: { widthM: width, lengthM: length, eaveHeightM: height },
@@ -188,10 +190,10 @@ export function deriveDomainModel(answered: ConfiguratorState): HangarDomainMode
     // «Комплекс робіт» and «Допоможіть визначити» draw the whole set; the list is the visitor's under «Окремі роботи»
     // only — and it is kept while they look at another mode (07.10: switching modes wiped it)
     scope: {
-      foundation: drawnScope(state).includes('foundation'),
-      frame: drawnScope(state).includes('frame'),
-      walls: drawnScope(state).includes('walls'),
-      roof: drawnScope(state).includes('roof'),
+      foundation: scope.includes('foundation'),
+      frame: scope.includes('frame'),
+      walls: scope.includes('walls'),
+      roof: scope.includes('roof'),
     },
     ...gateSelection,
     // Door placement reads the CLAMPED gate selection, not the raw state: if a gate was just
@@ -203,12 +205,12 @@ export function deriveDomainModel(answered: ConfiguratorState): HangarDomainMode
     sizesUnknown: state.sizesUnknown,
     internalSupports: state.internalSupports,
     scopeMode: state.scopeMode,
-    exampleTopics: exampleTopics(state),
+    exampleTopics: topics,
     sizes: sizeStatuses(state),
     // the openings as the visitor chose them: the summary says which of them the sizes leave no room for. The example's
     // openings are nobody's choice: while they are still the example's they follow what fits, and nothing is «held»
     // (19.11: the example's door does not fit beside two gates under 16 m, and the step said «Ваш вибір повернеться»)
-    requestedOpenings: exampleTopics(state).includes('openings')
+    requestedOpenings: topics.includes('openings')
       ? { gates: gateSelection.gates, gateType: gateSelection.gateType, doors: doorSelection.doors }
       : { gates: state.gates, gateType: state.gateType, doors: state.doors },
   };
@@ -225,7 +227,7 @@ export function openingsShown(domain: Pick<HangarDomainModel, 'scope' | 'gates' 
 }
 
 /** The works drawn: the visitor's list under «Окремі роботи», every work otherwise */
-export function drawnScope(state: ConfiguratorState): ScopeItem[] {
+function drawnScope(state: ConfiguratorState): ScopeItem[] {
   return state.scopeMode === 'partial' ? state.scope : [...SCOPE_ORDER];
 }
 
@@ -235,7 +237,7 @@ export function drawnScope(state: ConfiguratorState): ScopeItem[] {
  * «Утеплений» brings, the gates the sizes leave no room for — is the consequence of the visitor's choice, not the
  * example's, and the stamp, the sheet, the cost notes and the lead all read it from here, so they never disagree.
  */
-export function exampleTopics(state: ConfiguratorState): ConfirmedTopic[] {
+function exampleTopics(state: ConfiguratorState): ConfirmedTopic[] {
   const base = DEFAULT_CONFIGURATOR_STATE;
   // the shell the page suggests for this purpose: the warm hangar for a cold store (10.10)
   const shell = exampleShellFor(state.objectProfile.purpose);
@@ -298,7 +300,7 @@ type Shell = Pick<ConfiguratorState, 'envelope' | 'wallSystem' | 'roofSystem'>;
  * in profiled sheet, and for «Холодильний склад» the warm one in sandwich panels (10.10, owner). A suggestion, not an
  * engineering claim — no panel thickness, no insulation value; the manager hears the temperature and decides.
  */
-export function exampleShellFor(purpose: HangarPurpose | null): Shell {
+function exampleShellFor(purpose: HangarPurpose | null): Shell {
   if (purpose === 'coldStore') return { envelope: 'insulated', ...ENVELOPE_MATERIAL_PRESET.insulated };
   const base = DEFAULT_CONFIGURATOR_STATE;
   return { envelope: base.envelope, wallSystem: base.wallSystem, roofSystem: base.roofSystem };
