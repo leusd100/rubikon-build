@@ -752,7 +752,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
           // provenance — before RUBIKON BUILD, the foreground retouched — stays under the sheet (EngineeringSignature)
           value: (
             <>
-              <span className="hv2-contour-line">Реальний ангар, який вів {serhiiName}, і схема каркаса такого типу, без розмірів.</span>
+              <span className="hv2-contour-line">{`Реальний ангар, який вів ${serhiiName}, і схема каркаса такого типу, без розмірів.`}</span>
               {exitLink('line')}
             </>
           ),
