@@ -20,6 +20,8 @@ describe('direction page composition', () => {
   it.each(pages)('%s keeps its phone target, related links and service metadata', (_, config, target, placement) => {
     const direction = getDirection(config.id);
     const html = renderToStaticMarkup(createElement(DirectionPage, { config }));
+    expect(html).toContain('<link rel="expect" href="#direction-hero-copy-end" blocking="render"/>');
+    expect(html).toContain('id="direction-hero-copy-end"');
     if (target) expect(html).toContain(`class="phone-hero-scroll" href="${target}"`);
     else expect(html).not.toContain('phone-hero-scroll');
 

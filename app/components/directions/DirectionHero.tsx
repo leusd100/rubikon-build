@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import type { Direction } from '../../data/directions';
 import type { DirectionPageConfig } from '../../types/directionPage';
 import { company } from '../../data/company';
@@ -12,6 +13,11 @@ import { classNames } from '../../lib/classNames';
 
 /** The element right after the hero's copy: the first paint waits for it (DirectionHero) */
 const HERO_COPY_END_ID = 'direction-hero-copy-end';
+const HERO_RENDER_LINK = {
+  rel: 'expect',
+  href: `#${HERO_COPY_END_ID}`,
+  blocking: 'render',
+} satisfies ComponentProps<'link'>;
 
 export function DirectionHero({ direction, hero, hasEntry }: Readonly<{
   direction: Direction;
@@ -52,7 +58,7 @@ export function DirectionHero({ direction, hero, hasEntry }: Readonly<{
           by href (its start tag), so that is an empty mark after all the hero paints. On the stamp itself, a packet
           ending between its tag and its word painted the box empty, and it grew 14 px up from its bottom edge. WebKit
           honours it too; Firefox ignores it and paints as before. direction-static-hero.spec.ts stalls the HTML on purpose. */}
-      <link rel="expect" href={`#${HERO_COPY_END_ID}`} blocking="render" />
+      <link {...HERO_RENDER_LINK} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceData) }} />
       {/* data-hero-play / data-hero-run are set by the hero trace script before hydration (DirectionHeroImage) */}
       <div className="service-subhero-media" suppressHydrationWarning>
