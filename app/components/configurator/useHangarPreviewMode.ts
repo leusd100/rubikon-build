@@ -6,10 +6,10 @@ export type PreviewMode = 'technical' | 'frame' | 'three';
 
 export function useHangarPreviewMode(onSheet: boolean, frame: boolean, drawingRef: RefObject<HTMLDivElement | null>) {
   const showFrame = frame && onSheet;
-  const [requested, selectMode] = useState<'technical' | 'three'>('technical');
+  const [requestedMode, setRequestedMode] = useState<'technical' | 'three'>('technical');
   // Switching to the frame permanently closes 3D. Otherwise returning from that step
   // would create a new WebGL context without the visitor asking for one.
-  if (showFrame && requested === 'three') selectMode('technical');
+  if (showFrame && requestedMode === 'three') setRequestedMode('technical');
 
   const [threeFailed, setThreeFailed] = useState(false);
   const webgl = useWebglSupport();
@@ -19,11 +19,11 @@ export function useHangarPreviewMode(onSheet: boolean, frame: boolean, drawingRe
 
   const handleThreeError = useCallback(() => {
     setThreeFailed(true);
-    selectMode('technical');
+    setRequestedMode('technical');
     setIsFullscreen(false);
   }, []);
 
-  const showThree = requested === 'three' && threeAvailable && !showFrame;
+  const showThree = requestedMode === 'three' && threeAvailable && !showFrame;
   const drawing = showFrame ? 'frame' : 'technical';
   const effectiveMode: PreviewMode = showThree ? 'three' : drawing;
   const exitFullscreen = useCallback(() => setIsFullscreen(false), []);
@@ -42,7 +42,7 @@ export function useHangarPreviewMode(onSheet: boolean, frame: boolean, drawingRe
   const toggleThreeChip = (chip: HTMLElement) => {
     if (!showThree) holdField(chip);
     const next = showThree ? 'technical' : 'three';
-    selectMode(next);
+    setRequestedMode(next);
     setViewNote(PREVIEW_LABELS[next]);
   };
   // 3D goes when the phone's mini drawing comes (10.10, audit F55): the mini drawing has no chip to go back by, and held
@@ -51,14 +51,14 @@ export function useHangarPreviewMode(onSheet: boolean, frame: boolean, drawingRe
     const layout = drawingRef.current?.closest<HTMLElement>('.hc-layout');
     if (!onSheet || !showThree || isFullscreen || !layout) return undefined;
     const observer = new MutationObserver(() => {
-      if ('configuring' in layout.dataset) selectMode('technical');
+      if ('configuring' in layout.dataset) setRequestedMode('technical');
     });
     observer.observe(layout, { attributes: true, attributeFilter: ['data-configuring'] });
     return () => observer.disconnect();
   }, [onSheet, showThree, isFullscreen, drawingRef]);
 
   return {
-    effectiveMode, showThree, threeAvailable, selectMode, handleThreeError,
+    effectiveMode, showThree, threeAvailable, selectMode: setRequestedMode, handleThreeError,
     isFullscreen, enterFullscreen: () => setIsFullscreen(true), exitFullscreen,
     threeChip: threeAvailable && !showFrame, toggleThreeChip, toolsInsetPx, viewNote,
   };
