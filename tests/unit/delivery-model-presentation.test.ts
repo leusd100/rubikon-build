@@ -21,6 +21,7 @@ const MODEL_CONSUMERS = [
   'app/components/DirectionCards.tsx',
   'app/components/ConversationSection.tsx',
   'app/components/ProjectInquiryForm.tsx',
+  'app/components/inquiry/InquiryProjectFields.tsx',
   'app/napryamky/page.tsx',
   'app/yak-pratsyuiemo/page.tsx',
 ];
