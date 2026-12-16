@@ -892,7 +892,7 @@ test('3D is not offered on «Каркас», does not come back by itself after 
   const chip = threeChipOf(page);
   await expect(chip).toBeVisible();
   // the sheet's own status line (the expanded view's is quiet while it is closed)
-  const status = page.locator('#configurator p.hc-presentation-announcement[role="status"]');
+  const status = page.locator('#configurator .hc-presentation-announcement').and(page.getByRole('status'));
 
   await chip.focus();
   await page.keyboard.press('Enter');

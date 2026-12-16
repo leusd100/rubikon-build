@@ -263,7 +263,11 @@ test.describe('Grain page without JavaScript', () => {
     await expect(page.locator('#kompleks svg[role="img"]')).toHaveAttribute('aria-label', 'Схема зернового комплексу: Приймання, Очищення, Сушіння, Силоси, Відвантаження — пшениця, кукурудза');
     await expect(page.locator('#kompleks input[type="checkbox"]')).toHaveCount(8);
     await expect(page.locator('#kompleks input[type="radio"]')).toHaveCount(7);
-    await expect(page.locator('.direction-entry .gs-card')).toHaveCount(4);
+    const cards = page.locator('.direction-entry .gs-card');
+    await expect(cards).toHaveCount(4);
+    await expect(cards.filter({ has: page.locator('svg.gs-drawing[aria-hidden="true"]') })).toHaveCount(4);
+    const drawings = await cards.locator('svg.gs-drawing').evaluateAll((items) => items.map((svg) => svg.innerHTML));
+    expect(new Set(drawings).size).toBe(4);
     await expect(page.locator('.grain-implementation-band h2')).toHaveText('Будівельна частина');
     await expect(page.locator('.cost-section h2')).toHaveText('Вартість визначає склад комплексу, а не одна цифра за тонну');
     await expect(page.locator('.grain-process-band h2')).toHaveText('Від опису до реалізації');

@@ -324,14 +324,18 @@ test('the controls speak plainly: «Ще не знаю» takes an answer back, c
   // a typed size the field had to change says so — and past the largest offered, where a larger hangar goes
   await openControlGroup(page, 'dimensions');
   const width = page.locator('#hc-dimension-width');
+  const widthNote = page.locator('#hc-dimension-width-note');
+  await expect(widthNote).toHaveRole('status');
+  await expect(widthNote).toHaveAttribute('for', 'hc-dimension-width');
+  await expect(widthNote).toHaveText('');
   await width.fill('500');
   await width.blur();
   await expect(width).toHaveValue('50');
-  await expect(page.locator('#hc-dimension-width-note')).toHaveText(`У конфігураторі — до 50${NBSP}м. Більший розмір вкажіть у заявці.`);
+  await expect(widthNote).toHaveText(`У конфігураторі — до 50${NBSP}м. Більший розмір вкажіть у заявці.`);
   await expect(width).toHaveAccessibleDescription(/Від 10 до 50\sм\.\s+У конфігураторі — до 50\sм\. Більший розмір вкажіть у заявці\./);
   await expect(page.locator('#hc-dimensions-panel')).toContainText('Більший ангар? Вкажіть розміри в заявці');
   await width.fill('40');
-  await expect(page.locator('#hc-dimension-width-note')).toHaveText('');
+  await expect(widthNote).toHaveText('');
   await expect(page.locator('#hc-dimensions-panel')).not.toContainText('Більший ангар?');
 
   // sliders are named by their label and read their value in metres
