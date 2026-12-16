@@ -19,6 +19,10 @@ describe('CI change classification', () => {
   it('leaves the homepage component out of the planner suites', () => {
     expect(classifyChanges(['app/page.tsx'])).toMatchObject({ planner: false, wide_visual: true });
   });
+  it('keeps visual and hero checks for an isolated edit to a shared direction section', () => {
+    const changes = classifyChanges(['app/components/directions/DirectionHero.tsx']);
+    expect(withVisualMode(changes, 'standard')).toMatchObject({ wide_visual: true, visual: true, hero_playback: true });
+  });
   it('never selects an empty visual job for a standalone stylesheet', () => {
     expect(classifyChanges(['app/custom-page.css'])).toMatchObject({ visual: true, wide_visual: true });
   });

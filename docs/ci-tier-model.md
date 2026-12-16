@@ -95,7 +95,7 @@ pull-request diff.
 | Leads API | `app/api/leads/`, `drizzle/`, `migrations/`, leads route unit test | Full unit gate plus mocked browser lead submission; when Inquiry is also selected, its identical desktop form suite owns the browser execution and the standalone Leads job is skipped with an explanation in the PR Gate summary |
 | Configurator | `app/components/configurator/`, `app/lib/configurator/`, configurator preview, `/angary` composition and tests | Configurator, 3D, build-up, accessibility, handoff and polish suites in two shards |
 | Brand visual | `public/brand/`, `SiteChrome`, favicon and brand snapshots | Brand visual suite |
-| Shared/global visual | any CSS, root layout/page, top-level shared components, nested HOME v2 components, HOME proof tests, theme implementation/tests, app data and shared media | Complete visual suites (deferred for a design/* prototype) plus hero playback, theme behavior (three runs without retries) and node assembly ordering on desktop/mobile (every mode) |
+| Shared/global visual | any CSS, root layout/page, top-level shared components, nested HOME v2 and direction components, HOME proof tests, theme implementation/tests, app data and shared media | Complete visual suites (deferred for a design/* prototype) plus hero playback, theme behavior (three runs without retries) and node assembly ordering on desktop/mobile (every mode) |
 | CI infrastructure | workflows, local actions, CI scripts, package/lock/config files, Worker/Vite/CSP, shared hooks, consent/attribution | All focused areas, ensuring changes to the test system test the system itself |
 
 ## Required context

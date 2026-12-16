@@ -77,7 +77,7 @@ export function classifyChanges(files) {
 
   const wideVisual = infrastructure || matches(
     exact(['app/globals.css', 'app/layout.tsx', 'app/page.tsx', 'app/icon.svg', 'app/lib/theme.ts', 'tests/e2e/theme.spec.ts']),
-    prefix(['app/data/', 'app/components/home-v2/', 'public/media', 'tests/e2e/visual.spec.ts', 'tests/e2e/home-proof-contour.spec.ts']),
+    prefix(['app/data/', 'app/components/home-v2/', 'app/components/directions/', 'public/media', 'tests/e2e/visual.spec.ts', 'tests/e2e/home-proof-contour.spec.ts']),
     topLevelSharedComponent,
     (file) => file.endsWith('.css'),
     (file) => file.startsWith('tests/e2e/hero-video'),
