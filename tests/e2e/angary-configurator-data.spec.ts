@@ -328,6 +328,7 @@ test('the controls speak plainly: «Ще не знаю» takes an answer back, c
   await expect(widthNote).toHaveRole('status');
   await expect(widthNote).toHaveAttribute('for', 'hc-dimension-width');
   await expect(widthNote).toHaveText('');
+  await expect(width).toHaveAccessibleDescription(/^Від 10 до 50\sм\.$/);
   await width.fill('500');
   await width.blur();
   await expect(width).toHaveValue('50');
@@ -336,6 +337,7 @@ test('the controls speak plainly: «Ще не знаю» takes an answer back, c
   await expect(page.locator('#hc-dimensions-panel')).toContainText('Більший ангар? Вкажіть розміри в заявці');
   await width.fill('40');
   await expect(widthNote).toHaveText('');
+  await expect(width).toHaveAccessibleDescription(/^Від 10 до 50\sм\.$/);
   await expect(page.locator('#hc-dimensions-panel')).not.toContainText('Більший ангар?');
 
   // sliders are named by their label and read their value in metres

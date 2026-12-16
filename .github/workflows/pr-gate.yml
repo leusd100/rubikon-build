@@ -202,6 +202,7 @@ jobs:
           --project=desktop-chromium --project=mobile-chromium
           --shard=${{ matrix.shard }}/2
           tests/e2e/configurator.spec.ts
+          tests/e2e/angary-configurator-data.spec.ts
           tests/e2e/configurator-3d.spec.ts
           tests/e2e/configurator-3d-buildup.spec.ts
           tests/e2e/configurator-3d-enhancements.spec.ts

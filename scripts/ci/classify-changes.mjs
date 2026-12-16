@@ -59,6 +59,7 @@ export function classifyChanges(files) {
   );
 
   const configurator = infrastructure || matches(
+    exact(['tests/e2e/angary-configurator-data.spec.ts']),
     prefix([
       'app/components/configurator/',
       'app/lib/configurator/',

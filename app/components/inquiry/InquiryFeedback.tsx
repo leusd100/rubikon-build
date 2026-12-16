@@ -43,15 +43,16 @@ type StatusProps = Readonly<{
   changedSinceSent: boolean;
 }>;
 
-function savedMessage(successMessage: string, changedSinceSent: boolean) {
+function statusMessage(outcome: StatusProps['outcome'], successMessage: string, changedSinceSent: boolean) {
+  if (outcome === 'error') return SAVE_FAILED_MESSAGE;
+  if (outcome !== 'saved') return '';
   if (changedSinceSent) return 'Попередній варіант надіслано. Змінене ще не надіслано — натисніть «Надіслати запит».';
   return successMessage;
 }
 
 export function InquiryStatus({ statusRef, outcome, successMessage, changedSinceSent }: StatusProps) {
   const failed = outcome === 'verification' || outcome === 'error';
-  const saved = savedMessage(successMessage, changedSinceSent);
-  const shownStatus = outcome === 'saved' ? saved : outcome === 'error' ? SAVE_FAILED_MESSAGE : '';
+  const shownStatus = statusMessage(outcome, successMessage, changedSinceSent);
   return (
     <p ref={statusRef} className={'inquiry-status' + (outcome ? ' is-visible' : '') + (failed ? ' is-error' : '')} role="status" aria-live="polite">
       {outcome === 'verification' ? (
