@@ -65,11 +65,10 @@ function SituationDrawing({ kind }: Readonly<{ kind: Kind }>) {
   );
 }
 
+function renderGrainDrawing(index: number) {
+  return <SituationDrawing kind={KINDS[index] ?? 'new'} />;
+}
+
 export function GrainSituations({ entry }: Readonly<{ entry: NonNullable<DirectionPageConfig['entry']> }>) {
-  return (
-    <DirectionEntry
-      entry={entry}
-      grainDrawing={(index) => <SituationDrawing kind={KINDS[index] ?? 'new'} />}
-    />
-  );
+  return <DirectionEntry entry={entry} grainDrawing={renderGrainDrawing} />;
 }

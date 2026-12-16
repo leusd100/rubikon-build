@@ -5,6 +5,13 @@ import { formatNumber } from '../../lib/configurator/formatNumber';
 // screen reader hears for the picture. Kept out of the components so the formatting is tested; decimals with a comma,
 // as everywhere else on the page.
 
+/** «Що показано» in the sheet's title block for the general view and the 3D. «Загальний вигляд», as drawings say it
+ *  (10.10, audit F39: «вид» is a calque here); the «·» keeps to it, so a 320 px sheet's second line does not start with it */
+export const PREVIEW_LABELS = {
+  technical: 'Загальний вигляд\u00A0· попередня схема',
+  three: '3D-модель · попередня схема',
+} as const;
+
 const fmt = (value: number) => formatNumber(value);
 
 /** The three sizes as one unbreakable piece: on a narrow sheet a label wraps after «·», never inside the sizes */
