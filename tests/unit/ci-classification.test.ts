@@ -124,6 +124,15 @@ describe('PR gate workflow', () => {
     expect(workflow.slice(workflow.indexOf('\n  inquiry:'), workflow.indexOf('\n  leads:'))).toContain('tests/e2e/conversation-tablet.spec.ts');
   });
 
+  it('runs the hangar control accessibility checks before merging a field or spec change', () => {
+    const spec = 'tests/e2e/angary-configurator-data.spec.ts';
+    for (const file of ['app/components/configurator/controls/NumericField.tsx', spec]) {
+      expect(classifyChanges([file]).configurator, file).toBe(true);
+    }
+    const configurator = workflow.slice(workflow.indexOf('\n  configurator:'), workflow.indexOf('\n  hero:'));
+    expect(configurator).toContain(spec);
+  });
+
   it('runs conversion, frame polish, laptop layout and assembly ordering before merge', () => {
     expect(workflow.slice(workflow.indexOf('\n  inquiry:'), workflow.indexOf('\n  leads:'))).toContain('tests/e2e/ux-conversion-phase2.spec.ts');
     expect(workflow.slice(workflow.indexOf('\n  configurator:'), workflow.indexOf('\n  hero:'))).toContain('tests/e2e/configurator-polish.spec.ts');

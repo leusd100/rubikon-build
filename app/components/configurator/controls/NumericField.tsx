@@ -65,6 +65,8 @@ export function NumericField({
     setDraft(null);
   }
 
+  const hintId = `${inputId}-hint`;
+  const noteTextId = `${inputId}-note-text`;
   const stepNote = step < 1 ? `, крок ${formatMetres(step)}${NBSP}м` : '';
   const range = `Від ${formatMetres(min)} до ${formatMetres(max)}${NBSP}м${stepNote}.`;
   return (
@@ -96,7 +98,7 @@ export function NumericField({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          aria-describedby={`${inputId}-hint ${inputId}-note`}
+          aria-describedby={note ? `${hintId} ${noteTextId}` : hintId}
           value={draft ?? formatMetres(value)}
           onChange={(event) => handleTyped(event.target.value)}
           onBlur={handleBlur}
@@ -105,14 +107,17 @@ export function NumericField({
         <span className="hc-field-unit" aria-hidden="true">м</span>
       </div>
       {hint ? (
-        <p className="hc-field-hint" id={`${inputId}-hint`} key={hint}>
+        <p className="hc-field-hint" id={hintId} key={hint}>
           {hint}
         </p>
       ) : (
-        <span className="hc-visually-hidden" id={`${inputId}-hint`}>{range}</span>
+        <span className="hc-visually-hidden" id={hintId}>{range}</span>
       )}
-      {/* Rendered empty, so the live region exists before it has something to say */}
-      <output className="hc-field-hint hc-field-note-live" id={`${inputId}-note`} htmlFor={inputId}>{note}</output>
+      {/* Keep the live region mounted. Describe the input with the actual text, since
+          referencing the output control itself can omit the correction from the description. */}
+      <output className="hc-field-hint hc-field-note-live" id={`${inputId}-note`} htmlFor={inputId}>
+        {note && <span id={noteTextId}>{note}</span>}
+      </output>
       {children}
     </div>
   );
