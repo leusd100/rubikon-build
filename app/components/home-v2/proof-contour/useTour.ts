@@ -37,6 +37,7 @@ export function useTour(stageRef: RefObject<HTMLDivElement | null>, sheet: Sheet
   // «Тур»: the step on, its timer, the weight's walk, the load's way as it was before (put back after), the brief's call
   const [tourStep, setTourStep] = useState<number | null>(null);
   const tourTimer = useRef<number | undefined>(undefined);
+  const seamTimer = useRef<number | undefined>(undefined);
   const walkFrame = useRef(0);
   const flowBefore = useRef(false);
   const [calling, setCalling] = useState(false);
@@ -45,6 +46,7 @@ export function useTour(stageRef: RefObject<HTMLDivElement | null>, sheet: Sheet
   const tourApi = useRef<{ run: (step: number) => void; end: (restore?: boolean) => void; point: (x: number) => void } | null>(null);
   useEffect(() => () => {
     window.clearTimeout(tourTimer.current);
+    window.clearTimeout(seamTimer.current);
     window.clearTimeout(callTimer.current);
     cancelAnimationFrame(walkFrame.current);
   }, []);
@@ -78,7 +80,8 @@ export function useTour(stageRef: RefObject<HTMLDivElement | null>, sheet: Sheet
       showNode('ridge');
     } else if (step === 5) {
       closeDetail();
-      window.setTimeout(() => setSplit(DEFAULT_SPLIT), 450);
+      // Closing the node takes a moment. A visitor taking over during that time owns the seam.
+      seamTimer.current = window.setTimeout(() => setSplit(DEFAULT_SPLIT), 450);
       setCalling(true);
       window.clearTimeout(callTimer.current);
       callTimer.current = window.setTimeout(() => setCalling(false), 2600);
@@ -93,6 +96,7 @@ export function useTour(stageRef: RefObject<HTMLDivElement | null>, sheet: Sheet
   // away) it goes back to rest — not the tour's 15 % (audit 08.10, F13)
   const endTour = (restore = true) => {
     touringRef.current = false;
+    window.clearTimeout(seamTimer.current);
     window.clearTimeout(tourTimer.current);
     cancelAnimationFrame(walkFrame.current);
     setTourStep(null);

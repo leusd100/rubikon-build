@@ -3556,6 +3556,27 @@ test('«Тур за 20 секунд» plays six steps in order — the frame put
   await expect(sheet.locator('a.hv2-contour-brief')).toHaveAttribute('data-lit', '');
 });
 
+test('the final tour step respects a keyboard move before the delayed seam reset', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  const { sheet, stage, slider } = await open(page);
+  const chip = stage.locator('.hv2-contour-tour');
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(new Date(now + 1000));
+  await sheet.locator('figcaption .hv2-contour-tour-btn').press('Enter');
+  for (const [index, [name, hold]] of TOUR.entries()) {
+    await expect(chip).toContainText(name);
+    if (index < TOUR.length - 1) await page.clock.fastForward(hold);
+  }
+
+  // While the last step is closing the node, the visitor takes the seam to the photo edge.
+  await slider.press('End');
+  await expect(chip).not.toHaveAttribute('data-on', /.*/);
+  await expect(slider).toHaveValue('100');
+  await page.clock.fastForward(1000);
+  await expectSplit(slider, stage, 100);
+});
+
 test('the tour hands the block back at once: on «Зупинити тур», on a press of the visitor’s own in the sheet, on a key there — and nothing of it comes back', async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
