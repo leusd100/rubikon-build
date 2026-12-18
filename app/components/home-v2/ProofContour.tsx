@@ -12,7 +12,10 @@ import { useNodeDetail } from './proof-contour/useNodeDetail';
 import { useNodeHint } from './proof-contour/useNodeHint';
 import { bringIntoView, FOCUS_SPLIT, FOCUS_SPLIT_PHONE, useScopeFocus } from './proof-contour/useScopeFocus';
 import { clamp, DEFAULT_SPLIT, phoneNow, useSeam } from './proof-contour/useSeam';
-import { TOUR, useTour } from './proof-contour/useTour';
+import { useArrivalHint } from './proof-contour/useArrivalHint';
+import { useAssembly } from './proof-contour/useAssembly';
+import { AssemblyStamp, TourProgress } from './proof-contour/TourDisplay';
+import { useTour } from './proof-contour/useTour';
 import { Arrow } from '../Arrow';
 import { type DetailId, PROOF_DETAILS } from './ProofDetails';
 import { LAYERS, type Layer, dataFlag, litStep, stampFit, valueText } from './proof-contour/layers';
@@ -60,36 +63,8 @@ import { LayerControls } from './proof-contour/LayerControls';
 // were written here.
 
 const PAGE_STEP = 10;
-/** «Як це будується» (owner, 05.10): the scheme assembled in the order it is built, a step every BUILD_STEP ms
- *  (home-v2.css, data-building), its step named in the corner; the names come back once the last step lands */
-const BUILD_STEP = 700;
-const BUILD_STEPS = ['Фундаменти', 'Стіни з газобетону', 'Колони', 'Ферми лягають на опори', 'Прогони й в’язі'] as const;
-const BUILD_MS = BUILD_STEP * (BUILD_STEPS.length + 1);
 /** Where the brief for a hangar like this one starts */
 const BRIEF_HREF = '/angary#configurator';
-
-/** `run` once the visitor's press or key now under way has ended (its pointerup, click or keyup), or a moment after.
- *  Returns its cancel (the sheet unmounted meanwhile) */
-function afterInput(run: () => void) {
-  const kinds = ['pointerup', 'pointercancel', 'click', 'keyup'] as const;
-  let done = false;
-  let soon: number | undefined;
-  const cancel = () => {
-    done = true;
-    for (const kind of kinds) window.removeEventListener(kind, later, true);
-    window.clearTimeout(timer);
-    window.clearTimeout(soon);
-  };
-  const once = () => {
-    if (done) return;
-    cancel();
-    run();
-  };
-  const later = () => { soon = window.setTimeout(once, 0); };
-  for (const kind of kinds) window.addEventListener(kind, later, true);
-  const timer = window.setTimeout(once, 900);
-  return cancel;
-}
 
 /** The keys that move a range's value */
 const RANGE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
@@ -97,8 +72,6 @@ const RANGE_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '
 // False in the server markup and the hydrating render, true after (ProjectInquiryForm's idiom)
 const subscribeToNothing = () => () => undefined;
 
-/** How long a smooth scroll to the frame takes before the assembly starts */
-const SCROLL_FIRST = 450;
 /** DEC-42 (a), the owner's choice of 13.10 (Phase 5): after the arrival this node is lit — its letter and its ring on the
  *  scheme, its pill — and one line says what a press does; nothing opens by itself. Until 13.10 it opened over the photo
  *  on a laptop or a tablet (owner, 09.10: so nobody passes the block without seeing that the scheme opens), covering
@@ -106,17 +79,6 @@ const SCROLL_FIRST = 450;
  *  corner until 07.11 (owner: «Давай також реалізуємо ідеї»): now it is a button beside the ring (useNodeHint), and on a
  *  phone, where the ring rests on the photo's side, a strip under the frame */
 const NODE_HINT: DetailId = 'ridge';
-/** The letters А, Б, В ring a few times once the sweep or the assembly has put them up, so the nodes behind them are
- *  found (owner, 05.10: found by chance) */
-const NODES_HINT_MS = 2800;
-
-function hintNodes(stage: HTMLElement, after: number) {
-  window.setTimeout(() => {
-    stage.dataset.nodesHint = '';
-    window.setTimeout(() => delete stage.dataset.nodesHint, NODES_HINT_MS);
-  }, after);
-}
-
 export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo'] }>) {
   const [chosen, setChosen] = useState<Layer | null>(null);
   const [loadRun, setLoadRun] = useState(0);
@@ -128,11 +90,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
   const rangeRef = useRef<HTMLInputElement>(null);
   // The canvas on the right side the pointer is read against
   const paneCanvasRef = useRef<HTMLDivElement>(null);
-  // «Як це будується»: replayed on every press (a new key restarts it), and whether it runs now
-  const [buildRun, setBuildRun] = useState(0);
-  const [building, setBuilding] = useState(false);
-  const buildTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(buildTimer.current), []);
+  const { buildRun, building, replay } = useAssembly(stageRef);
 
   // Loops (a load's streams, its drops) stop while the frame is off the screen (audit 08.10, F15: 19 infinite animations
   // ran to the end of the visit, 6 % of a laptop's main thread, ~20 % of a slow phone's)
@@ -153,22 +111,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
 
   const seam = useSeam(stageRef);
   const { split, setSplit, dragging, snap, snapWords, liveRef, paneRef, innerRef, railRef, handleRef, endDrag, clearLit } = seam;
-  // node Г's hint (NODE_HINT): due once the arrival rests, over at the visitor's first own move in the sheet — and over for
-  // good then (a phone's strip under the frame keeps its room until that move, so its line comes in without moving the page)
-  const [nodeHint, setNodeHint] = useState(false);
-  const [hintOver, setHintOver] = useState(false);
-  const closingStrip = useRef(false);
-  const stripWait = useRef<(() => void) | null>(null);
-  useEffect(() => () => stripWait.current?.(), []);
-  const toggleHint = (on: boolean) => {
-    setNodeHint(on);
-    if (on || closingStrip.current) return;
-    closingStrip.current = true;
-    // …once the press or the key that ended it is over: closed on its pointerdown, the strip moved the title block 44 px
-    // under a finger still on a pill, and the tap's click landed on another one (07.11)
-    stripWait.current = afterInput(() => setHintOver(true));
-  };
-  const endHint = () => toggleHint(false);
+  const { nodeHint, hintOver, toggleHint, endHint } = useArrivalHint();
   const hintRef = useRef<HTMLSpanElement>(null);
   useFirstSweep(stageRef, { paneRef, innerRef, railRef, handleRef }, toggleHint);
   const room = useRoom(stageRef, layer);
@@ -282,19 +225,9 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
     dropPoint();
     dropDetail();
     setChosen('frame');
-    const to = phoneNow() ? FOCUS_SPLIT_PHONE : FOCUS_SPLIT;
-    if (liveRef.current > to) setSplit(to);
-    const wait = stageRef.current && bringIntoView(stageRef.current) ? SCROLL_FIRST : 0;
-    setBuilding(false);
-    window.clearTimeout(buildTimer.current);
-    buildTimer.current = window.setTimeout(() => {
-      setBuildRun((run) => run + 1);
-      setBuilding(true);
-      buildTimer.current = window.setTimeout(() => {
-        setBuilding(false);
-        if (stageRef.current) hintNodes(stageRef.current, 0);
-      }, BUILD_MS);
-    }, wait);
+    const target = phoneNow() ? FOCUS_SPLIT_PHONE : FOCUS_SPLIT;
+    if (liveRef.current > target) setSplit(target);
+    replay();
   };
 
   const { tourStep, calling, toggleTour } = useTour(stageRef, {
@@ -459,25 +392,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
               </div>
               {/* …and round the node's ring on the scheme's side, the rest of the scheme dims (still: it is not scaled) */}
               <span className="hv2-camera-veil" aria-hidden="true" />
-              {/* The right side's own words, outside the canvas (never cropped): what it is, top right */}
-              <span className="hv2-contour-corner" aria-hidden="true">
-                <span className="hv2-contour-stamp">
-                  <small>
-                    Схема
-                    {/* a phone keeps the first word only */}
-                    <span className="hv2-contour-stamp-more"> · без розмірів</span>
-                  </small>
-                  <span className="hv2-contour-stamp-text">каркас такого типу, як на цьому об’єкті</span>
-                </span>
-                {/* «Як це будується»: the step on now */}
-                {buildRun > 0 && (
-                  <span className="hv2-contour-build-steps" key={buildRun}>
-                    {BUILD_STEPS.map((word, index) => (
-                      <span key={word} style={{ '--i': index } as CSSProperties}><i>{index + 1}</i>{word}</span>
-                    ))}
-                  </span>
-                )}
-              </span>
+              <AssemblyStamp buildRun={buildRun} />
             </div>
           </div>
           {nodeButtons('stage')}
@@ -490,16 +405,7 @@ export function ProofContour({ photo }: Readonly<{ photo: HomeProofCase['photo']
             </svg>
             {hintButton('hv2-contour-node-hint-button')}
           </span>
-          {/* «Тур»: the step on, and how far through it */}
-          <output className="hv2-contour-tour" data-on={dataFlag(tourStep !== null)}>
-            {tourStep !== null && (
-              <>
-                <i>{tourStep + 1}/{TOUR.length}</i>
-                {TOUR[tourStep].name}
-                <span className="hv2-contour-tour-bar" key={tourStep} style={{ '--hold': `${TOUR[tourStep].hold}ms` } as CSSProperties} aria-hidden="true" />
-              </>
-            )}
-          </output>
+          <TourProgress tourStep={tourStep} />
           {/* «Жива схема»: the name by the pointer */}
           <span ref={tipRef} className="hv2-proof-hover-tip" data-on={dataFlag(layer === 'frame' && hit)} aria-hidden="true">
             <b>{hit?.name}</b>
