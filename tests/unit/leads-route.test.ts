@@ -189,11 +189,53 @@ describe('POST /api/leads', () => {
     vi.useRealTimers();
   });
 
+  it('returns a validation error for a truncated JSON body without processing the lead', async () => {
+    const request = new Request('https://rubikonbuild.test/api/leads', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"name":',
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(400);
+    expect(await responseBody(response)).toEqual({ ok: false, error: 'validation', fields: ['body'] });
+    expectNothingStored();
+    expect(siteverifyFetch).not.toHaveBeenCalled();
+  });
+
   it.each([null, [], 42, 'payload'])('rejects non-object root %j with JSON 400', async (payload) => {
     const response = await POST(leadRequest(payload));
     expect(response.status).toBe(400);
     expect(await responseBody(response)).toMatchObject({ error: 'validation', fields: ['body'] });
     expect(database.preparedQueries).toEqual([]);
+  });
+
+  it.each([
+    ['consentAt', '2026-07-31T23:59:59.999Z'],
+    ['consentAt', '2026-08-30T12:05:00.001Z'],
+    ['submissionId', '   '],
+  ])('rejects %s = "%s" before verification or storage', async (field, value) => {
+    const response = await POST(leadRequest(validPayload({ [field]: value })));
+    expect(response.status).toBe(400);
+    expect(await responseBody(response)).toEqual({ ok: false, error: 'validation', fields: [field] });
+    expectNothingStored();
+    expect(siteverifyFetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['2026-08-01T00:00:00.000Z', '2026-08-30T12:05:00.000Z'])(
+    'accepts the inclusive consent boundary %s', async (consentAt) => {
+      const response = await POST(leadRequest(validPayload({ consentAt })));
+      expect(response.status).toBe(200);
+      expect(await responseBody(response)).toEqual({ ok: true, id: 1, isNew: true });
+      expect(database.leads.size).toBe(1);
+    },
+  );
+
+  it('fails before reserving a slot for a new lead when the IP salt is missing', async () => {
+    workerEnv.IP_HASH_SALT = '';
+    const response = await POST(leadRequest(validPayload()));
+    expect(response.status).toBe(500);
+    expect(await responseBody(response)).toEqual({ ok: false, error: 'server' });
+    expect(database.rateReservations).toBe(0);
+    expect(database.leads.size).toBe(0);
+    expect(telegramFetch).not.toHaveBeenCalled();
   });
 
   it('refunds a confirmed failed insert so retries do not exhaust the rate bucket', async () => {
@@ -210,7 +252,14 @@ describe('POST /api/leads', () => {
   it('reconciles an insert whose response was lost without refunding a committed lead', async () => {
     database.insertFailure = 'after';
     const response = await POST(leadRequest(validPayload()));
-    expect(await responseBody(response)).toMatchObject({ ok: true, isNew: false });
+    const accepted = { ok: true, id: 1, isNew: false };
+    expect(await responseBody(response)).toEqual(accepted);
+    const retry = await POST(leadRequest(validPayload({ turnstileToken: 'fresh-token' })));
+    expect(await responseBody(retry)).toEqual(accepted);
+    expect(database.notificationFailures).toEqual([{
+      leadId: 1, channel: 'telegram', error: 'Insert acknowledgement lost; notification not attempted',
+    }]);
+    expect(telegramFetch).not.toHaveBeenCalled();
     expect(database.leads.size).toBe(1);
     expect(database.rateReservations).toBe(1);
   });
@@ -341,6 +390,17 @@ describe('POST /api/leads', () => {
     expect(form.get('secret')).toBe('test-only-turnstile-secret');
     expect(form.get('response')).toBe('turnstile-token-from-widget');
     expect(form.get('remoteip')).toBe('203.0.113.10');
+  });
+
+  it('omits remoteip from verification and still reserves a slot without a Cloudflare IP header', async () => {
+    const request = leadRequest(validPayload());
+    request.headers.delete('CF-Connecting-IP');
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    const form = siteverifyFetch.mock.calls[0][1]?.body as FormData;
+    expect(form.has('remoteip')).toBe(false);
+    expect(database.rateReservations).toBe(1);
+    expect(database.leads.size).toBe(1);
   });
 
   it('rejects a missing token without calling Siteverify or touching D1', async () => {
@@ -483,6 +543,17 @@ describe('POST /api/leads', () => {
     expect(await responseBody(response)).toMatchObject({ error: 'validation', fields: ['direction'] });
   });
 
+  it('preserves project details in storage and in the notification without an attachment', async () => {
+    const details = { location: 'Дніпро', cooperation: 'Під ключ', startDate: 'Навесні' };
+    const response = await POST(leadRequest(validPayload({ details })));
+    expect(response.status).toBe(200);
+    expect(storedDetails()).toMatchObject(details);
+    const { text } = JSON.parse(String(telegramFetch.mock.calls[0][1]?.body)) as { text: string };
+    expect(text.split('\n')).toEqual(expect.arrayContaining([
+      'Локація: Дніпро', 'Формат співпраці: Під ключ', 'Бажаний старт: Навесні',
+    ]));
+  });
+
   it('stores configurator details and includes them in the Telegram handoff', async () => {
     const configuration = [
       'Габарити: 30 × 50 × 8 м',
@@ -533,6 +604,20 @@ describe('POST /api/leads', () => {
     expect(database.leads.size).toBe(0);
     expect(telegramFetch).not.toHaveBeenCalled();
   });
+
+  it.each(['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'] as const)(
+    'keeps the lead and records the missing Telegram configuration when %s is empty', async (binding) => {
+      workerEnv[binding] = '';
+      const response = await POST(leadRequest(validPayload()));
+      expect(response.status).toBe(200);
+      expect(await responseBody(response)).toEqual({ ok: true, id: 1, isNew: true });
+      expect(database.leads.get('submission-new')).toBe(1);
+      expect(telegramFetch).not.toHaveBeenCalled();
+      expect(database.notificationFailures).toEqual([{
+        leadId: 1, channel: 'telegram', error: 'Error: telegram not configured',
+      }]);
+    },
+  );
 
   it('keeps a stored lead successful when Telegram is unavailable', async () => {
     telegramFetch.mockResolvedValueOnce(new Response(null, { status: 503 }));

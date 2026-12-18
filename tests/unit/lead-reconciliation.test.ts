@@ -16,14 +16,18 @@ const verify = sql('scripts/operations/verify-qa-lead.sql');
 
 // Exercise the route's actual SQL and the operator queries against the shipped schema.
 // Only the D1 transport, Turnstile and Telegram are stubbed. Never open a real database.
-function localD1(db: DatabaseSync) {
+function localD1(db: DatabaseSync, afterMiss?: () => Promise<void>) {
   return {
     prepare(query: string) {
       const statement = db.prepare(query);
       return {
         bind(...values: SQLInputValue[]) {
           return {
-            first: async () => statement.get(...values) ?? null,
+            async first() {
+              const row = statement.get(...values) ?? null;
+              if (!row && afterMiss) await afterMiss();
+              return row;
+            },
             async run() {
               const { changes, lastInsertRowid } = statement.run(...values);
               return { meta: { changes, last_row_id: lastInsertRowid } };
@@ -98,6 +102,39 @@ describe('lead reconciliation across notification failures and analytics consent
     expect(await wrongDate.json()).toMatchObject({ error: 'validation', fields: ['privacyVersion'] });
     expect(db.prepare('SELECT privacy_version FROM leads').all()).toEqual([{ privacy_version: '2026-09-19' }]);
     expect(telegram).toHaveBeenCalledOnce();
+  });
+
+  it('refunds only the losing reservation when another request saves the same ID after lookup', async () => {
+    const key = crypto.randomUUID();
+    telegram.mockReturnValueOnce(new Response(null, { status: 200 }));
+    // The outer request has already read "absent". Finish a competing POST before it reserves
+    // a slot, so its INSERT hits the real UNIQUE constraint without depending on scheduling.
+    let winner: Awaited<ReturnType<typeof submit>> | undefined;
+    const afterMiss = vi.fn<() => Promise<void>>().mockImplementationOnce(async () => {
+      winner = await submit(key);
+    });
+    Object.assign(env, { DB: localD1(db, afterMiss) });
+
+    expect(await submit(key)).toEqual({ ok: true, id: 1, isNew: false });
+    expect(winner).toEqual({ ok: true, id: 1, isNew: true });
+    expect(db.prepare('SELECT id, submission_id FROM leads').all()).toEqual([{ id: 1, submission_id: key }]);
+    expect(db.prepare('SELECT rowid FROM lead_submit_log').all()).toEqual([{ rowid: 1 }]);
+    expect(telegram).toHaveBeenCalledOnce();
+    expect(db.prepare('SELECT * FROM lead_notify_failures').all()).toEqual([]);
+  });
+
+  it('keeps a retry available after three submissions while rejecting a fourth new ID', async () => {
+    const key = crypto.randomUUID();
+    const first = await submit(key);
+    await submit(crypto.randomUUID());
+    await submit(crypto.randomUUID());
+    const blocked = await postLead(crypto.randomUUID(), company.privacyVersion);
+    expect(blocked.status).toBe(429);
+    expect(await blocked.json()).toEqual({ ok: false, error: 'rate_limited' });
+    expect(await submit(key)).toEqual({ ok: true, id: first.id, isNew: false });
+    expect(db.prepare('SELECT COUNT(*) AS n FROM leads').get()).toEqual({ n: 3 });
+    expect(db.prepare('SELECT COUNT(*) AS n FROM lead_submit_log').get()).toEqual({ n: 3 });
+    expect(telegram).toHaveBeenCalledTimes(3);
   });
 
   it.each(['granted', 'denied'])('recovers a lost response once with analytics %s', async (analytics) => {
