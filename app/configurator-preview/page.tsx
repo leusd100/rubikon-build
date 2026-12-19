@@ -1,5 +1,6 @@
 import { brandedTitle, createBasicPageMetadata } from '../lib/seo';
 import { HangarConfigurator } from '../components/configurator/HangarConfigurator';
+import { HangarPreview } from '../components/configurator/HangarPreview';
 import './configurator.css';
 
 // Isolated dev/review surface — same noindex treatment as /logo-variants (see robots.ts).
@@ -15,7 +16,7 @@ export const metadata = createBasicPageMetadata({
 export default function ConfiguratorPreviewPage() {
   return (
     <main id="main-content">
-      <HangarConfigurator />
+      <HangarConfigurator TechnicalView={HangarPreview} />
     </main>
   );
 }
