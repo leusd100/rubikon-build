@@ -9,6 +9,8 @@ type ResponsiveImageProps = {
   alt: string;
   sizes: string;
   className?: string;
+  /** Match the CSS breakpoint where the entire picture is hidden. */
+  hiddenMedia?: string;
 };
 
 /**
@@ -24,35 +26,30 @@ type ResponsiveImageProps = {
  * variants, so this component is safe to reuse even for images outside the
  * Step 02 scope without silently breaking them.
  */
-export default function ResponsiveImage({ src, alt, sizes, className }: Readonly<ResponsiveImageProps>) {
+export default function ResponsiveImage({ src, alt, sizes, className, hiddenMedia }: Readonly<ResponsiveImageProps>) {
   const srcSet = webpSrcSet(src);
 
-  if (!srcSet) {
-    // No pre-generated variants for this src — behave like a plain fill image.
-    return (
-      <img
-        className={className}
-        src={src}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      />
-    );
-  }
+  const image = (
+    <img
+      className={className}
+      src={src}
+      sizes={srcSet ? sizes : undefined}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+    />
+  );
+
+  if (!srcSet && !hiddenMedia) return image;
 
   return (
     <picture>
-      <source type="image/webp" srcSet={srcSet} sizes={sizes} />
-      <img
-        className={className}
-        src={src}
-        sizes={sizes}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      />
+      {/* CSS hiding and lazy loading alone still allow downloads, especially without JS.
+          Match a transparent pixel first so neither WebP nor the original needs a request. */}
+      {hiddenMedia && <source media={hiddenMedia} srcSet="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />}
+      {srcSet && <source type="image/webp" srcSet={srcSet} sizes={sizes} />}
+      {image}
     </picture>
   );
 }

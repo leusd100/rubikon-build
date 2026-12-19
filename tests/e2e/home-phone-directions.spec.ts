@@ -62,6 +62,40 @@ const shown = (page: Page) => page.evaluate(() => {
   };
 });
 
+// Without scripting, native lazy loading is disabled. Check the network as well as the layout.
+for (const javaScriptEnabled of [true, false]) {
+  test.describe(`HOME card image requests (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
+    test.use({ javaScriptEnabled });
+
+    for (const width of [390, 760]) {
+      test(`skips hidden photos at ${width}px and loads all five on resize to 761px`, async ({ page }) => {
+        const requested: string[] = [];
+        page.on('request', (request) => {
+          const path = new URL(request.url()).pathname;
+          if (/^\/(media-responsive|media\/concepts)\/direction-/.test(path)) requested.push(path);
+        });
+
+        await page.setViewportSize({ width, height: 844 });
+        await open(page);
+        const grid = band(page).locator('.direction-grid');
+        await band(page).scrollIntoViewIfNeeded();
+        await expect(grid).toBeHidden();
+        await expect(sheet(page)).toBeVisible();
+        expect(requested).toEqual([]);
+
+        await page.setViewportSize({ width: 761, height: 1024 });
+        await expect(grid).toBeVisible();
+        await grid.scrollIntoViewIfNeeded();
+        const images = grid.locator('img');
+        await expect(images).toHaveCount(directions.length);
+        await expect.poll(() => images.evaluateAll((nodes) => nodes.every((image) =>
+          image instanceof HTMLImageElement && image.complete && image.naturalWidth > 1 && image.currentSrc.startsWith('http'),
+        ))).toBe(true);
+      });
+    }
+  });
+}
+
 test.describe('HOME directions on a phone: one sheet and an index (B)', () => {
   test.skip(({ isMobile }) => !isMobile, 'a phone check; the mobile project runs it');
 
