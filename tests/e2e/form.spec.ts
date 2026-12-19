@@ -302,6 +302,25 @@ async function acceptLeads(page: Page) {
   return leads;
 }
 
+test('the home form offers every direction without loading the full catalogue or the brief provider', async ({ page }) => {
+  const extraModules: string[] = [];
+  page.on('request', (request) => {
+    if (/\/(?:directions|InquiryAttachmentProvider)(?:-[\w-]+\.js|\.tsx?)(?:\?.*)?$/.test(request.url())) {
+      extraModules.push(request.url());
+    }
+  });
+  await page.goto('/', { waitUntil: 'load' });
+  await acceptOnlyEssentialCookies(page);
+  const field = page.locator('form.inquiry-form select[name="direction"]');
+  const labels = await page.locator('.footer-directions a').allTextContents();
+  expect(labels).toHaveLength(5);
+  await expect(field.locator('option:not([disabled])')).toHaveText([
+    ...labels, 'Комплексне будівництво', 'Інше', 'Ще не визначено',
+  ]);
+  await expect(field).toHaveValue('Ще не визначено');
+  expect(extraModules).toEqual([]);
+});
+
 test.describe('Turnstile on the inquiry form', () => {
   test('scrolling past the form loads nothing; the first focus loads the widget, invisible and on-demand for lead_submit', async ({ page }) => {
     const scriptRequests = turnstileRequests(page);

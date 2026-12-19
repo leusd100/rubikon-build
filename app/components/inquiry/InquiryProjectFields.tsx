@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { inquiryDirectionOptions } from '../../data/directions';
+import { inquiryDirectionOptions } from '../../data/directionLinks';
 import { company, companyContactLinks } from '../../data/company';
 import { messengerContacts } from '../../data/contactMethods';
 import type { InquiryAttachment } from '../../lib/inquiry/attachment';
-import { dimensionsFieldView } from './formAttachment';
+import { dimensionsFieldView } from './dimensionsFieldView';
 import { enabledFieldName, useInquiryField } from './useInquiryField';
 
 function taskPlaceholder(otherPurpose: boolean) {
@@ -27,7 +27,7 @@ export function InquiryProjectFields({
   // «Інше» as the purpose: the task field asks what for (08.10, audit — the lead said «Призначення: Інше» and nothing more)
   const otherPurpose = Boolean(attachment?.sections.some((section) => section.rows.some((row) => row.label === 'Призначення' && row.value === 'Інше')));
   const [chosenDirection, setChosenDirection] = useState(defaultDirection);
-  // What the visitor typed in «Орієнтовні розміри» outlives a brief with sizes of its own (formAttachment.ts)
+  // What the visitor typed in «Орієнтовні розміри» outlives a brief with sizes of its own (dimensionsFieldView.ts)
   const [typedDimensions, setTypedDimensions] = useState('');
   const [dimensionsTypedOnce, setDimensionsTypedOnce] = useState(false);
   const dimensions = dimensionsFieldView(attachment?.dimensionsField ?? null, typedDimensions, dimensionsTypedOnce, briefSent);

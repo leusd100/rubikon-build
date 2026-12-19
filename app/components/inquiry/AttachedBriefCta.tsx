@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import { useInquiryAttachment } from './InquiryAttachmentProvider';
+import { useInquiryAttachment } from './InquiryAttachmentContext';
 import { useInquiryFormHost } from './InquiryFormHost';
 import { revealAttachedBrief } from './revealAttachedBrief';
 import { Arrow } from '../Arrow';

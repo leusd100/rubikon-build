@@ -5,8 +5,7 @@ import { Send } from 'lucide-react';
 import { company, companyContactLinks } from '../data/company';
 import type { ContactMethod } from '../data/contactMethods';
 import { siteRoutes } from '../data/navigation';
-import { useInquiryAttachment } from './inquiry/InquiryAttachmentProvider';
-import { InquiryAttachmentSummary } from './inquiry/InquiryAttachmentSummary';
+import { useInquiryAttachment } from './inquiry/InquiryAttachmentContext';
 import { InquiryContactFields } from './inquiry/InquiryContactFields';
 import { InquiryProjectFields } from './inquiry/InquiryProjectFields';
 import { DetachedBriefLine, InquirySentPanel, InquiryStatus } from './inquiry/InquiryFeedback';
@@ -62,7 +61,7 @@ export default function ProjectInquiryForm({ defaultDirection = '', cooperationO
             the brief, the name and the phone on one screen. Without a brief the form starts with «Контакт» as before. */}
         {attachment && inquiryAttachment && (
           <div className="inquiry-form-section inquiry-form-section-brief">
-            <InquiryAttachmentSummary attachment={attachment} onDetach={inquiryAttachment.detach} direction={fixedDirection} sent={briefSent} />
+            <inquiryAttachment.Summary attachment={attachment} onDetach={inquiryAttachment.detach} direction={fixedDirection} sent={briefSent} />
             {fixedDirection && <input name={enabledFieldName(jsReady, 'direction')} type="hidden" value={fixedDirection} />}
           </div>
         )}

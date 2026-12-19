@@ -9,13 +9,13 @@ import PrimaryNavLinks from './PrimaryNavLinks';
 import { ThemeOptions, ThemeSwitch } from './ThemeControl';
 import ViberContactButton from './ViberContactButton';
 import { company, companyContactLinks } from '../data/company';
-import { directions } from '../data/directions';
+import { directionLinks } from '../data/directionLinks';
 import { messengerContacts } from '../data/contactMethods';
 import { primaryNavigation, siteRoutes } from '../data/navigation';
 import { keepHeadingWords, keepShortWords } from '../lib/typography';
 
 /** The direction pages, which the navigation marks as the «Напрямки» section (PDO-57) */
-const directionPaths = directions.map((direction) => direction.href);
+const directionPaths = directionLinks.map((direction) => direction.href);
 
 const messengerLinks = [
   ['telegram', messengerContacts.telegram],
@@ -206,7 +206,7 @@ export function SiteFooter() {
             route list already use — not an SEO keyword list. */}
         <nav className="footer-directions" aria-label="Напрямки робіт">
           <p className="footer-group-title">Напрямки</p>
-          {directions.map((direction) => (
+          {directionLinks.map((direction) => (
             <a href={direction.href} key={direction.id}>{direction.title}</a>
           ))}
         </nav>

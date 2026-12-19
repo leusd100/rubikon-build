@@ -6,7 +6,7 @@ import { ConversationSection } from './components/ConversationSection';
 import { EngineeringSignature } from './components/home-v2/EngineeringSignature';
 import { HomeV2Hero } from './components/home-v2/HomeV2Hero';
 import { ProcessMotion } from './components/process/ProcessMotion';
-import { undecidedDirection } from './data/directions';
+import { undecidedDirection } from './data/directionLinks';
 import { homeProofCase } from './data/homeProof';
 import { company } from './data/company';
 // HOME v2 «Engineering Signature» (owner-approved 2026-09-29, from design/home-v2-engineering-signature). Every rule

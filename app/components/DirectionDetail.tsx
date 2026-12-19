@@ -60,7 +60,7 @@ export function DirectionPage({
         kicker={config.cta.eyebrow}
         title={config.cta.title}
         lead={config.cta.lead}
-        defaultDirection={direction.formLabel}
+        defaultDirection={direction.title}
         journey={DIRECTION_JOURNEY[config.id]}
         showJourney={!config.hideJourney}
       />

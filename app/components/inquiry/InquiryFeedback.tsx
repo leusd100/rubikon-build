@@ -3,7 +3,7 @@ import { Phone } from 'lucide-react';
 import { company, companyContactLinks } from '../../data/company';
 import type { LeadResult } from '../../lib/inquiry/leadRequest';
 import type { SentRequest } from './useInquirySubmission';
-import type { InquiryAttachmentState } from './InquiryAttachmentProvider';
+import type { InquiryAttachmentState } from './InquiryAttachmentContext';
 
 /** After a saved request: what went out, in place of the filled form (08.10, audit F155) */
 export function InquirySentPanel({ sent, onAnother, panelRef }: Readonly<{ sent: SentRequest; onAnother: () => void; panelRef: Ref<HTMLElement> }>) {

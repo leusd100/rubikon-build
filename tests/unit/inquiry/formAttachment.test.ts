@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { attachmentSentState, dimensionsFieldView, sentAttachmentKey } from '../../../app/components/inquiry/formAttachment';
+import { dimensionsFieldView } from '../../../app/components/inquiry/dimensionsFieldView';
+import { attachmentSentState, sentAttachmentKey } from '../../../app/components/inquiry/formAttachment';
 import type { InquiryAttachment } from '../../../app/lib/inquiry/attachment';
 
 // How the inquiry form treats what is attached (sweep 03.10, 04.10): a brief sent with a saved lead counts as sent until
