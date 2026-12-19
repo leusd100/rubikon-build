@@ -1,5 +1,6 @@
 'use client';
 
+import { warmFrameView } from './useFrameView';
 import { Fragment, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { CONTROL_STEPS, type ControlGroupId } from '../../lib/configurator/controlGroups';
 import { deriveDomainModel } from '../../lib/configurator/domainModel';
@@ -71,6 +72,8 @@ function StepTabs({
             role="tab"
             id={`hc-step-${item.id}-tab`}
             className="hc-step-tab"
+            onPointerEnter={item.id === 'frame' ? warmFrameView : undefined}
+            onFocus={item.id === 'frame' ? warmFrameView : undefined}
             aria-selected={step === index}
             aria-controls={`hc-step-${item.id}`}
             tabIndex={step === index ? 0 : -1}

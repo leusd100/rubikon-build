@@ -11,6 +11,7 @@ export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNod
   if (!detail || !cardShown) return null;
   const item = PROOF_DETAILS.find((entry) => entry.id === detail)!;
   const Drawing = drawings && drawings !== 'failed' ? drawings[detail] : null;
+  const drawingStatus = drawings === 'failed' ? 'Креслення недоступне. Оновіть сторінку.' : 'Завантажуємо креслення…';
   const body = (
     <dialog
       open
@@ -44,11 +45,14 @@ export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNod
         </button>
       </div>
       {Drawing ? <Drawing key={item.id} /> : (
-        <svg className="hv2-detail-drawing" viewBox="0 0 360 240" role="status" focusable="false">
-          <text x="180" y="120" textAnchor="middle" fill="currentColor" fontSize="15">
-            {drawings === 'failed' ? 'Креслення недоступне. Оновіть сторінку.' : 'Завантажуємо креслення…'}
-          </text>
-        </svg>
+        <>
+          <svg className="hv2-detail-drawing" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+            <text x="180" y="120" textAnchor="middle" fill="currentColor" fontSize="15">
+              {drawingStatus}
+            </text>
+          </svg>
+          <output className="sr-only">{drawingStatus}</output>
+        </>
       )}
       {/* the load's way through it, in words, under the drawing while it is shown */}
       {flowOn && !exploded && <p className="hv2-detail-flow-words">{item.flow}</p>}

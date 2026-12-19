@@ -3301,9 +3301,12 @@ test('node drawings wait for the sheet and keep the selected node and its space 
     await expect(panel).not.toHaveAttribute('data-flow', /.*/);
     const slot = panel.locator('.hv2-detail-drawing');
     await expect(slot).toContainText('Завантажуємо');
+    await expect(slot).toHaveAttribute('aria-hidden', 'true');
+    await expect(panel.getByRole('status')).toHaveText('Завантажуємо креслення…');
     const height = await slot.evaluate((svg) => svg.clientHeight);
     release();
     await expect(slot).toContainText('Кріплення прогону');
+    await expect(panel.getByRole('status')).toHaveCount(0);
     await expect(panel).toHaveAttribute('data-flow', '');
     expect(await slot.evaluate((svg) => svg.clientHeight)).toBe(height);
     expect(requests).toBe(1);

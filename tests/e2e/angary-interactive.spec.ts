@@ -978,6 +978,35 @@ test('an unedited ridge keeps the span rule’s slope as the width changes; an e
   await expect(brief).toContainText('Висота в конику13 м · ухил ≈ 14°');
 });
 
+const frameModule = /\/ConfiguratorFrameView(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/;
+
+test('the optional frame loads once on demand and the research drawing stays off /angary', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (/\/(ConfiguratorFrameView|FrameTour|HangarPreview)(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/.test(request.url())) {
+      requests.push(request.url());
+    }
+  });
+  await openHangarPage(page);
+  await previewSheet(page).scrollIntoViewIfNeeded();
+  expect(requests).toEqual([]);
+  await openFrame(page);
+  await openControlGroup(page, 'dimensions');
+  await openFrame(page);
+  expect(requests.filter(url => frameModule.test(url))).toHaveLength(1);
+  expect(requests.some(url => url.includes('/HangarPreview'))).toBe(false);
+});
+
+test('an unavailable frame drawing preserves the editable configuration', async ({ page }) => {
+  await page.route(frameModule, route => route.abort());
+  await openHangarPage(page);
+  await setWidth(page, '30');
+  await openControlGroup(page, 'space');
+  await expect(previewSheet(page).getByText(/Схема каркаса недоступна/)).toBeVisible();
+  await openControlGroup(page, 'dimensions');
+  await expect(page.locator('#hc-dimension-width')).toHaveValue('30');
+});
+
 // 08.10: only «Задача» showed without JavaScript — the fallback `.hc-step-panel[hidden] { display: block }` lost to
 // Tailwind's layered `[hidden] { display: none !important }`; it now sits in the same layer (configurator-controls.css).
 test.describe('without JavaScript', () => {

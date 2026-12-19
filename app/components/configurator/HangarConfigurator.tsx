@@ -302,7 +302,13 @@ function useConfiguratorLinks(enabled: boolean, layoutRef: RefObject<HTMLDivElem
   }, [enabled, layoutRef]);
 }
 
-export function HangarConfigurator({ embedded = false, nextSteps }: Readonly<{ embedded?: boolean; nextSteps?: readonly string[] }>) {
+// Only the research route supplies the technical renderer. Keeping its client reference
+// on that route preserves its server markup without shipping it on /angary.
+type ConfiguratorProps =
+  | { embedded: true; nextSteps: readonly string[]; TechnicalView?: never }
+  | { embedded?: false; nextSteps?: never; TechnicalView: typeof import('./HangarPreview').HangarPreview };
+
+export function HangarConfigurator({ embedded = false, nextSteps, TechnicalView }: Readonly<ConfiguratorProps>) {
   const sharedInquiry = useHangarInquiryContext();
   const layoutRef = useMiniPreview(embedded);
   useConfiguratorLinks(embedded, layoutRef);
@@ -313,8 +319,8 @@ export function HangarConfigurator({ embedded = false, nextSteps }: Readonly<{ e
   // authoritative business model; only Preview may receive a temporary presentation demo.
   // Controls keep reading/writing raw business state, so a demo can never become lead data.
   const businessDomain = useMemo(() => deriveDomainModel(state), [state]);
-  const previewState = sharedInquiry?.presentationDemo?.configuration ?? state;
-  const previewDomain = useMemo(() => deriveDomainModel(previewState), [previewState]);
+  const demoState = sharedInquiry?.presentationDemo?.configuration;
+  const previewDomain = useMemo(() => demoState ? deriveDomainModel(demoState) : businessDomain, [demoState, businessDomain]);
   // /angary's drawing sheet names the object as the frame drawing does: the example until the visitor makes it theirs
   const own = !sameDrawnHangar(state, DEFAULT_CONFIGURATOR_STATE);
   const presentationDemo = sharedInquiry?.presentationDemo;
@@ -366,6 +372,7 @@ export function HangarConfigurator({ embedded = false, nextSteps }: Readonly<{ e
         <ConfiguratorControls state={state} onChange={updateBusinessConfiguration} step={step} onStep={setStep} foundationChoice={!embedded} nextSteps={nextSteps} />
         <div className="hc-preview-pane" id="hangar-live-preview">
           <HangarPreviewModes
+            TechnicalView={TechnicalView}
             domain={previewDomain}
             frame={CONTROL_STEPS[step].id === 'frame'}
             presentationDemo={presentationDemo}

@@ -1,12 +1,10 @@
 'use client';
 
-import { useCallback, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import type { HangarDomainModel } from '../../lib/configurator/domainModel';
 import type { HangarPresentationDemo } from '../../lib/configurator/presentationDemo';
-import { buildThreeScene } from '../../lib/configurator/threeSceneModel';
-import { ConfiguratorFrameView } from './ConfiguratorFrameView';
+import { useFrameView } from './useFrameView';
 import { HangarGeneralView } from './HangarGeneralView';
-import { HangarPreview } from './HangarPreview';
 import { HangarThreeCanvas } from './HangarThreeCanvas';
 import { PreviewSheetSurface, type PreviewSheet } from './PreviewSheetSurface';
 import { useHangarPreviewMode, type PreviewMode } from './useHangarPreviewMode';
@@ -77,33 +75,8 @@ function DemoStatusStrip({
   );
 }
 
-/** The two drawn views: the frame on «Каркас», else the general view on /angary's sheet, the technical view elsewhere */
-function DrawnView({
-  mode,
-  onSheet,
-  domain,
-  released,
-  tools,
-  hint3d = false,
-  onCaption,
-}: Readonly<{
-  mode: PreviewMode;
-  onSheet: boolean;
-  domain: HangarDomainModel;
-  released: number;
-  tools: boolean;
-  /** The first view has played through and the 3D chip is on the picture: the sheet points at it once (19.11) */
-  hint3d?: boolean;
-  onCaption: (caption: string) => void;
-}>) {
-  if (mode === 'frame' && onSheet) return <ConfiguratorFrameView onCaption={onCaption} />;
-  // /angary's sheet draws the general view in the frame drawing's language (10.10, HangarGeneralView); the research
-  // screen keeps the old technical view
-  if (onSheet) return <HangarGeneralView domain={domain} released={released} tools={tools} hint3d={hint3d} />;
-  return <HangarPreview domain={domain} released={released} />;
-}
-
 export function HangarPreviewModes({
+  TechnicalView,
   domain,
   presentationDemo,
   presentationAnnouncement,
@@ -111,6 +84,7 @@ export function HangarPreviewModes({
   sheet,
   frame = false,
 }: Readonly<{
+  TechnicalView?: typeof import('./HangarPreview').HangarPreview;
   domain: HangarDomainModel;
   /** The configurator's «Каркас» step is open (07.10): the sheet shows the frame (ConfiguratorFrameView) */
   frame?: boolean;
@@ -143,10 +117,19 @@ export function HangarPreviewModes({
   const modeSwitchAnchorRef = useRef<HTMLDivElement>(null);
   const { released, playedThrough } = useFirstViewBuildUp(drawingRef, onSheet, sheet?.untouched ?? false);
 
-  // Built here, from the same DomainModel the technical view consumes, so both representations
-  // are guaranteed to describe the same configuration. Memoised so a mode switch alone never
-  // rebuilds geometry.
-  const threeScene = useMemo(() => buildThreeScene(domain), [domain]);
+  const frameView = useFrameView(onSheet && effectiveMode === 'frame');
+
+  function renderDrawing() {
+    if (TechnicalView) return <TechnicalView domain={domain} released={released} />;
+    if (effectiveMode !== 'frame') {
+      return <HangarGeneralView domain={domain} released={released} tools={threeAvailable} hint3d={playedThrough && threeAvailable} />;
+    }
+    if (frameView === 'failed') {
+      return <output className="hc-preview-loading">Схема каркаса недоступна. Можна продовжити налаштування ангара.</output>;
+    }
+    if (!frameView) return <output className="hc-preview-loading">Завантажуємо схему каркаса…</output>;
+    return <frameView.ConfiguratorFrameView onCaption={setFrameCaption} />;
+  }
 
   const handleEndPresentationDemo = useCallback(() => {
     onEndPresentationDemo?.();
@@ -172,7 +155,6 @@ export function HangarPreviewModes({
     >
       <HangarThreeCanvas
         domain={domain}
-        scene={threeScene}
         onSheet={onSheet}
         isMobile={isMobile}
         isFullscreen={isFullscreen}
@@ -186,9 +168,7 @@ export function HangarPreviewModes({
         onOverlayInset={setOverlayInsetPx}
       />
     </FullscreenPreviewFrame>
-  ) : (
-    <DrawnView mode={effectiveMode} onSheet={onSheet} domain={domain} released={released} tools={threeAvailable} hint3d={playedThrough && threeAvailable} onCaption={setFrameCaption} />
-  );
+  ) : renderDrawing();
 
   // Fullscreen and secondary 3D actions — brief §10's own suggested hierarchy: mode switch stays
   // primary, everything else stays a small, clearly secondary action beside it. Only meaningful in

@@ -1,6 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 import type { HangarDomainModel } from '../../lib/configurator/domainModel';
-import type { ThreeSceneModel } from '../../lib/configurator/threeSceneModel';
+import { buildThreeScene } from '../../lib/configurator/threeSceneModel';
 import { previewDescription } from './sheetLabels';
 import { ThreeDimensionOverlay } from './three/ThreeDimensionOverlay';
 import { ThreeErrorBoundary } from './three/ThreeErrorBoundary';
@@ -64,7 +64,6 @@ function previewMaxDpr(isMobile: boolean, isFullscreen: boolean) {
  */
 export function HangarThreeCanvas({
   domain,
-  scene,
   onSheet,
   isMobile,
   isFullscreen,
@@ -78,7 +77,6 @@ export function HangarThreeCanvas({
   onOverlayInset,
 }: Readonly<{
   domain: HangarDomainModel;
-  scene: ThreeSceneModel;
   onSheet: boolean;
   isMobile: boolean;
   isFullscreen: boolean;
@@ -91,6 +89,7 @@ export function HangarThreeCanvas({
   onError: () => void;
   onOverlayInset: (px: number) => void;
 }>) {
+  const scene = useMemo(() => buildThreeScene(domain), [domain]);
   const inPageSheet = onSheet && !isFullscreen;
   return (
     <div className="hc-preview-canvas">

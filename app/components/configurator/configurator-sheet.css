@@ -370,6 +370,8 @@
   /* the frame is chosen from under it: held a little taller than the general view, so a node pushed in on still reads —
      but never past 30 % of the screen: half the width of a 760 × 500 window is 380 px, and the mini drawing with the
      header covered all of it, the fold and the tabs too (09.10, audit F23; a portrait phone stays at half its width) */
+  /* landOnSteps measures before the tour module may arrive. Reserve the same height while it loads. */
+  .hangar-configurator-embedded .hc-layout[data-configuring] .hc-frame-image .hc-preview-loading,
   .hangar-configurator-embedded .hc-layout[data-configuring] .hc-frame .ft-window { aspect-ratio: auto; height: min(max(50vw, 180px), 30svh); }
   .hangar-configurator-embedded .hc-layout[data-configuring] .hc-sheet-tools { display: none; }
 }
