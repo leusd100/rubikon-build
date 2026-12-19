@@ -1,3 +1,5 @@
+import { updateParticles, type Particle } from './particles';
+
 // The scenes on the paper blocks, alive (owner 02.11: «живі іскри топ»). Each is a little physics drawn into one canvas under
 // the block's text, in the block's own 760 × 430 box (page-materials.css), the same subjects as the still SVGs that stay
 // behind for reduced motion, a phone and a page without script. No files and no video: a clip with transparency needs one
@@ -6,7 +8,7 @@
 export type Inks = { ink: string; copper: string; dark: boolean };
 /** `still`: the custom property and the value that give the block the picture without what is drawn live */
 export type Scene = { still?: [string, string]; step: (c: CanvasRenderingContext2D, dt: number, time: number, inks: Inks) => void };
-type Bit = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; hit?: boolean };
+type Bit = Particle & { size: number; hit?: boolean };
 
 const noop = () => {};
 /**
@@ -32,16 +34,6 @@ const stroke = (c: CanvasRenderingContext2D, [x0, y0, x1, y1]: number[], width: 
   c.lineTo(x1, y1);
   c.stroke();
 };
-const update = (bits: Bit[], dt: number, gravity: number, each: (bit: Bit, px: number, py: number) => boolean) => {
-  for (let i = bits.length - 1; i >= 0; i--) {
-    const bit = bits[i], px = bit.x, py = bit.y;
-    bit.age += dt;
-    bit.vy += gravity * dt;
-    bit.x += bit.vx * dt;
-    bit.y += bit.vy * dt;
-    if (bit.age >= bit.life || !each(bit, px, py)) bits.splice(i, 1);
-  }
-};
 
 function sparks(): Scene {
   const bits: Bit[] = [], x0 = 460, y0 = 44, floor = 372;
@@ -58,7 +50,7 @@ function sparks(): Scene {
         const angle = 1.57 + gauss() * 1.9, speed = 90 + random() * random() * 420;
         bits.push({ x: x0, y: y0, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 60, age: 0, life: .35 + random() * .95, size: 1 });
       }
-      update(bits, dt, 620, (bit, px, py) => {
+      updateParticles(bits, dt, 620, (bit, px, py) => {
         if (bit.y > floor && !bit.hit) { bit.y = floor; bit.vy *= -.32; bit.vx *= .6; bit.hit = true; bit.life = Math.min(bit.life, bit.age + .25); }
         const age = bit.age / bit.life;
         stroke(c, [px, py, bit.x, bit.y], 1.6 - age * .9, sparkColour(age), (1 - age * age) * .95);
@@ -84,14 +76,14 @@ function pile({ x0, from, apex, slope, lowest, spread, size, rate }: Pile, still
     still,
     step(c, dt, _time, { ink, copper }) {
       for (let i = 0; i < rate; i++) falling.push({ x: x0 + gauss() * spread, y: from - random() * 30, vx: gauss() * 5, vy: 120 + random() * 60, age: 0, life: 3, size: size * (.6 + random() * .8) });
-      update(falling, dt, 520, (bit, px, py) => {
+      updateParticles(falling, dt, 520, (bit, px, py) => {
         stroke(c, [px, py, bit.x, bit.y], bit.size, random() < .05 ? copper : ink, .85);
         if (bit.y < surface(bit.x)) return true;
         const side = random() < .5 ? -1 : 1;
         rolling.push({ x: bit.x, y: bit.y, vx: side * (40 + random() * 150), vy: -30 - random() * 90, age: 0, life: .5 + random() * 1.3, size: bit.size });
         return false;
       });
-      update(rolling, dt, 420, (bit, px, py) => {
+      updateParticles(rolling, dt, 420, (bit, px, py) => {
         const ground = surface(bit.x) + random() * 2;
         if (bit.y > ground) { bit.y = ground; bit.vy *= -.28; bit.vx *= .9; }
         stroke(c, [px, py, bit.x + .4, bit.y], bit.size, random() < .05 ? copper : ink, .9 * (1 - bit.age / bit.life));
@@ -107,7 +99,7 @@ function rain(): Scene {
     still: ['--scene', 'var(--scene-roof)'],
     step(c, dt, _time, { ink, copper }) {
       for (let i = 0; i < 3; i++) drops.push({ x: 40 + random() * 850, y: -30, vx: -150, vy: 580 + random() * 160, age: 0, life: 2, size: 12 + random() * 22 });
-      update(drops, dt, 0, (bit) => {
+      updateParticles(drops, dt, 0, (bit) => {
         const x = bit.x, y = bit.y;
         stroke(c, [x, y, x + bit.size * .26, y - bit.size], .9, ink, Math.min(1, x / 150) * .55);
         if (x < eave - 2 || y < slope(x)) return y < 430;
@@ -115,15 +107,15 @@ function rain(): Scene {
         if (random() < .35) beads.push({ x, y, vx: -100 - random() * 60, vy: 0, age: 0, life: 9, size: 1.2 });
         return false;
       });
-      update(splash, dt, 500, (bit, px, py) => { stroke(c, [px, py, bit.x, bit.y], .8, ink, .7); return true; });
-      update(beads, dt, 0, (bit, px, py) => {
+      updateParticles(splash, dt, 500, (bit, px, py) => { stroke(c, [px, py, bit.x, bit.y], .8, ink, .7); return true; });
+      updateParticles(beads, dt, 0, (bit, px, py) => {
         bit.y = slope(bit.x) - 1;
         stroke(c, [px, py, bit.x, bit.y], 1.6, ink, .8);
         if (bit.x > eave) return true;
         fall.push({ x: eave - 2, y: slope(eave), vx: 0, vy: 30, age: 0, life: 1.4, size: 1.6 });
         return false;
       });
-      update(fall, dt, 620, (bit, px, py) => { stroke(c, [px, py, bit.x, bit.y + 3], bit.size, random() < .1 ? copper : ink, .9 - bit.age * .3); return bit.y < 430; });
+      updateParticles(fall, dt, 620, (bit, px, py) => { stroke(c, [px, py, bit.x, bit.y + 3], bit.size, random() < .1 ? copper : ink, .9 - bit.age * .3); return bit.y < 430; });
     },
   };
 }
@@ -197,8 +189,8 @@ function five(): Scene {
       for (let kind = 0; kind < 5; kind++) {
         if (random() < [.9, .7, .7, .7, .5][kind]) bits.push({ kind, x: xs[kind] + gauss() * [12, 10, 13, 34, 11][kind], y: -8, vx: kind === 3 ? gauss() * 12 : 0, vy: [150, 240, 170, 46, 560][kind] * (.8 + random() * .4), age: 0, life: 12, size: 1 });
       }
-      update(bits as Bit[], dt, 0, (bit, px, py) => {
-        const { kind } = bit as Bit & { kind: number };
+      updateParticles(bits, dt, 0, (bit, px, py) => {
+        const { kind } = bit;
         if (kind === 1) stroke(c, [px, py, bit.x, bit.y + 8], .9, copper, .85);
         else if (kind === 4) stroke(c, [px, py, bit.x, bit.y + 22], .9, ink, .7);
         else stroke(c, [px, py, bit.x + .4, bit.y + 1.6], kind === 2 ? 2.6 : 1.8, ink, kind === 3 ? .75 : .85);

@@ -70,6 +70,12 @@ export const union = (boxes: readonly Box[]): Box => [
 export const around = ([x, y]: Pt, rx: number, ry = rx): Box => [x - rx, y - ry, x + rx, y + ry];
 export const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 export const within = (a: Box, b: Box) => a[0] >= b[0] && a[1] >= b[1] && a[2] <= b[2] && a[3] <= b[3];
+/** Only a crossing inside both segments counts. A leader may touch its member at an endpoint. */
+export function segmentsCross([[ax, ay], [bx, by]]: Segment, [[cx, cy], [dx, dy]]: Segment) {
+  const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+  return side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0;
+}
+
 /** Whether a segment runs through a box (Liang–Barsky) */
 export function crosses([[x0, y0], [x1, y1]]: Segment, [left, top, right, bottom]: Box) {
   const [dx, dy] = [x1 - x0, y1 - y0];

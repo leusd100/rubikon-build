@@ -1,3 +1,4 @@
+import { updateParticles, type Particle } from './particles';
 import { LETTER_O } from './footerSignatureLetters';
 
 // The page's own scene on the footer's embossed RUBIKON (owner 08–09.11): on every page that has a live scene of its own,
@@ -53,7 +54,6 @@ const random = () => {
 };
 const gauss = () => (random() + random() + random() + random() - 2) / 2;
 
-type Bit = { x: number; y: number; vx: number; vy: number; age: number; life: number };
 
 /** One stroke from [x0, y0] to [x1, y1] (the segment as one tuple, as liveScenes.ts: Sonar S107) */
 const stroke = (c: CanvasRenderingContext2D, [x0, y0, x1, y1]: readonly number[], width: number, colour: string, alpha: number) => {
@@ -65,17 +65,6 @@ const stroke = (c: CanvasRenderingContext2D, [x0, y0, x1, y1]: readonly number[]
   c.lineTo(x1, y1);
   c.stroke();
 };
-
-function update<T extends Bit>(bits: T[], dt: number, gravity: number, each: (bit: T, px: number, py: number) => boolean) {
-  for (let i = bits.length - 1; i >= 0; i--) {
-    const bit = bits[i], px = bit.x, py = bit.y;
-    bit.age += dt;
-    bit.vy += gravity * dt;
-    bit.x += bit.vx * dt;
-    bit.y += bit.vy * dt;
-    if (bit.age >= bit.life || !each(bit, px, py)) bits.splice(i, 1);
-  }
-}
 
 /**
  * How many to add this frame for `perSecond` a second, the remainder carried to the next frame: the same rain, sparks and
@@ -106,7 +95,7 @@ export const MOST_BEADS = 170;
 
 /** Roofing: rain on the letters' tops — spray, runs to the edge and drips, beads that glint when the light passes */
 export function rain(g: WordGeometry): FooterScene {
-  const drops: (Bit & { length: number })[] = [], spray: Bit[] = [], runs: (Bit & { falling: boolean })[] = [];
+  const drops: (Particle & { length: number })[] = [], spray: Particle[] = [], runs: (Particle & { falling: boolean })[] = [];
   const beads: { x: number; y: number; r: number }[] = [];
   const land = (x: number, top: number) => {
     for (let i = 0; i < 3; i++) spray.push({ x, y: top, vx: gauss() * 60, vy: -40 - random() * 70, age: 0, life: .3 });
@@ -120,19 +109,19 @@ export function rain(g: WordGeometry): FooterScene {
   const scene: FooterScene = {
     front(c, dt) {
       for (let i = drip(180, dt); i > 0; i--) drops.push({ x: random() * (g.width + 120), y: -20, vx: -90, vy: 620 + random() * 160, age: 0, life: 3, length: 10 + random() * 18 });
-      update(drops, dt, 0, (drop) => {
+      updateParticles(drops, dt, 0, (drop) => {
         stroke(c, [drop.x, drop.y, drop.x + drop.length * .15, drop.y - drop.length], .9, INK, .3);
         const top = g.surface(drop.x);
         if (drop.y < top) return drop.y < g.height;
         if (top < g.height) land(drop.x, top);
         return false;
       });
-      update(spray, dt, 520, (bit, px, py) => {
+      updateParticles(spray, dt, 520, (bit, px, py) => {
         stroke(c, [px, py, bit.x, bit.y], .8, SPRAY, .7);
         return true;
       });
       // a run follows the top of its letter to the edge, then drips
-      update(runs, dt, 0, (run, px, py) => {
+      updateParticles(runs, dt, 0, (run, px, py) => {
         if (run.falling) run.vy += 900 * dt;
         else {
           run.y = g.surface(run.x) - .5;
@@ -191,7 +180,7 @@ export const ARC_STEP = 3;
 
 /** Metal: a weld runs along the top of the word and starts again; the arc carries the light, the seam cools and fades */
 export function weld(g: WordGeometry): FooterScene {
-  const sparks: (Bit & { landed: boolean })[] = [];
+  const sparks: (Particle & { landed: boolean })[] = [];
   let seam: { x: number; y: number; at: number }[] = [];
   let x = 0, burst = 1, lastX = -9;
   const spit = counter();
@@ -232,7 +221,7 @@ export function weld(g: WordGeometry): FooterScene {
   };
 
   /** Sparks fall, land once on a letter's top, bounce a little and die */
-  const fall = (c: CanvasRenderingContext2D, dt: number) => update(sparks, dt, 620, (spark, px, py) => {
+  const fall = (c: CanvasRenderingContext2D, dt: number) => updateParticles(sparks, dt, 620, (spark, px, py) => {
     const top = g.surface(spark.x);
     if (spark.vy > 0 && spark.y > top && !spark.landed) {
       spark.y = top;
@@ -306,7 +295,7 @@ const GRAIN_FULL = 9;
 
 /** Grain: three streams heap the grain on the letters' tops; it rolls off the edges, and when the heaps are full they fade */
 export function grain(g: WordGeometry): FooterScene {
-  const falling: Bit[] = [], heap = new Float32Array(Math.ceil(g.width) + 2), trickle = GRAIN_STREAMS.map(() => counter());
+  const falling: Particle[] = [], heap = new Float32Array(Math.ceil(g.width) + 2), trickle = GRAIN_STREAMS.map(() => counter());
   let fade = 1, total = 0;
   const ground = (i: number) => g.surface(i) - heap[Math.max(0, Math.min(heap.length - 1, i))];
   /** The column a grain settles in: it rolls down while a neighbour is lower by more than the slope holds */
@@ -323,7 +312,7 @@ export function grain(g: WordGeometry): FooterScene {
   return {
     front(c, dt) {
       for (const [stream, at] of GRAIN_STREAMS.entries()) for (let i = trickle[stream](120, dt); i > 0; i--) falling.push({ x: at * g.width + gauss() * 5, y: -6 - random() * 20, vx: gauss() * 3, vy: 140 + random() * 50, age: 0, life: 6 });
-      update(falling, dt, 520, (bit, px, py) => {
+      updateParticles(falling, dt, 520, (bit, px, py) => {
         stroke(c, [px, py, bit.x, bit.y], 1.6, random() < .05 ? COPPER : GRAIN, .85 * fade);
         if (bit.y < ground(Math.round(bit.x))) return true;
         const x = settle(Math.round(bit.x));
@@ -464,7 +453,7 @@ export function masonry(g: WordGeometry): FooterScene {
 /** Directions hub: the five directions fall on five letters, each its own way */
 export function five(g: WordGeometry): FooterScene {
   const at = [.08, .3, .5, .7, .92], chance = [.9, .7, .7, .7, .5], spread = [10, 8, 11, 26, 9], speed = [150, 240, 170, 60, 560];
-  const bits: (Bit & { kind: number })[] = [], falls = at.map(() => counter());
+  const bits: (Particle & { kind: number })[] = [], falls = at.map(() => counter());
   const look = (kind: number) => {
     if (kind === 1) return { colour: COPPER, tail: 6, width: 1.4 };
     if (kind === 2) return { colour: GRAIN, tail: 1.6, width: 2.4 };
@@ -475,7 +464,7 @@ export function five(g: WordGeometry): FooterScene {
       for (let kind = 0; kind < 5; kind++) {
         for (let i = falls[kind](chance[kind] * 60, dt); i > 0; i--) bits.push({ kind, x: at[kind] * g.width + gauss() * spread[kind], y: -8, vx: 0, vy: speed[kind] * (.8 + random() * .4), age: 0, life: 10 });
       }
-      update(bits, dt, 0, (bit, px, py) => {
+      updateParticles(bits, dt, 0, (bit, px, py) => {
         const { colour, tail, width } = look(bit.kind);
         stroke(c, [px, py, bit.x, bit.y + tail], width, colour, .85);
         return bit.y < g.surface(bit.x);
@@ -524,7 +513,7 @@ const LOWERED_IN = 3.2;
 /** 404: the O is missing from the word; it comes down on slings into its place, lands in a little dust, the slings go up,
     it stands, and fades for the next go. Where it belongs, a faint copper outline while it is not there. */
 export function missing(g: WordGeometry): FooterScene {
-  const dust: Bit[] = [];
+  const dust: Particle[] = [];
   const left = (1089 - 521) * g.scale, right = (1191 - 521) * g.scale, middle = (left + right) / 2, height = 79 * g.scale;
   const letter = (dy: number) => {
     const path = new Path2D();
@@ -588,7 +577,7 @@ export function missing(g: WordGeometry): FooterScene {
         landed = true;
         for (let i = 0; i < 40; i++) dust.push({ x: left + random() * (right - left), y: g.height - 2, vx: gauss() * 40, vy: -20 - random() * 50, age: 0, life: .6 + random() * .5 });
       }
-      update(dust, dt, 60, (bit, px, py) => {
+      updateParticles(dust, dt, 60, (bit, px, py) => {
         stroke(c, [px, py, bit.x, bit.y], 1.4, INK, .5 * (1 - bit.age / bit.life));
         return true;
       });
