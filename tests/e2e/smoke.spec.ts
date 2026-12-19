@@ -234,7 +234,21 @@ test.describe('public route smoke tests', () => {
 
       const currentImageSources = await loadAndInspectImages(page);
 
-      if (route.hasResponsiveImages) {
+      if (route.path === '/' && (page.viewportSize()?.width ?? 0) <= 760) {
+        // The phone hero has its own responsive assets. The hidden grid must not supply a photo,
+        // even when loadAndInspectImages forces all lazy images to load.
+        const still = hero.locator('img.hv2-hero-still');
+        await expect(still).toBeVisible();
+        const { srcset, selected } = await still.evaluate((image: HTMLImageElement) => ({
+          srcset: image.srcset,
+          selected: new URL(image.currentSrc).pathname,
+        }));
+        expect(srcset).toContain('480w,');
+        expect(srcset).toContain('768w,');
+        expect(srcset).toContain('1024w');
+        expect(srcset.split(',').map((candidate) => candidate.trim().split(' ')[0])).toContain(selected);
+        expect(currentImageSources.some((source) => source.includes('/media-responsive/direction-'))).toBe(false);
+      } else if (route.hasResponsiveImages) {
         expect(
           currentImageSources.some((source) => source.includes('/media-responsive/')),
           `${route.path} should deliver at least one generated responsive image variant`,
