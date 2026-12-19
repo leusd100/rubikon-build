@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { directionsHeroSequenceAssets } from '../data/directionsHeroSequenceManifest';
 import { directionsSequenceTraces, type SequenceTrace } from '../data/directionHeroTraceManifest';
-import { directions } from '../data/directions';
+import { directionLinks } from '../data/directionLinks';
 import { readPreference, subscribeTheme } from '../lib/theme';
 import { HERO_THEME_SCRIPT, darkMedia } from '../lib/heroThemeSources';
 import { useDeferredMedia } from '../hooks/useDeferredMedia';
@@ -42,7 +42,7 @@ const SEQUENCE_TRACE_SCRIPT = `(function(s){var t=s.querySelector('.dhs-trace'),
 
 /** The slide order follows the five direction records. */
 function directionTitle(id: string) {
-  return directions.find((direction) => direction.id === id)?.title ?? '';
+  return directionLinks.find((direction) => direction.id === id)?.title ?? '';
 }
 
 export function DirectionsHeroImageSequence() {

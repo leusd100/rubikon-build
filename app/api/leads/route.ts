@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import type { D1Database } from '@cloudflare/workers-types';
-import { inquiryDirectionOptions } from '../../data/directions';
+import { inquiryDirectionOptions } from '../../data/directionLinks';
 import { company } from '../../data/company';
 import {
   GENERIC_ATTACHMENT_TELEGRAM_LABEL,

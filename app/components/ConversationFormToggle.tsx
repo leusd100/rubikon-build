@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { useInquiryAttachment } from './inquiry/InquiryAttachmentProvider';
+import { useInquiryAttachment } from './inquiry/InquiryAttachmentContext';
 import { useInquiryFormHost } from './inquiry/InquiryFormHost';
 import { revealAttachedBrief } from './inquiry/revealAttachedBrief';
 import { Arrow } from './Arrow';

@@ -1,36 +1,10 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { AttachmentStatus, InquiryAttachment } from '../../lib/inquiry/attachment';
+import type { InquiryAttachment } from '../../lib/inquiry/attachment';
+import { AttachmentContext, type InquiryAttachmentSource, type InquiryAttachmentState } from './InquiryAttachmentContext';
+import { InquiryAttachmentSummary } from './InquiryAttachmentSummary';
 import { attachmentSentState, readSentKeys, saveSentKeys, sentAttachmentKey } from './formAttachment';
-
-export type InquiryAttachmentSource = {
-  /** The attachment's content — present only while it is attached. */
-  attachment: InquiryAttachment | null;
-  status: AttachmentStatus;
-  detach: () => void;
-  /** Attach it again after «Не додавати» (08.10): the form offers it in place of the card it took away */
-  reattach?: () => void;
-};
-
-/** What the form, the CTAs and the page read: the source's state, and whether its brief has already gone out. */
-export type InquiryAttachmentState = InquiryAttachmentSource & {
-  /**
-   * The attached brief went out with a saved lead and has not changed since (04.10). The brief card says it was sent,
-   * the next submit leaves it out, and the page's ways to the form — /angary's route node 01, the phone «До заявки» —
-   * stop asking to send it. An edit in the configurator or the planner makes a new brief, and this is false again.
-   */
-  sent: boolean;
-  /** A brief went out from this page (this visit or a recent one): with `sent` false, the attached one changed since */
-  sentBefore: boolean;
-  /** For the form, after a saved lead that carried `attachment`. */
-  markSent: (attachment: InquiryAttachment) => void;
-  /**
-   * For the form's «Виправити номер або надіслати ще один запит» (owner, 09.10): the request that follows is the same one
-   * corrected, or another one, and either way the manager needs the brief with it — so it counts as not sent again.
-   */
-  unmarkSent: (attachment: InquiryAttachment) => void;
-};
 
 type AttachmentRegistry = {
   publish: (source: InquiryAttachmentSource | null) => void;
@@ -38,7 +12,6 @@ type AttachmentRegistry = {
 };
 
 const RegistryContext = createContext<AttachmentRegistry | null>(null);
-const AttachmentContext = createContext<InquiryAttachmentState | null>(null);
 
 /**
  * The page's one answer to «what is attached to the inquiry». A single source — the hangar
@@ -85,6 +58,7 @@ export function InquiryAttachmentProvider({ children }: Readonly<{ children: Rea
   const state = useMemo<InquiryAttachmentState | null>(
     () => (source ? {
       ...source,
+      Summary: InquiryAttachmentSummary,
       ...attachmentSentState(source.attachment, sentKeys),
       markSent,
       unmarkSent,
@@ -118,9 +92,4 @@ export function useInquiryAttachmentSource(source: InquiryAttachmentSource) {
   useLayoutEffect(() => {
     registry?.publish(source);
   }, [registry, source]);
-}
-
-/** For the form and CTAs: what the page's source published and whether it was sent, or null when there is no source. */
-export function useInquiryAttachment() {
-  return useContext(AttachmentContext);
 }

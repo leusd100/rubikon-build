@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { Phone } from 'lucide-react';
 import { CostFactorsFigure, type CostFactorItem } from '../process/CostFactorsFigure';
 import { useHangarInquiryContext } from '../configurator/HangarInquiryContext';
-import { useInquiryAttachment } from '../inquiry/InquiryAttachmentProvider';
+import { useInquiryAttachment } from '../inquiry/InquiryAttachmentContext';
 import { useInquiryFormHost } from '../inquiry/InquiryFormHost';
 import { revealAttachedBrief } from '../inquiry/revealAttachedBrief';
 import { company, companyContactLinks } from '../../data/company';

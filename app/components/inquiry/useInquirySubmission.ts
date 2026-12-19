@@ -8,7 +8,7 @@ import { inquiryPayload, sendLead, type LeadResult } from '../../lib/inquiry/lea
 import { createSubmissionId, nextSubmissionIdAfterSuccess } from '../../lib/inquiry/submissionId';
 import { acknowledgeSavedLead, attemptSubmissionId, type SubmitAttempt } from '../../lib/inquiry/submitAttempt';
 import { onFirstFormInteraction } from '../../lib/inquiry/turnstileGate';
-import type { InquiryAttachmentState } from './InquiryAttachmentProvider';
+import type { InquiryAttachmentState } from './InquiryAttachmentContext';
 import { useTurnstile } from './useTurnstile';
 
 export type SentRequest = { phone: string; method: ContactMethod; brief: string | null };

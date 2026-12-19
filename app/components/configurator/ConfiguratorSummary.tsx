@@ -7,7 +7,7 @@ import type { HangarDomainModel } from '../../lib/configurator/domainModel';
 import { deriveBayLayout, ridgeHeightM, trussPanelNodesM } from '../../lib/configurator/parametricModel';
 import { summarySelection, type FactStatus as Status } from '../../lib/configurator/summarySelection';
 import { keepShortWords } from '../../lib/typography';
-import { useInquiryAttachment } from '../inquiry/InquiryAttachmentProvider';
+import { useInquiryAttachment } from '../inquiry/InquiryAttachmentContext';
 import { useInquiryFormHost } from '../inquiry/InquiryFormHost';
 import { revealAttachedBrief } from '../inquiry/revealAttachedBrief';
 import { useHangarInquiryContext } from './HangarInquiryContext';
