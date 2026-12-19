@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dimensionsFieldView, isSentAttachment, sentAttachmentKey } from '../../../app/components/inquiry/formAttachment';
+import { attachmentSentState, dimensionsFieldView, sentAttachmentKey } from '../../../app/components/inquiry/formAttachment';
 import type { InquiryAttachment } from '../../../app/lib/inquiry/attachment';
 
 // How the inquiry form treats what is attached (sweep 03.10, 04.10): a brief sent with a saved lead counts as sent until
@@ -22,23 +22,27 @@ function brief(overrides: Partial<InquiryAttachment> = {}): InquiryAttachment {
 }
 
 describe('sent brief', () => {
-  it('is the brief a saved lead carried, while it is unchanged', () => {
-    const sent = sentAttachmentKey(brief());
-    expect(isSentAttachment(brief(), sent)).toBe(true);
-    // a new object with the same content is the same brief
-    expect(isSentAttachment({ ...brief(), sections: [{ id: 'x', heading: 'x', rows: [] }] }, sent)).toBe(true);
+  const sent = [sentAttachmentKey(brief())];
+
+  it('recognises the same content even when it is not the most recent brief', () => {
+    const keys = [...sent, sentAttachmentKey(brief({ kind: 'grain-brief' }))];
+    const same = brief({ sections: [{ id: 'x', heading: 'x', rows: [] }] });
+    expect(attachmentSentState(same, keys)).toEqual({ sent: true, sentBefore: true });
   });
 
-  it('is a new brief once the configuration changes its text, its version or its kind', () => {
-    const sent = sentAttachmentKey(brief());
-    expect(isSentAttachment(brief({ text: 'Вибрана конфігурація:\nГабарити: 30 × 72 × 8 м' }), sent)).toBe(false);
-    expect(isSentAttachment(brief({ version: 'hangar-configurator@1.4.0' }), sent)).toBe(false);
-    expect(isSentAttachment(brief({ kind: 'grain-brief' }), sent)).toBe(false);
+  it('treats a change to text or version as a new brief with history', () => {
+    const changed = { sent: false, sentBefore: true };
+    expect(attachmentSentState(brief({ text: 'Вибрана конфігурація:\nГабарити: 30 × 72 × 8 м' }), sent)).toEqual(changed);
+    expect(attachmentSentState(brief({ version: 'hangar-configurator@1.4.0' }), sent)).toEqual(changed);
   });
 
-  it('is nothing without an attachment or before any lead was saved', () => {
-    expect(isSentAttachment(null, sentAttachmentKey(brief()))).toBe(false);
-    expect(isSentAttachment(brief(), null)).toBe(false);
+  it('ignores history from another kind of brief', () => {
+    expect(attachmentSentState(brief({ kind: 'grain-brief' }), sent)).toEqual({ sent: false, sentBefore: false });
+  });
+
+  it('has no history without an attachment or before any lead was saved', () => {
+    expect(attachmentSentState(null, sent)).toEqual({ sent: false, sentBefore: false });
+    expect(attachmentSentState(brief(), [])).toEqual({ sent: false, sentBefore: false });
   });
 });
 

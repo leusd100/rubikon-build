@@ -1,68 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { CONTROL_GROUP_TITLES, describeControlGroups } from '../../../app/lib/configurator/controlGroups';
-import { deriveDomainModel } from '../../../app/lib/configurator/domainModel';
-import { DEFAULT_CONFIGURATOR_STATE, type ConfiguratorState } from '../../../app/lib/configurator/types';
+import { CONTROL_GROUP_TITLES, CONTROL_STEPS } from '../../../app/lib/configurator/controlGroups';
 
-/** «_» marks a no-break space (U+00A0) */
-const nb = (text: string) => text.replaceAll('_', '\u00A0');
-
-function valuesFor(overrides: Partial<ConfiguratorState>) {
-  return describeControlGroups(deriveDomainModel({ ...DEFAULT_CONFIGURATOR_STATE, ...overrides }));
-}
-
-describe('step header values (03.10; steps 07.10)', () => {
-  it('says what is set in each group of the default configuration', () => {
-    expect(valuesFor({})).toEqual({
-      need: 'Ще не вказано',
-      dimensions: nb('24_×_60_×_8_м'),
-      // a cold contour is named by what it lacks (07.10, GPT review): «Холодний» read as a defect
-      envelope: 'Без утеплення · профнастил',
-      cladding: 'Профнастил',
-      foundation: 'Після розрахунку проєктувальника',
-      // the whole list unless the visitor narrows it (scopeMode, 07.10)
-      scope: 'Комплекс робіт',
-      // «одні ворота», not «1 ворота» (04.10)
-      openings: 'двоє воріт · одні двері',
-      space: 'Ще не знаю',
-      project: 'Ще не вказано',
-    });
+describe('hangar configurator steps', () => {
+  it('keeps the order used by the saved draft step index', () => {
+    expect(CONTROL_STEPS.map((step) => step.id)).toEqual(['task', 'size', 'shell', 'frame', 'check']);
   });
 
-  it('follows the choices', () => {
-    const values = valuesFor({
-      dimensions: { width: 30, length: 72, height: 9 },
-      envelope: 'insulated',
-      wallSystem: 'sandwich-panel',
-      roofSystem: 'sandwich-panel',
-      scopeMode: 'partial', scope: ['frame', 'walls'],
-      gates: 2,
-      doors: 1,
-      objectProfile: { purpose: 'storage', project: 'unknown', region: 'Київська область', lifting: 'unknown', temperature: 'unknown' },
-    });
-    expect(values.need).toBe('Склад · Київська обл.');
-    expect(values.project).toBe('Ще не вказано');
-    expect(values.dimensions).toBe(nb('30_×_72_×_9_м'));
-    expect(values.envelope).toBe('Утеплений · стіни: сендвіч-панель');
-    expect(values.cladding).toBe('Стіни: Сендвіч-панель');
-    expect(values.scope).toBe('2 з 4 робіт');
-    expect(values.openings).toBe('двоє воріт · одні двері');
+  it('assigns each group to exactly one step', () => {
+    const groups = CONTROL_STEPS.flatMap((step) => step.groups);
+    expect(groups.sort()).toEqual(Object.keys(CONTROL_GROUP_TITLES).sort());
   });
 
-  it('says an opening or an envelope is outside the request when its walls and roof are', () => {
-    const noWalls = valuesFor({ scopeMode: 'partial', scope: ['foundation', 'frame', 'roof'], gates: 2 });
-    expect(noWalls.openings).toBe('Поза обсягом робіт');
-    expect(noWalls.envelope).toBe('Без утеплення · покрівля: профнастил');
-    const frameOnly = valuesFor({ scopeMode: 'partial', scope: ['frame'] });
-    expect(frameOnly.envelope).toBe('Поза обсягом робіт');
-    expect(frameOnly.scope).toBe('1 з 4 робіт');
-    expect(valuesFor({ gates: 0, doors: 0 }).openings).toBe('без воріт · без дверей');
-  });
-
-  it('marks sizes not known yet as an orientation', () => {
-    expect(valuesFor({ sizesUnknown: true }).dimensions).toBe(nb('уточнюємо · 24_×_60_×_8_м'));
-  });
-
-  it('has a title for every group it describes', () => {
-    expect(Object.keys(valuesFor({})).sort()).toEqual(Object.keys(CONTROL_GROUP_TITLES).sort());
+  it('keeps cladding inside the envelope choice and the project question with scope', () => {
+    expect(CONTROL_STEPS.map(({ title, groups }) => [title, groups.map((id) => CONTROL_GROUP_TITLES[id])])).toEqual([
+      ['Задача', ['Задача']],
+      ['Габарити', ['Габарити']],
+      ['Стіни й ворота', ['Який ангар потрібен?', 'Фундамент', 'Ворота й двері']],
+      ['Каркас', ['Простір усередині']],
+      ['Обсяг', ['Обсяг робіт', 'Чи є у вас проєкт?']],
+    ]);
   });
 });

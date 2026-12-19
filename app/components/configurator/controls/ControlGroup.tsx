@@ -20,7 +20,6 @@ const GROUP_HEADING_IDS: Record<ControlGroupId, string> = {
   project: 'hc-project-heading',
   dimensions: 'hc-dimensions-heading',
   envelope: 'hc-envelope-heading',
-  cladding: 'hc-cladding-heading',
   foundation: 'hc-foundation-heading',
   scope: 'hc-scope-heading',
   openings: 'hc-gates-heading',

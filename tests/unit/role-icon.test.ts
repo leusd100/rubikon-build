@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import RoleIcon, { ROLES } from '../../app/components/RoleIcon';
+import RoleIcon, { ROLES } from '../../design-assets/role-icons/RoleIcon';
 
 // The role icons are decoration beside a label: hidden from assistive tech, no colour or words of
 // their own, and one distinct symbol per role.

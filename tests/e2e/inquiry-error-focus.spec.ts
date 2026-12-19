@@ -251,7 +251,7 @@ for (const width of [1440, 390]) {
   test(`${width}px /angary: the configurator's select and size fields take the form's focus, not a 2 px copper outline`, async ({ page }) => {
     await openForm(page, width, '/angary');
     const halo = await formHalo(page);
-    await openControlGroup(page, 'object');
+    await openControlGroup(page, 'need');
     const region = page.locator('#hc-object-region');
     await region.scrollIntoViewIfNeeded();
     await tabInto(page, region);
@@ -274,7 +274,7 @@ test('forced colours: the configurator\'s select with focus shows an outline', a
   await page.emulateMedia({ forcedColors: 'active' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/angary', { waitUntil: 'load' });
-  await openControlGroup(page, 'object');
+  await openControlGroup(page, 'need');
   const region = page.locator('#hc-object-region');
   await tabInto(page, region);
   const { outline } = await look(region);

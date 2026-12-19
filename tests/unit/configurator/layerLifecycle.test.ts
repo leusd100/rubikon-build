@@ -4,9 +4,13 @@ import {
   initialLifecycleState,
   isLayerMounted,
   layerLifecycleReducer,
-  requestVisibility,
+  visibilityRequest,
   type LayerLifecycleState,
 } from '../../../app/lib/configurator/layerLifecycle';
+
+function requestVisibility(state: LayerLifecycleState, visible: boolean): LayerLifecycleState {
+  return layerLifecycleReducer(state, visibilityRequest(visible));
+}
 
 function complete(state: LayerLifecycleState): LayerLifecycleState {
   return layerLifecycleReducer(state, { type: 'TRANSITION_COMPLETE' });

@@ -1,17 +1,11 @@
 import { expect, type Page } from '@playwright/test';
-
-export type ControlGroup =
-  | 'need' | 'dimensions' | 'envelope' | 'cladding' | 'foundation' | 'openings' | 'space' | 'scope' | 'project'
-  /** «Об’єкт» before 07.10: what the hangar is for and where now open «Задача» */
-  | 'object';
+import type { ControlGroupId, ControlStepId } from '../../app/lib/configurator/controlGroups';
 
 /** The step each group is walked in (controlGroups.ts CONTROL_STEPS, 07.10) */
-const STEP_OF: Record<ControlGroup, string> = {
+const STEP_OF: Record<ControlGroupId, ControlStepId> = {
   need: 'task',
-  object: 'task',
   dimensions: 'size',
   envelope: 'shell',
-  cladding: 'shell',
   foundation: 'shell',
   openings: 'shell',
   space: 'frame',
@@ -24,7 +18,7 @@ const STEP_OF: Record<ControlGroup, string> = {
  * in before using it. The tabs answer only once the page has hydrated — until then the server markup shows the first
  * step — so this clicks until the tab is the selected one.
  */
-export async function openControlGroup(page: Page, group: ControlGroup) {
+export async function openControlGroup(page: Page, group: ControlGroupId) {
   const tab = page.locator(`#hc-step-${STEP_OF[group]}-tab`);
   await expect(async () => {
     if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click();

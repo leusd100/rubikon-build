@@ -10,30 +10,9 @@
 // number per layer — reversing a build-up should look like rewinding it, not like a different
 // animation — so there is deliberately no separate "hide" timing table.
 
-import type { ScenePrimitive } from './technicalSceneModel';
-
-/** Every layer the build-up sequence stages independently, in build order. Dimension-guides are
- * excluded on purpose — annotations are not part of the build sequence (per brief: "not part of
- * the build sequence unless there's a good reason," and legibility during geometry changes is
- * more important than a materialize moment for a label). Terrain is excluded too: it's always-on
- * context, never a build step. */
-export type BuildLayer = 'foundation' | 'columns' | 'rafters' | 'purlins' | 'walls' | 'roof' | 'gates';
-
-/** Documents the conceptual build order (foundation supports frame supports envelope supports
- * gates) and drives `buildLayerForPrimitive`'s grouping — but this is NOT one global timeline.
- * Each layer only actually waits on a *preceding* one when they share the same trigger and
- * therefore fire in the same user action (see `FRAME_GROUP` below); every other layer here is
- * independently toggled by its own scope checkbox, so "comes after" is a naming convention for
- * this list, not a millisecond wait imposed on a later, unrelated click. */
-export const BUILD_LAYER_ORDER: readonly BuildLayer[] = [
-  'foundation',
-  'columns',
-  'rafters',
-  'purlins',
-  'walls',
-  'roof',
-  'gates',
-] as const;
+/** The seven layers in construction order. Only layers sharing a trigger wait for one another. */
+export const BUILD_LAYER_ORDER = ['foundation', 'columns', 'rafters', 'purlins', 'walls', 'roof', 'gates'] as const;
+export type BuildLayer = (typeof BUILD_LAYER_ORDER)[number];
 
 /** The only layers that share a single trigger — `scope.frame` — and therefore always
  * materialize/dematerialize together, in one user action. Every other layer in
@@ -179,51 +158,4 @@ export function firstViewDurationMs(): number {
 /** Whether a stage is requested yet, `released` stages into the first view (all of them when it is not playing) */
 export function isStageReleased(stage: BuildStage, released: number): boolean {
   return BUILD_STAGE_ORDER.indexOf(stage) < released;
-}
-
-/** Maps a scene primitive to the build layer it belongs to, for callers that group primitives by
- * kind but need the shared timing/ordering table above. Returns null for primitives that sit
- * outside the staged build sequence (terrain, dimension guides). */
-export function buildLayerForPrimitive(primitive: ScenePrimitive): BuildLayer | null {
-  switch (primitive.kind) {
-    case 'foundation-slab':
-    case 'footing-marker':
-      return 'foundation';
-    case 'frame-column':
-    // Phase 3E: the centre support line arrives with the external columns — one "columns arrive"
-    // moment, not a second one (brief §14's own "prefer grouping over exploding the FSM").
-    case 'internal-column':
-    case 'internal-column-prop':
-      return 'columns';
-    case 'frame-rafter':
-    // Phase 3E: a truss's bottom chord + web arrive with its own top chord (frame-rafter) — one
-    // "roof framing arrives" moment, matching how a real truss is erected as one assembled unit.
-    case 'truss-chord':
-    case 'truss-web':
-      return 'rafters';
-    case 'wall-girt':
-    // 03.10: the roof purlins and the roof bracing join the girts' layer — the layer was named for
-    // purlins long before the configurator drew any.
-    case 'roof-purlin':
-    // Phase 3E: wall bracing shares the girts' own layer — both secondary steel, both always
-    // present, neither a user control.
-    case 'wall-brace':
-    case 'roof-brace':
-      return 'purlins';
-    case 'wall-segment':
-    case 'gable-end':
-      return 'walls';
-    case 'roof-segment':
-    case 'ridge-line':
-      return 'roof';
-    case 'opening-cutout':
-      return 'gates';
-    case 'terrain-plane':
-    case 'dimension-guide':
-      return null;
-    default: {
-      const exhaustive: never = primitive;
-      return exhaustive;
-    }
-  }
 }

@@ -4,10 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { deliveryModel } from '../../app/data/deliveryModel';
 import { directionPages } from '../../app/data/directionPages';
 import * as navigation from '../../app/data/navigation';
-import { formatFromCooperation } from '../../app/lib/deliveryModel';
+import { formatFromCooperation, startStage } from '../../app/lib/deliveryModel';
 import {
   cooperationOptions,
-  entryPoints,
   faqAnswerText,
   formatCards,
   inquirySuccessMessage,
@@ -57,8 +56,8 @@ describe('delivery model presentation: formats', () => {
 });
 
 describe('delivery model presentation: entry points', () => {
-  it('shows what the visitor already has as four entry points with their start stage', () => {
-    expect(entryPoints()).toEqual([
+  it('maps each entry state to its start stage', () => {
+    expect(deliveryModel.entryStates.map(({ id, label }) => ({ id, label, startStageTitle: startStage(id).title }))).toEqual([
       { id: 'task-only', label: 'Лише задача', startStageTitle: 'Запит' },
       { id: 'site-inputs', label: 'Вихідні дані й майданчик', startStageTitle: 'Вихідні дані' },
       { id: 'concept', label: 'Концепція', startStageTitle: 'Склад робіт і бюджет' },
@@ -66,7 +65,6 @@ describe('delivery model presentation: entry points', () => {
         id: 'design-docs',
         label: 'Проєкт або робоча документація',
         startStageTitle: 'Склад робіт і бюджет',
-        startNote: deliveryModel.entryStates[3].startNote,
       },
     ]);
   });

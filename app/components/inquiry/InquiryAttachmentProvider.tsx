@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AttachmentStatus, InquiryAttachment } from '../../lib/inquiry/attachment';
-import { readSentKeys, saveSentKeys, sentAttachmentKey } from './formAttachment';
+import { attachmentSentState, readSentKeys, saveSentKeys, sentAttachmentKey } from './formAttachment';
 
 export type InquiryAttachmentSource = {
   /** The attachment's content — present only while it is attached. */
@@ -70,12 +70,14 @@ export function InquiryAttachmentProvider({ children }: Readonly<{ children: Rea
     },
   }), []);
   const markSent = useCallback((attachment: InquiryAttachment) => setSentKeys((current) => {
-    const next = [...current.filter((key) => key !== sentAttachmentKey(attachment)), sentAttachmentKey(attachment)];
+    const sentKey = sentAttachmentKey(attachment);
+    const next = [...current.filter((key) => key !== sentKey), sentKey];
     saveSentKeys(next);
     return next;
   }), []);
   const unmarkSent = useCallback((attachment: InquiryAttachment) => setSentKeys((current) => {
-    const next = current.filter((key) => key !== sentAttachmentKey(attachment));
+    const sentKey = sentAttachmentKey(attachment);
+    const next = current.filter((key) => key !== sentKey);
     if (next.length === current.length) return current;
     saveSentKeys(next);
     return next;
@@ -83,8 +85,7 @@ export function InquiryAttachmentProvider({ children }: Readonly<{ children: Rea
   const state = useMemo<InquiryAttachmentState | null>(
     () => (source ? {
       ...source,
-      sent: source.attachment !== null && sentKeys.includes(sentAttachmentKey(source.attachment)),
-      sentBefore: source.attachment !== null && sentKeys.some((key) => key.startsWith(`${source.attachment!.kind}@`)),
+      ...attachmentSentState(source.attachment, sentKeys),
       markSent,
       unmarkSent,
     } : null),

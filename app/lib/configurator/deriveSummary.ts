@@ -163,15 +163,10 @@ const GATE_TYPE_COUNTED: Record<GateType, Record<1 | 2, string>> = {
   double: { 1: 'для заїзду техніки', 2: 'для заїзду техніки' },
 };
 
-/** «без воріт», «одні ворота», «двоє воріт» — the phone header and the mini readout, where the noun is not a row label */
+/** «без воріт», «одні ворота», «двоє воріт» — used when the requested gates do not fit */
 export function gatesCountPhrase(gates: number): string {
   if (gates <= 0) return 'без воріт';
   return gates === 1 ? 'одні ворота' : 'двоє воріт';
-}
-
-/** «без дверей», «одні двері» — a door is one preset, never a count (DoorCount) */
-export function doorsCountPhrase(doors: number): string {
-  return doors <= 0 ? 'без дверей' : 'одні двері';
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
