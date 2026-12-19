@@ -5,7 +5,8 @@ let pending: Promise<FrameModule | 'failed'> | undefined;
 
 // Share the tab's warm-up with keyboard navigation and direct selection.
 function loadFrameView() {
-  return pending ??= import('./ConfiguratorFrameView').catch(() => 'failed' as const);
+  pending ??= import('./ConfiguratorFrameView').catch(() => 'failed' as const);
+  return pending;
 }
 
 export function warmFrameView() {
