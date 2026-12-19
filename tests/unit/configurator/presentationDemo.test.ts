@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  alternativeCladdingDemo,
-  createHangarPresentationDemo,
-} from '../../../app/lib/configurator/presentationDemo';
+import { createHangarPresentationDemo } from '../../../app/lib/configurator/presentationDemo';
 import { DEFAULT_CONFIGURATOR_STATE } from '../../../app/lib/configurator/types';
 
 describe('hangar educational presentation demos', () => {
@@ -14,11 +11,9 @@ describe('hangar educational presentation demos', () => {
     expect(demo.configuration.dimensions).toBe(DEFAULT_CONFIGURATOR_STATE.dimensions);
   });
 
-  it('creates the opposite cladding comparison and keeps the original state untouched', () => {
-    const target = alternativeCladdingDemo(DEFAULT_CONFIGURATOR_STATE);
-    const demo = createHangarPresentationDemo(target, DEFAULT_CONFIGURATOR_STATE);
+  it('previews sandwich panels and keeps the original state untouched', () => {
+    const demo = createHangarPresentationDemo('sandwich-panel', DEFAULT_CONFIGURATOR_STATE);
 
-    expect(target).toBe('sandwich-panel');
     expect(demo.configuration).toMatchObject({
       envelope: 'insulated',
       wallSystem: 'sandwich-panel',

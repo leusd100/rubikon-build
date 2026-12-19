@@ -123,7 +123,9 @@ describe('a stored configuration is read through the controls’ bounds', () => 
   });
 
   it('tells an attached state', () => {
-    expect(isAttachedState({ status: 'attached' } as Parameters<typeof isAttachedState>[0])).toBe(true);
-    expect(isAttachedState({ status: 'detached' } as Parameters<typeof isAttachedState>[0])).toBe(false);
+    expect(isAttachedState({ status: 'attached', reason: 'explicit-action' })).toBe(true);
+    expect(isAttachedState({ status: 'attached', reason: 'business-edit' })).toBe(true);
+    expect(isAttachedState({ status: 'detached', reason: 'explicit-detach' })).toBe(false);
+    expect(isAttachedState({ status: 'untouched', reason: null })).toBe(false);
   });
 });

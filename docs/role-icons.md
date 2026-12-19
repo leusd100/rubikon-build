@@ -1,11 +1,10 @@
 # RUBIKON role icons
 
-Eight semantic roles, one symbol each, drawn in `app/components/RoleIcon.tsx`. When a role has an
-icon on one page, every page that shows that role uses the same symbol — `/yak-pratsyuiemo` first,
-the competency and product pages later. A symbol is never reused for a different role; a new role
-gets a new symbol only by decision.
+The site currently has no role icons. The approved drawings and their styles live in
+[design-assets/role-icons](../design-assets/role-icons/) for reference. Each symbol belongs
+to one role across all pages. A new role needs its own approved symbol.
 
-| Role (`role`) | Symbol | Meaning | On `/yak-pratsyuiemo` |
+| Role (`role`) | Symbol | Meaning | Original placement on `/yak-pratsyuiemo` |
 |---|---|---|---|
 | `rubikon` | I-beam in section | RUBIKON, what it does | Stage details: «RUBIKON» |
 | `client` | Arrow entering a bracket | The client, inputs | Stage details: «Замовник» |

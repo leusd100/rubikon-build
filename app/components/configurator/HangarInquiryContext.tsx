@@ -8,7 +8,7 @@ import {
   type HangarAttachmentState,
 } from '../../lib/configurator/attachmentContract';
 import { CONTROL_STEPS } from '../../lib/configurator/controlGroups';
-import { clearDraft, readDraft, saveDraft, type HangarDraft } from '../../lib/configurator/draft';
+import { clearDraft, isAttachedState, readDraft, saveDraft, type HangarDraft } from '../../lib/configurator/draft';
 import { createHangarAttachment } from '../../lib/configurator/hangarAttachment';
 import { useInquiryAttachmentSource } from '../inquiry/InquiryAttachmentProvider';
 import {
@@ -128,7 +128,7 @@ function reduceHangarInquiry(current: HangarInquiryState, action: HangarInquiryA
     case 'start-over':
       return {
         ...INITIAL_HANGAR_INQUIRY_STATE,
-        startedOver: { configuration: current.configuration, attached: current.attachment.status === 'attached', step: current.step },
+        startedOver: { configuration: current.configuration, attached: isAttachedState(current.attachment), step: current.step },
       };
     case 'undo-start-over':
       // as the draft was read back: restored, with the line to start again
@@ -173,17 +173,18 @@ export function HangarInquiryProvider({ children }: Readonly<{ children: ReactNo
   }, []);
   // Kept only while it is the visitor's: changed, or attached to the request (the example attached by «Обговорити» too —
   // it disappeared on a reload); back to the untouched example, the draft is forgotten. The step travels with it, never alone.
-  const worthKeeping = model.attachment.status === 'attached' || !sameBusinessConfiguration(model.configuration, DEFAULT_CONFIGURATOR_STATE);
+  const isAttached = isAttachedState(model.attachment);
+  const worthKeeping = isAttached || !sameBusinessConfiguration(model.configuration, DEFAULT_CONFIGURATOR_STATE);
   useEffect(() => {
     if (!read.current) return;
-    if (worthKeeping) saveDraft({ configuration: model.configuration, attached: model.attachment.status === 'attached', step: model.step });
+    if (worthKeeping) saveDraft({ configuration: model.configuration, attached: isAttached, step: model.step });
     else clearDraft();
-  }, [model.configuration, model.attachment, model.step, worthKeeping]);
+  }, [model.configuration, isAttached, model.step, worthKeeping]);
   const value = useMemo(
     () => ({
       state: model.configuration,
       attachment: model.attachment,
-      isAttached: model.attachment.status === 'attached',
+      isAttached,
       presentationDemo: model.presentationDemo,
       presentationAnnouncement: model.presentationAnnouncement,
       updateBusinessConfiguration: (configuration: ConfiguratorState) => {
@@ -205,12 +206,11 @@ export function HangarInquiryProvider({ children }: Readonly<{ children: ReactNo
       canUndoStartOver: model.startedOver !== null,
       undoStartOver: () => dispatch({ type: 'undo-start-over' }),
     }),
-    [model, detachConfiguration],
+    [model, isAttached, detachConfiguration],
   );
 
   // The brief is built only while attached, as the form did before; the demo never reaches it
   // because it lives outside model.configuration.
-  const isAttached = model.attachment.status === 'attached';
   const attachment = useMemo(
     () => (isAttached ? createHangarAttachment(model.configuration) : null),
     [isAttached, model.configuration],

@@ -79,13 +79,8 @@ export function layerLifecycleReducer(state: LayerLifecycleState, event: Lifecyc
   }
 }
 
-/** Convenience for callers that just want "should this request visible or hidden right now,"
- * without hand-rolling the two-event dispatch. */
-export function requestVisibility(
-  state: LayerLifecycleState,
-  visible: boolean,
-): LayerLifecycleState {
-  return layerLifecycleReducer(state, visible ? { type: 'REQUEST_VISIBLE' } : { type: 'REQUEST_HIDDEN' });
+export function visibilityRequest(visible: boolean): LifecycleEvent {
+  return visible ? { type: 'REQUEST_VISIBLE' } : { type: 'REQUEST_HIDDEN' };
 }
 
 /** True while a layer needs to be present in the DOM at all — hidden layers render nothing. */

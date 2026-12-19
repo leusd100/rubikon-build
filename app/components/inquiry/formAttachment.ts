@@ -12,8 +12,14 @@ export function sentAttachmentKey(attachment: InquiryAttachment): string {
   return `${attachment.kind}@${attachment.version}\n${attachment.text}`;
 }
 
-export function isSentAttachment(attachment: InquiryAttachment | null, sentKey: string | null): boolean {
-  return attachment !== null && sentKey !== null && sentAttachmentKey(attachment) === sentKey;
+/** A different version of the same kind counts as history, but the current brief can still be sent. */
+export function attachmentSentState(attachment: InquiryAttachment | null, sentKeys: readonly string[]) {
+  if (!attachment) return { sent: false, sentBefore: false };
+  const prefix = `${attachment.kind}@`;
+  return {
+    sent: sentKeys.includes(sentAttachmentKey(attachment)),
+    sentBefore: sentKeys.some((key) => key.startsWith(prefix)),
+  };
 }
 
 /** The sent briefs, in this browser only (08.10): no name, no phone — the brief's own text — the last 10, for 30 days */

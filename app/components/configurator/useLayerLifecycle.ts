@@ -5,6 +5,7 @@ import {
   initialLifecycleState,
   isLayerMounted,
   layerLifecycleReducer,
+  visibilityRequest,
   type LifecyclePhase,
 } from '../../lib/configurator/layerLifecycle';
 
@@ -77,7 +78,7 @@ export function useLayerLifecycle(
   // re-render triggered by an unrelated scope change elsewhere — so one layer's transition can
   // never be replayed by a sibling layer's toggle.
   useEffect(() => {
-    dispatch(visible ? { type: 'REQUEST_VISIBLE' } : { type: 'REQUEST_HIDDEN' });
+    dispatch(visibilityRequest(visible));
   }, [visible]);
 
   useEffect(() => {

@@ -55,9 +55,3 @@ export function createHangarPresentationDemo(
     },
   };
 }
-
-export function alternativeCladdingDemo(configuration: ConfiguratorState): CladdingSystem {
-  return configuration.wallSystem === 'profiled-sheet' && configuration.roofSystem === 'profiled-sheet'
-    ? 'sandwich-panel'
-    : 'profiled-sheet';
-}

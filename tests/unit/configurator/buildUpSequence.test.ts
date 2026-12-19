@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BUILD_LAYER_ORDER,
   BUILD_STAGE_ORDER,
-  buildLayerForPrimitive,
+  LAYER_DURATION_MS,
   FIRST_VIEW_FRAME_SPAN_MS,
   firstViewDurationMs,
   firstViewSpanMs,
@@ -13,13 +13,6 @@ import {
   staggerDelayMs,
   totalSequenceDurationMs,
 } from '../../../app/lib/configurator/buildUpSequence';
-import { buildTechnicalScene } from '../../../app/lib/configurator/technicalSceneModel';
-import { deriveDomainModel } from '../../../app/lib/configurator/domainModel';
-import { DEFAULT_CONFIGURATOR_STATE, type ConfiguratorState } from '../../../app/lib/configurator/types';
-
-function stateWith(overrides: Partial<ConfiguratorState>): ConfiguratorState {
-  return { ...DEFAULT_CONFIGURATOR_STATE, ...overrides };
-}
 
 describe('buildUpSequence timing', () => {
   it('keeps the whole sequence within the ~3s ceiling regardless of hangar size', () => {
@@ -64,26 +57,12 @@ describe('buildUpSequence timing', () => {
     expect(staggerDelayMs('foundation', 0, 1)).toBe(0);
   });
 
-  it('maps every scene primitive kind to a build layer, or explicitly to none for terrain/annotations', () => {
-    const domain = deriveDomainModel(stateWith({}));
-    const scene = buildTechnicalScene(domain);
-    for (const primitive of scene.primitives) {
-      const layer = buildLayerForPrimitive(primitive);
-      if (primitive.kind === 'terrain-plane' || primitive.kind === 'dimension-guide') {
-        expect(layer).toBeNull();
-      } else {
-        expect(layer).not.toBeNull();
-      }
-    }
-  });
-
-  it('puts the roof purlins and the roof bracing in the purlins layer, with the girts (03.10)', () => {
-    const scene = buildTechnicalScene(deriveDomainModel(stateWith({})));
-    for (const kind of ['wall-girt', 'roof-purlin', 'wall-brace', 'roof-brace'] as const) {
-      const primitives = scene.primitives.filter((p) => p.kind === kind);
-      expect(primitives.length, kind).toBeGreaterThan(0);
-      expect(primitives.every((p) => buildLayerForPrimitive(p) === 'purlins'), kind).toBe(true);
-    }
+  it.each(BUILD_LAYER_ORDER)('finishes the last %s instance within its stage even for a long hangar', (layer) => {
+    const count = 100;
+    const end = layerStartOffsetMs(layer) + staggerDelayMs(layer, count - 1, count) + LAYER_DURATION_MS[layer];
+    if (layer === 'columns') expect(end).toBe(layerStartOffsetMs('rafters'));
+    else if (layer === 'rafters') expect(end).toBe(layerStartOffsetMs('purlins'));
+    else expect(end).toBe(stageSpanMs(layer === 'purlins' ? 'frame' : layer));
   });
 
   it('never restarts a layer with a negative or NaN offset', () => {

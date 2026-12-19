@@ -90,7 +90,7 @@ describe('buildTechnicalScene', () => {
     const on = sceneFor({ scopeMode: 'partial', scope: ['frame'] });
     const off = sceneFor({ scopeMode: 'partial', scope: [] });
 
-    for (const kind of ['frame-column', 'frame-rafter', 'wall-girt', 'roof-purlin', 'roof-brace'] as const) {
+    for (const kind of ['frame-column', 'frame-rafter', 'wall-girt', 'wall-brace', 'roof-purlin', 'roof-brace'] as const) {
       expect(kinds(off, kind)).toHaveLength(kinds(on, kind).length);
       expect(kinds(off, kind).length).toBeGreaterThan(0);
       expect(kinds(off, kind).every((p) => p.visible === false)).toBe(true);

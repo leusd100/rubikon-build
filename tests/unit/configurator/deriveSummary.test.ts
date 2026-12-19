@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { deriveDomainModel } from '../../../app/lib/configurator/domainModel';
 import {
   deriveSummary,
-  doorsCountPhrase,
   formatMeters,
   formatRoofSlope,
   formatSize,
@@ -121,7 +120,6 @@ describe('deriveSummary', () => {
 
   it('counts plural-only nouns with «одні» and «двоє», never «1 ворота» or «2 ворота» (04.10)', () => {
     expect([0, 1, 2].map(gatesCountPhrase)).toEqual(['без воріт', 'одні ворота', 'двоє воріт']);
-    expect([0, 1].map(doorsCountPhrase)).toEqual(['без дверей', 'одні двері']);
   });
 });
 

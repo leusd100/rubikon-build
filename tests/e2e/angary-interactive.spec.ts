@@ -565,7 +565,7 @@ for (const [width, length] of [['24', '60'], ['12', '18'], ['50', '120']] as con
 
 /** The walls and the roof one by one: folded under «Налаштувати окремо», below «Який ангар потрібен?» (10.10) */
 async function openShellApart(page: Page) {
-  await openControlGroup(page, 'cladding');
+  await openControlGroup(page, 'envelope');
   const apart = page.locator('#hc-step-shell details.hc-more');
   if (!(await apart.evaluate((details) => (details as HTMLDetailsElement).open))) await apart.locator('summary').click();
   await expect(page.getByRole('radiogroup', { name: 'Стіни', exact: true })).toBeVisible();

@@ -113,7 +113,6 @@ main[data-home="v2"] {
      paper and both loads' tints */
   --hv2-node: #e6c76a; --hv2-node-light: #f5e3a8; --hv2-node-edge: #fcf1cf; --hv2-node-ink: #241a06;
   --hv2-ink: #121413;
-  --hv2-graphite: #171a18;
   --hv2-graphite-2: #1d201e;
   --hv2-line: rgba(245, 242, 235, .12);
   --hv2-line-strong: rgba(245, 242, 235, .24);

@@ -127,7 +127,7 @@ export function ConfiguratorControls({ state, onChange, step, onStep: setStep, f
 
   const controls = { state, onChange };
   const modelControls = { ...controls, domain };
-  const groups: Partial<Record<ControlGroupId, ReactNode>> = {
+  const groups: Record<ControlGroupId, ReactNode> = {
     need: <NeedControls {...controls} />,
     space: <SpaceControls {...modelControls} />,
     project: <ProjectControls {...controls} />,
