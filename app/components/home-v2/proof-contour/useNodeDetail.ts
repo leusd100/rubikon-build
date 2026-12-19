@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type Dispatch, type Point
 import { homeProofContour } from '../../../data/homeProofContour';
 import { homeProofDetailSpots } from '../../../data/homeProofFrame';
 import { PROOF_DETAILS, type DetailId } from '../ProofDetails';
+import { useProofDrawings } from './useProofDrawings';
 import { useNodeCamera, type Shot } from './useNodeCamera';
 import { clamp } from './useSeam';
 
@@ -81,6 +82,7 @@ function placeCard(stage: HTMLElement, panel: HTMLElement, shot: Shot) {
  *  panel grown out of its ring over the photo's corner, the seam past the ring — the focus taken to it and given back,
  *  and on a phone or a narrow tablet the sheet over the page */
 export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeRef: RefObject<HTMLInputElement | null>, { liveRef, handleRef, setSplit, canvasRef, onCameraRest }: Seam) {
+  const { drawings, loadDrawings } = useProofDrawings(stageRef);
   // The node open (А–Д)
   const [detail, setDetail] = useState<DetailId | null>(null);
   // Its card is in the page: opened from rest with the camera, a frame after the press — the camera's first frame is not
@@ -113,7 +115,7 @@ export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeR
   useLayoutEffect(() => {
     const panel = detailRef.current;
     const drawing = panel?.querySelector('.hv2-detail-drawing');
-    if (!detail || exploded || !panel || !drawing) return;
+    if (!detail || exploded || !panel || !drawing || !drawings || drawings === 'failed') return;
     let active = true;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const complete = async () => {
@@ -144,7 +146,7 @@ export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeR
       active = false;
       motion.removeEventListener('change', changeMotion);
     };
-  }, [detail, exploded, cardOn]);
+  }, [detail, exploded, cardOn, drawings]);
   // Moving to the next or the previous node: the drawing slides in from that side instead of the panel growing again
   const nodeSwitch = useRef<NodeStep>(0);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -291,6 +293,7 @@ export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeR
     return true;
   };
   const showNode = (id: DetailId, step: NodeStep = 0) => {
+    loadDrawings();
     if (callOffClose(id, step)) return;
     if (detail === id && !step) return closeDetail();
     if (!detail && !step) nodeSeam.current = null;
@@ -500,7 +503,7 @@ export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeR
   };
 
   return {
-    detail, dropDetail, detailSheet, cardShown, flowOn, setFlowOn, exploded, nodeOnPhoto, assembled,
+    drawings, detail, dropDetail, detailSheet, cardShown, flowOn, setFlowOn, exploded, nodeOnPhoto, assembled,
     detailRef, detailCloseRef, detailPinsRef, leaderRef, leaderDotRef, touringRef,
     ringOf, showNode, stepNode, closeDetail, closeKeepingFocus, onCard, onSheetDown, onSheetUp, onSheetCancel, toggleExploded, toggleOnPhoto,
   };

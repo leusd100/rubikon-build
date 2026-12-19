@@ -3275,6 +3275,57 @@ test('«Розібрати» names every part of every node — its step and its
   }
 });
 
+const drawingChunk = /\/ProofDrawings(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/;
+
+test('node drawings wait for the sheet and keep the selected node and its space on a slow connection', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let requests = 0;
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(drawingChunk, async (route) => {
+    requests++;
+    await pending;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('/', { waitUntil: 'load' });
+    const stage = page.locator('#real-object .hv2-contour-stage');
+    await expect(stage.getByRole('slider', { name: SLIDER })).toBeEnabled();
+    expect(requests).toBe(0);
+    await centre(stage);
+    await expect.poll(() => requests).toBe(1);
+    const panel = await openNode(page, NODES[0]);
+    await panel.getByRole('button', { name: 'Наступний вузол' }).click();
+    await panel.getByRole('button', { name: 'Навантаження' }).click();
+    await expect(panel).not.toHaveAttribute('data-flow', /.*/);
+    const slot = panel.locator('.hv2-detail-drawing');
+    await expect(slot).toContainText('Завантажуємо');
+    const height = await slot.evaluate((svg) => svg.clientHeight);
+    release();
+    await expect(slot).toContainText('Кріплення прогону');
+    await expect(panel).toHaveAttribute('data-flow', '');
+    expect(await slot.evaluate((svg) => svg.clientHeight)).toBe(height);
+    expect(requests).toBe(1);
+  } finally {
+    release();
+  }
+});
+
+test('a missing drawing chunk leaves the node description, navigation and close button usable', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(drawingChunk, (route) => route.abort());
+  await open(page);
+  const panel = await openNode(page, NODES[0]);
+  await expect(panel.getByRole('status')).toContainText('Креслення недоступне');
+  await expect(panel.getByRole('button', { name: 'Розібрати' })).toBeDisabled();
+  await panel.getByRole('button', { name: 'Наступний вузол' }).click();
+  await expect(panel.locator('#hv2-detail-title')).toContainText(NODES[1].title);
+  await expect(panel.locator('#hv2-detail-spoken')).not.toBeEmpty();
+  await panel.getByRole('button', { name: 'Закрити вузол' }).click();
+  await expect(panel).toBeHidden();
+});
+
 test('«Навантаження»: the load way waits for held assembly animations and reassembly transitions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);

@@ -5,11 +5,12 @@ import { dataFlag } from './layers';
 
 export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNodeDetail> }>) {
   const {
-    detail, cardShown, detailSheet, nodeOnPhoto, flowOn, exploded, assembled, setFlowOn,
+    drawings, detail, cardShown, detailSheet, nodeOnPhoto, flowOn, exploded, assembled, setFlowOn,
     detailRef, detailCloseRef, closeDetail, stepNode, onSheetDown, onSheetUp, onSheetCancel, toggleExploded, toggleOnPhoto,
   } = node;
   if (!detail || !cardShown) return null;
   const item = PROOF_DETAILS.find((entry) => entry.id === detail)!;
+  const Drawing = drawings && drawings !== 'failed' ? drawings[detail] : null;
   const body = (
     <dialog
       open
@@ -18,7 +19,7 @@ export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNod
       data-sheet={dataFlag(detailSheet)}
       // beside its ring on the scheme, the camera on it (useNodeCamera); «На фото», over the photo's corner
       data-camera={dataFlag(!detailSheet && !nodeOnPhoto)}
-      data-flow={dataFlag(flowOn && !exploded && assembled)}
+      data-flow={dataFlag(!!Drawing && flowOn && !exploded && assembled)}
       data-exploded={dataFlag(exploded)}
       onPointerDown={onSheetDown}
       onPointerUp={onSheetUp}
@@ -42,7 +43,13 @@ export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNod
           <span aria-hidden="true">×</span>
         </button>
       </div>
-      <item.Drawing key={item.id} />
+      {Drawing ? <Drawing key={item.id} /> : (
+        <svg className="hv2-detail-drawing" viewBox="0 0 360 240" role="status" focusable="false">
+          <text x="180" y="120" textAnchor="middle" fill="currentColor" fontSize="15">
+            {drawings === 'failed' ? 'Креслення недоступне. Оновіть сторінку.' : 'Завантажуємо креслення…'}
+          </text>
+        </svg>
+      )}
       {/* the load's way through it, in words, under the drawing while it is shown */}
       {flowOn && !exploded && <p className="hv2-detail-flow-words">{item.flow}</p>}
       <div className="hv2-detail-foot">
@@ -51,7 +58,7 @@ export function DetailDialog({ node }: Readonly<{ node: ReturnType<typeof useNod
           <button type="button" className="hv2-detail-again" data-kind="load" aria-pressed={flowOn} onClick={() => setFlowOn((on) => !on)}>
             <span aria-hidden="true">↓</span> Навантаження
           </button>
-          <button type="button" className="hv2-detail-again" aria-pressed={exploded} onClick={toggleExploded}>
+          <button type="button" className="hv2-detail-again" disabled={!Drawing} aria-pressed={exploded} onClick={toggleExploded}>
             <span aria-hidden="true">⇲</span> {exploded ? 'Зібрати' : 'Розібрати'}
           </button>
           <button type="button" className="hv2-detail-again" aria-pressed={nodeOnPhoto} onClick={() => toggleOnPhoto(item.id)}>
