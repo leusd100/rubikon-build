@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AD, AX, DIR, around, crosses, overlaps, roofHeight, roofMembersAt, union, unit, within, type Box,
+  AD, AX, DIR, around, crosses, overlaps, roofHeight, roofMembersAt, segmentsCross, union, unit, within, type Box, type Segment,
 } from '../../../app/components/angary/dimetric';
 
 // The drawings' shared dimetric (10.10): «Каркас» and the general view project and test the same way
@@ -51,5 +51,26 @@ describe('boxes and segments', () => {
     expect(crosses([[2, 2], [3, 3]], a)).toBe(true);
     expect(crosses([[5, -5], [5, -1]], a)).toBe(false);
     expect(crosses([[-5, 15], [15, -5]], a)).toBe(true);
+  });
+});
+
+describe('drawing leader crossings', () => {
+  const bar: Segment = [[0, 0], [8, 0]];
+
+  it('counts an interior crossing in either direction', () => {
+    const leader: Segment = [[4, -1], [4, 2]];
+    expect(segmentsCross(bar, leader)).toBe(true);
+    expect(segmentsCross(leader, [bar[1], bar[0]])).toBe(true);
+  });
+
+  it('allows a leader to start on a member or share its endpoint', () => {
+    expect(segmentsCross(bar, [[3, 0], [4, 5]])).toBe(false);
+    expect(segmentsCross([[8, 0], [8, -2]], bar)).toBe(false);
+  });
+
+  it('excludes collinear, zero-length and out-of-range intersections', () => {
+    expect(segmentsCross(bar, [[2, 0], [10, 0]])).toBe(false);
+    expect(segmentsCross(bar, [[4, 0], [4, 0]])).toBe(false);
+    expect(segmentsCross(bar, [[9, -1], [9, 1]])).toBe(false);
   });
 });

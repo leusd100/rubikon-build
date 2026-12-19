@@ -1,4 +1,4 @@
-import { crosses, overlaps, type Box, type Pt, type Segment } from '../angary/dimetric';
+import { crosses, overlaps, segmentsCross, type Box, type Pt, type Segment } from '../angary/dimetric';
 
 // The sheet's one-time callout to its 3D chip (owner, 19.11: «3D можна легко пропустити»; variant C «виноска»): once the
 // first view has built the drawing, a copper leader runs from the roof to a name beside the chip, in the drawing's own
@@ -50,12 +50,6 @@ export type Hint3dInput = {
 
 const grow = ([l, t, r, b]: Box, by: number): Box => [l - by, t - by, r + by, b + by];
 const inside = ([l, t, r, b]: Box, [bl, bt, br, bb]: Box) => l >= bl + CLEAR && t >= bt + CLEAR && r <= br - CLEAR && b <= bb - CLEAR;
-
-/** Whether two segments cross (their ends on either side of each other's line) */
-function segmentsCross([[ax, ay], [bx, by]]: Segment, [[cx, cy], [dx, dy]]: Segment) {
-  const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
-  return side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0;
-}
 
 type Place = { box: Box; x: number; y: number; anchor: 'start' | 'end'; beside: boolean };
 

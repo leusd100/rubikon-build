@@ -1,4 +1,4 @@
-import { crosses, overlaps, within, type Box, type Pt, type Segment } from '../dimetric';
+import { crosses, overlaps, segmentsCross, within, type Box, type Pt, type Segment } from '../dimetric';
 import { TAG, VIEW, svgNumber } from './sheet';
 
 /** A name's width: Manrope 600 runs at most ~0.62 em a letter in these words (measured, 03.10) */
@@ -16,19 +16,6 @@ export const segmentsOf = (d: string): Segment[] => d.split('M').filter(Boolean)
 });
 
 type Tag = { label: string; lines: readonly string[]; d: string; x: number; y: number; anchor: 'start' | 'end'; box: Box };
-/** Names a member with a short leader to its label: the first way out (from one of the member's points, at one of the
- *  leaders) that keeps the label inside the window and clear of every label, bubble, footing, dimension line and
- *  leader placed so far — on one line if it can, else in two (a phone's labels are half as large again); failing that,
- *  the first clear one inside the picture, and the camera eases back to take it in. With `bars` — the members the step
- *  lights — of the ways that fit, the one fewest of them run through (09.10, audit F73: «стійки фахверку» sat on the
- *  roof bracing, «стінові прогони» on the wall's cross, copper names on copper lines). Not a hard rule: on the bays'
- *  dense copper grid no way is often clear of all of them. */
-/** Whether two segments cross (their ends on either side of each other's line) */
-function segmentsCross([[ax, ay], [bx, by]]: Segment, [[cx, cy], [dx, dy]]: Segment) {
-  const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
-  return side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0;
-}
-
 /** Further ways out from a member's point, when its own short ones all meet a lit member: 8 directions, 3 reaches */
 const RING: readonly Pt[] = [40, 60, 84, 112].flatMap((r) => [[1, -1], [-1, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [0.5, -1], [-0.5, -1]]
   .map(([dx, dy]) => [Math.round(r * dx / Math.hypot(dx, dy)), Math.round(r * dy / Math.hypot(dx, dy))] as Pt));
@@ -36,6 +23,13 @@ const RING: readonly Pt[] = [40, 60, 84, 112].flatMap((r) => [[1, -1], [-1, -1],
 /** What a name keeps off on a step that lights members: those members (`bars`), the drawing's other lines (`others`),
  *  and whether it may go further out on a ring of longer leaders (`ring`) */
 type TagAvoid = { bars?: readonly Segment[]; others?: readonly Segment[]; ring?: boolean };
+/** Names a member with a short leader to its label: the first way out (from one of the member's points, at one of the
+ *  leaders) that keeps the label inside the window and clear of every label, bubble, footing, dimension line and
+ *  leader placed so far — on one line if it can, else in two (a phone's labels are half as large again); failing that,
+ *  the first clear one inside the picture, and the camera eases back to take it in. With `bars` — the members the step
+ *  lights — of the ways that fit, the one fewest of them run through (09.10, audit F73: «стійки фахверку» sat on the
+ *  roof bracing, «стінові прогони» on the wall's cross, copper names on copper lines). Not a hard rule: on the bays'
+ *  dense copper grid no way is often clear of all of them. */
 export function placeTag(label: string, ways: readonly { from: Pt; leaders: readonly Pt[] }[], view: Box, taken: Box[], lines: Segment[], { bars = [], others = [], ring = true }: TagAvoid = {}): Tag {
   const words = label.split(' ');
   const layouts = words.length > 1 ? [[label], [words[0], words.slice(1).join(' ')]] : [[label]];
