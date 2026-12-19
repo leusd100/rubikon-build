@@ -1,9 +1,3 @@
-import type { JSX } from 'react';
-import { BearingDrawing } from './proof-details/BearingDrawing';
-import { PurlinDrawing } from './proof-details/PurlinDrawing';
-import { BaseDrawing } from './proof-details/BaseDrawing';
-import { RidgeDrawing } from './proof-details/RidgeDrawing';
-import { ChordDrawing } from './proof-details/ChordDrawing';
 import './proof-details.css';
 
 // HOME proof, «Каркас»: five typical nodes of a building of this TYPE — light trusses of thin-walled cold-formed steel
@@ -35,7 +29,6 @@ export type ProofDetail = {
   spoken: string;
   /** The load's way through the node, as a short chain in words */
   flow: string;
-  Drawing: () => JSX.Element;
 };
 
 export const PROOF_DETAILS: readonly ProofDetail[] = [
@@ -46,7 +39,6 @@ export const PROOF_DETAILS: readonly ProofDetail[] = [
     term: 'опора ферми на стіну',
     spoken: 'Кінець легкої сталевої ферми — опорна стійка з поясами й першим розкосом із С-профілів на спільній фасонці, на саморізах і болтах — стоїть на сталевій пластині з ребром, закріпленій анкерами в монолітному армопоясі поверх газобетонної стіни.',
     flow: 'Пояси → стійка → опорна пластина й анкери → армопояс → стіна',
-    Drawing: BearingDrawing,
   },
   {
     id: 'purlin',
@@ -55,7 +47,6 @@ export const PROOF_DETAILS: readonly ProofDetail[] = [
     term: 'прогін на вузлі ферми',
     spoken: 'Прогін із Z-профілю лежить на верхньому поясі ферми просто над вузлом і тримається коротким кутиком на саморізах; під поясом стійка й розкіс із С-профілів сходяться на сталевій фасонці, скріплені саморізами й болтами.',
     flow: 'Прогін → верхній пояс → фасонка → стійка й розкіс',
-    Drawing: PurlinDrawing,
   },
   {
     id: 'base',
@@ -64,7 +55,6 @@ export const PROOF_DETAILS: readonly ProofDetail[] = [
     term: 'база колони',
     spoken: 'Сталева колона з ребрами жорсткості стоїть на опорній плиті з підливкою під нею, анкерні болти з гайками заходять у бетонний фундамент із підколонником нижче рівня землі, а сам фундамент показано умовно.',
     flow: 'Колона → опорна плита → фундамент → ґрунт',
-    Drawing: BaseDrawing,
   },
   {
     id: 'ridge',
@@ -73,7 +63,6 @@ export const PROOF_DETAILS: readonly ProofDetail[] = [
     term: 'коньковий вузол',
     spoken: 'У коньку два верхні пояси ферми з С-профілів сходяться над стійкою, і всі три з’єднані спільною сталевою фасонкою на болтах і саморізах; над ними по прогону з кожного боку, профільований лист і коньковий елемент.',
     flow: 'Верхні пояси → фасонка → стійка',
-    Drawing: RidgeDrawing,
   },
   {
     id: 'chord',
@@ -82,6 +71,5 @@ export const PROOF_DETAILS: readonly ProofDetail[] = [
     term: 'вузол нижнього поясу',
     spoken: 'Нижній пояс ферми проходить вузол суцільно, а стійка й два розкоси з С-профілів сходяться на ньому на спільній сталевій фасонці, скріплені саморізами й болтами.',
     flow: 'Розкоси й стійка → фасонка → нижній пояс в обидва боки',
-    Drawing: ChordDrawing,
   },
 ];
