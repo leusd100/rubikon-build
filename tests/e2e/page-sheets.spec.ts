@@ -175,6 +175,7 @@ test.describe('the live scenes', () => {
     test(`${path}: the scene wakes on the screen, and its pixels change`, async ({ page }) => {
       await open(page, path, 1440);
       const canvas = page.locator(`${selector} > canvas.live-scene`);
+      await page.locator(selector).scrollIntoViewIfNeeded();
       await expect(canvas).toHaveCount(1);
       await canvas.scrollIntoViewIfNeeded();
       const pixels = () => canvas.evaluate((element: HTMLCanvasElement) => element.toDataURL());
@@ -182,6 +183,24 @@ test.describe('the live scenes', () => {
       await expect.poll(pixels).not.toBe(first);
     });
   }
+
+  test('a first view leaves distant scene modules unloaded until their blocks approach', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', request => {
+      const scene = /\/(mountLiveScene|mountFooterScene)(?:-[\w-]+)?\.(?:m?js|ts)$/.exec(new URL(request.url()).pathname);
+      if (scene) requests.push(scene[1]);
+    });
+    await open(page, '/metalokonstruktsii', 1440);
+    await expect(page.locator('main > section > .stack-shade').first()).toBeAttached();
+    await expect(page.locator('canvas.live-scene, canvas.footer-scene')).toHaveCount(0);
+    expect(requests).toEqual([]);
+
+    await page.locator('main > .cost-section').scrollIntoViewIfNeeded();
+    await expect(page.locator('canvas.live-scene')).toHaveCount(1);
+    await page.locator('svg.footer-signature').scrollIntoViewIfNeeded();
+    await expect(page.locator('canvas.footer-scene')).toHaveCount(2);
+    expect(requests.sort()).toEqual(['mountFooterScene', 'mountLiveScene']);
+  });
 
   test('a window narrowed after the page has loaded gets no sideways scroll, and the hub its band back', async ({ page }) => {
     await open(page, '/napryamky', 1440);
@@ -197,9 +216,11 @@ test.describe('the live scenes', () => {
   test('a width without room, and reduced motion, keep the still picture', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/metalokonstruktsii', 1440);
+    await page.locator('main > .cost-section').scrollIntoViewIfNeeded();
     await expect(page.locator('.live-scene')).toHaveCount(0);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await open(page, '/metalokonstruktsii', 1000);
+    await page.locator('main > .cost-section').scrollIntoViewIfNeeded();
     await expect(page.locator('.live-scene')).toHaveCount(0);
   });
 });

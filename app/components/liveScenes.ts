@@ -1,3 +1,4 @@
+import type { SceneBlock } from './SiteScenes';
 import { updateParticles, type Particle } from './particles';
 
 // The scenes on the paper blocks, alive (owner 02.11: «живі іскри топ»). Each is a little physics drawn into one canvas under
@@ -200,7 +201,7 @@ function five(): Scene {
   };
 }
 
-export const SCENES: Record<string, { make: () => Scene; replaces?: string }> = {
+export const SCENES: Record<SceneBlock, { make: () => Scene; replaces?: string }> = {
   '.metal-page > .cost-section': { make: sparks, replaces: '--scene' },
   '.concrete-page > .cost-section': { make: () => pile({ x0: 470, from: 78, apex: 192, slope: .14, lowest: 216, spread: 9, size: 3, rate: 3 }, ['--scene', 'var(--scene-form)']) },
   '.grain-page > .cost-section': { make: () => pile({ x0: 383, from: -6, apex: 181, slope: .62, lowest: 400, spread: 10, size: 2, rate: 3 }, ['--material-grain', 'var(--scene-heap)']) },

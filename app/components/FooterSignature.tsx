@@ -1,7 +1,4 @@
-import { FooterSignatureLife } from './FooterSignatureLife';
 import { LETTER_O, LETTERS_WITHOUT_O } from './footerSignatureLetters';
-
-
 
 /**
  * The footer's signature (owner 01.11, «Підпис»): RUBIKON pressed into the charcoal band, tone on tone, the width of the
@@ -10,9 +7,8 @@ import { LETTER_O, LETTERS_WITHOUT_O } from './footerSignatureLetters';
  * edge on the sides facing the top right and a shadow on the others, and nothing on the flat faces, so the band shows
  * through whatever its colour. Decoration only, hidden from assistive technology: the name is in the logo above it.
  *
- * Owner 08.11 («Один раз і застигає»): a point light rakes the letters where a mouse moves over the footer (the lamp, a
- * specular pass of its own, faded in only while lit), and on three pages the page's scene plays once on the word and leaves
- * its trace (FooterSignatureLife.tsx, footerScenes.ts). The stage around the word holds their canvases.
+ * FooterSignatureLife tracks the pointer light. As the footer approaches, mountFooterScene
+ * adds the two canvas layers around the word on pages with a scene.
  */
 export function FooterSignature() {
   return (
@@ -69,7 +65,6 @@ export function FooterSignature() {
           <rect className="footer-signature-sheen" x="281" y="140" width="240" height="79" fill="url(#footer-signature-sheen-fill)" />
         </g>
       </svg>
-      <FooterSignatureLife />
     </div>
   );
 }
