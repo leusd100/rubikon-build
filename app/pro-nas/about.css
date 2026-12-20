@@ -75,18 +75,34 @@
 
 /* ---------------------------------------------------------------- 2 · The two people */
 /* The people's header has no rule under it (owner, 05.10): the title leads straight to the two people */
+.team { background: var(--color-bg); }
 .team-about .team-heading { padding-bottom: 0; border-bottom: 0; }
 .team-about .team-stories { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--grid-gap); padding-bottom: 76px; border-top: 0; }
-.team-about .person-story,
-.team-about .person-story-reverse,
-.team-about .person-story + .person-story {
+.team-about .person-story {
   display: block; min-width: 0; padding: clamp(28px, 3vw, 40px); background: var(--color-surface-elevated);
   border: 1px solid var(--color-border); border-top: 2px solid var(--color-accent);
 }
-.team-about .person-info { display: block; min-height: 0; padding: 0; }
+.team-about .person-info { position: relative; }
+.person-info > span { max-width: 440px; color: var(--color-accent-strong); font-size: var(--type-label-ui-size); font-weight: var(--type-label-ui-weight); line-height: 1.5; letter-spacing: var(--type-label-ui-track); text-transform: uppercase; }
 /* The names fit one line at every width; they are not held to it (RA-04): under a reader's text spacing (WCAG 1.4.12) a
    name held on one line ran past its card at 761–833 px, and widened the page at 761–766 */
-.team-about .person-info h3 { margin: 16px 0 18px; font-size: clamp(24px, 2.35vw, 38px); }
+.team-about .person-info h3 { max-width: 620px; margin: 16px 0 18px; font: 600 clamp(24px, 2.35vw, 38px)/1.06 var(--font-condensed), sans-serif; text-transform: none; }
+.person-info p { max-width: 610px; margin: 0; color: var(--color-text-secondary); font-size: 15px; line-height: 1.75; }
+.person-info p:first-of-type { color: var(--color-text); font-size: 16px; }
+.person-info p + p { margin-top: 16px; }
+
+@media (max-width: 1050px) {
+  .team-about .person-info > span { font-size: 12px; }
+  .team-about .person-info h3 { letter-spacing: -.025em; }
+  .team-about .person-info p,
+  .team-about .person-info p:first-of-type { font-size: 15px; line-height: 1.7; }
+}
+
+@media (max-width: 760px) {
+  .team-about .person-info > span { max-width: none; line-height: 1.45; }
+  .team-about .person-info h3 { line-height: 1.02; letter-spacing: normal; }
+}
+
 /* The family thesis: one copper line under both cards, the words on it */
 .team-bond { position: absolute; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; gap: 18px; margin: 0; }
 .team-bond::before, .team-bond::after { content: ''; flex: 1; height: 1px; background: var(--color-accent); }

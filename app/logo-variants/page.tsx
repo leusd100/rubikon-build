@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { brandedTitle, createBasicPageMetadata } from '../lib/seo';
 import { siteRoutes } from '../data/navigation';
 import { Arrow } from '../components/Arrow';
+import './logo.css';
 
 export const metadata = createBasicPageMetadata({
   title: brandedTitle('Фірмовий знак'),

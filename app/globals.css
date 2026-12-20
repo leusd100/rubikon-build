@@ -575,32 +575,6 @@ body:has(main:is([data-home="v2"], .about-page)) {
 .about-story-copy h2 { max-width: 900px; font-size: var(--type-h2-compact); }
 .about-planning-visual img { object-position: center; filter: saturate(.9) contrast(1.02); }
 
-.team { background: var(--color-bg); }
-/* the team heading → its stories: the section header's 40 / 32 (W3-03; it kept its own 60, and 42 on phones) */
-.team-stories { display: grid; gap: clamp(78px, 8vw, 118px); }
-.person-story { display: grid; grid-template-columns: minmax(360px, .82fr) minmax(0, 1.18fr); align-items: center; border-top: 1px solid var(--color-border); }
-.person-story-reverse { grid-template-columns: minmax(0, 1.18fr) minmax(360px, .82fr); }
-.person-info { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 440px; padding: clamp(44px, 6vw, 88px); }
-.person-info > span { max-width: 440px; color: var(--color-accent-strong); font-size: var(--type-label-ui-size); font-weight: var(--type-label-ui-weight); line-height: 1.5; letter-spacing: var(--type-label-ui-track); text-transform: uppercase; }
-.person-info h3 { max-width: 620px; margin: 20px 0 24px; font: 600 clamp(34px, 3.25vw, 48px)/1.06 var(--font-condensed), sans-serif; text-transform: none; }
-.person-info p { max-width: 610px; margin: 0; color: var(--color-text-secondary); font-size: 15px; line-height: 1.75; }
-.person-info p:first-of-type { color: var(--color-text); font-size: 16px; }
-.person-info p + p { margin-top: 16px; }
-
-/* Until real portraits are available, the people section carries identity through names and roles. */
-.team-text-only .team-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--color-border); }
-.team-text-only .person-story,
-.team-text-only .person-story-reverse { display: block; min-width: 0; padding: 38px clamp(24px, 4vw, 64px) 42px 0; border-top: 0; border-bottom: 1px solid var(--color-border); }
-.team-text-only .person-story + .person-story { padding-left: clamp(24px, 4vw, 64px); border-left: 1px solid var(--color-border); }
-.team-text-only .person-info { display: block; min-height: 0; padding: 0; }
-
-@media (max-width: 760px) {
-  .team-text-only .team-stories { grid-template-columns: 1fr; }
-  .team-text-only .person-story,
-  .team-text-only .person-story-reverse,
-  .team-text-only .person-story + .person-story { padding: 28px 0 32px; border-left: 0; }
-}
-
 .steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-border); border-left: 1px solid var(--color-border); }
 .steps li { min-height: 300px; padding: 26px 22px; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .steps span { color: var(--color-accent-strong); font: 500 13px/1 var(--font-condensed), sans-serif; }
@@ -950,42 +924,6 @@ html[data-daylight="a"][data-theme="light"] .directions-page .directions-subhero
 .page-heading h2, .sticky-heading h2, .faq-grid h2 { margin: 0; font-family: var(--font-display), var(--font-manrope), sans-serif; font-size: var(--type-h2); font-weight: 400; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
 .page-heading { margin-bottom: var(--rhythm-header); }
 
-.logo-lab { min-height: 100vh; background: var(--color-surface-alt); }
-.logo-lab-intro { padding: 180px 0 86px; color: white; background: #101214; }
-.logo-lab-back { display: inline-block; margin-bottom: 64px; color: rgba(255,255,255,.56); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.logo-lab-intro h1 { max-width: 920px; margin: 0; font: 400 clamp(56px, 7vw, 98px)/1.02 var(--font-display), var(--font-manrope), sans-serif; letter-spacing: -.045em; }
-.logo-lab-intro h1 em { color: var(--color-accent); font-style: normal; }
-.logo-lab-intro .eyebrow { margin-bottom: 30px; }
-.logo-lab-intro > .shell > p:last-child { max-width: 650px; margin: 34px 0 0; color: rgba(255,255,255,.62); font-size: 17px; line-height: 1.75; }
-.logo-lab-options { padding: 86px 0 110px; }
-.logo-options-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 22px; }
-.logo-option { overflow: hidden; border: 1px solid var(--color-border); background: var(--color-bg); }
-.logo-option.is-selected { border-color: var(--color-accent); box-shadow: 0 0 0 2px rgba(182,83,44,.12); }
-.logo-preview { min-height: 210px; display: grid; place-items: center; padding: 34px; }
-.logo-preview-dark { color: white; background: #111315; }
-.logo-preview-light { min-height: 142px; color: var(--color-text); background: #eeede7; border-bottom: 1px solid var(--color-border); }
-.logo-preview-mark img { max-width: 180px; }
-.logo-option-copy { padding: 28px 30px 32px; }
-.logo-option-copy h2 { margin: 0 0 13px; font: 400 34px/1.08 var(--font-display), var(--font-manrope), sans-serif; }
-.logo-option-copy p { max-width: 520px; margin: 0; color: var(--color-text-muted); font-size: 14px; line-height: 1.75; }
-.logo-choice-note { margin: 38px 0 0; padding: 24px 0 0; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 14px; }
-.logo-choice-note strong { color: var(--color-accent-strong); }
-
-.route-service-list { border-top: 1px solid var(--color-border); }
-.route-service { position: relative; isolation: isolate; display: grid; grid-template-columns: 90px 1fr 64px; align-items: center; min-height: 185px; border-bottom: 1px solid var(--color-border); transition: color var(--site-for-hover) var(--ease-standard); }
-/* The row's dark state is a band behind it, wider than the row by --route-bleed a side, so nothing in the row moves:
-   taking that room as inline padding re-wrapped the row's text, and pointing at a row — or a row passing under a
-   resting pointer while the page scrolls — moved every row below it by a line (CLS 1.03 over one scroll at 1100 px,
-   07.10) */
-.route-service::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(var(--route-bleed, 26px) * -1); background: var(--color-dark); opacity: 0; pointer-events: none; transition: opacity var(--site-for-hover) ease; }
-a.route-service:is(:hover, :focus-visible)::before { opacity: 1; }
-a.route-service:hover { color: var(--color-dark-text); --color-accent-strong: var(--color-accent-on-dark); }
-.route-service > span { color: var(--color-accent-strong); font: 500 13px/1 var(--font-condensed), sans-serif; }
-.route-service h3 { margin: 0; font: 600 clamp(26px, 3vw, 40px)/1 var(--font-condensed), sans-serif; text-transform: none; }
-.route-service p { max-width: 720px; margin: 14px 0 0; color: var(--color-text-muted); font-size: 16px; line-height: 1.7; }
-a.route-service:hover p, a.route-service:focus-visible p { color: var(--color-dark-text-secondary); }
-.route-service > b { justify-self: end; font: 500 22px/1 var(--font-condensed), sans-serif; }
-
 .cost-section { background: var(--color-surface-alt); }
 
 /* Cost factors on direction pages — deliberately NOT a box grid. Process, right above this, is a sequence: four equal
@@ -1207,16 +1145,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   /* Tablet: the two hero buttons share their row, or fill it when they wrap, so they never sit at two different widths. */
   .hero-actions .button { flex: 1 1 auto; gap: 16px; padding-inline: 18px; }
   .promise-visual { min-height: 560px; }
-  .person-story, .person-story-reverse { grid-template-columns: 1fr; }
-  .person-info { min-height: 0; }
-  .team-about .team-stories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
-  .team-about .person-story,
-  .team-about .person-story-reverse { grid-template-columns: 1fr; align-content: start; }
-  .team-about .person-info { min-height: 0; padding: 34px 4px 8px; }
-  .team-about .person-info > span { font-size: 12px; }
-  .team-about .person-info h3 { margin: 16px 0 18px; font-size: clamp(23px, 2.55vw, 28px); letter-spacing: -.025em; }
-  .team-about .person-info p,
-  .team-about .person-info p:first-of-type { font-size: 15px; line-height: 1.7; }
   .steps { grid-template-columns: repeat(6, 1fr); }
   .steps li { grid-column: span 2; }
   .steps li:nth-child(n + 4) { grid-column: span 3; }
@@ -1231,8 +1159,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .page-two-col { gap: var(--grid-gap); }
   .direction-editorial-grid { grid-template-columns: minmax(360px, .9fr) minmax(0, 1.1fr); gap: var(--grid-gap); }
   .faq-grid { gap: var(--grid-gap); }
-  .logo-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .logo-option:last-child { grid-column: 1 / -1; }
   /* Stack before the two paragraph columns get cramped on tablet portrait widths — each mode
      carries 3-4 sentences, not a short label, so this needs to fold earlier than a typical
      icon+heading split would. */
@@ -1413,13 +1339,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .direction-arrow { right: 20px; bottom: 22px; width: 52px; height: 52px; }
   .promise-visual { min-height: 430px; }
   .team.section { padding-bottom: 64px; }
-  .team-stories { gap: 54px; }
-  .team-about .team-stories { grid-template-columns: 1fr; gap: 48px; }
-  .person-info { justify-content: flex-start; padding: 28px 20px 20px; border-bottom: 0; }
-  .person-info > span { max-width: none; line-height: 1.45; } /* the UI label at every width (W3-02: .09em on a phone before) */
-  .person-info h3 { margin: 18px 0; font-size: clamp(32px, 8.4vw, 38px); line-height: 1.02; }
-  .team-about .person-info h3 { font-size: clamp(30px, 8.2vw, 38px); letter-spacing: normal; }
-  .person-info p, .person-info p:first-of-type { font-size: 16px; line-height: 1.65; }
   .steps { grid-template-columns: 1fr; }
   .steps li, .steps li:nth-child(n + 4) { grid-column: auto; min-height: 210px; }
   .steps h3 { margin-top: 24px; }
@@ -1484,13 +1403,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .feature-list article { grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
   .feature-list span { grid-row: auto; }
   .feature-list p { grid-column: 1 / -1; }
-  /* minmax(0, 1fr), not 1fr: a 1fr track can't shrink below the title's longest word, so at 360–375px
-     «МЕТАЛОКОНСТРУКЦІЇ» (~246px) widened it and pushed the ↗ column past the card and the viewport. */
-  .route-service { grid-template-columns: 48px minmax(0, 1fr) 30px; min-height: 190px; gap: 12px; --route-bleed: 12px; }
-  /* With the track capped, the global heading rule would break that word mid-letter («…КЦІ / Ї»).
-     Keep it whole instead: it runs on into the empty top of the ↗ column, and the ↗ sits lower, centred in the card. */
-  .route-service h3 { font-size: 25px; overflow-wrap: normal; }
-  .route-service p { font-size: 15px; }
   .sticky-heading { position: static; }
   .faq-list h3 { font-size: 21px; }
   /* Columns that wrap (PDO-38): the two link groups stand side by side while they fit and one under the other when a
@@ -1531,17 +1443,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .privacy-content article { grid-template-columns: 1fr; gap: 16px; }
   /* the phone and the address line up with the button above them (they sat 12 px further in) */
   .not-found-hero .hero-action-row > .text-link { margin-left: 0; }
-  .logo-lab-intro { padding: 132px 0 68px; }
-  .logo-lab-back { margin-bottom: 46px; }
-  .logo-lab-intro h1 { font-size: 48px; }
-  .logo-lab-intro > .shell > p:last-child { font-size: 15px; }
-  .logo-lab-options { padding: 58px 0 82px; }
-  .logo-options-grid { grid-template-columns: 1fr; }
-  .logo-option:last-child { grid-column: auto; }
-  .logo-preview { min-height: 186px; padding: 24px 18px; }
-  .logo-preview-light { min-height: 130px; }
-  .logo-option-copy { padding: 24px; }
-
   :where(
     .hero-lead,
     .service-subhero-content > p:last-child,
@@ -1651,21 +1552,13 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .hero-actions { margin-top: auto; }
 }
 
-/* 961–1050px only, co-located (was two separate identically-scoped blocks — merged since
-   neither's selectors overlap the other's, so combining them is a pure reshuffle, not a
-   behavior change).
-   Team-bio band: re-proportions .person-story so the photo/text pairing doesn't get too
-   tall/awkward specifically at this narrower-than-1050-but-wider-than-960 tablet-landscape
-   width — below 961px it falls through to the ≤1050px block's full single-column stack instead.
-   Hero row-gap band: the "contact" column shrinks slower than the viewport does (capped at
+/* Hero row-gap band: the "contact" column shrinks slower than the viewport does (capped at
    min(320px, 26vw), floored at 224px), so title/copy get proportionally squeezed and the
    18px row-gap above reads tighter here than at 1440px — or at 768px, where the column is
    already at its 224px floor and the ratio stops worsening. Not an overlap — verified the
    title/contact grid rows never touch, at any width, via getBoundingClientRect — just extra
    breathing room for this one narrow band. Scoped to leave 768px untouched. */
 @media (min-width: 961px) and (max-width: 1050px) {
-  .person-story { grid-template-columns: minmax(320px, .8fr) minmax(0, 1.2fr); }
-  .person-story-reverse { grid-template-columns: minmax(0, 1.2fr) minmax(320px, .8fr); }
   .hero-layout { row-gap: 32px; }
 }
 
@@ -1684,21 +1577,12 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
 
 /* Accessibility refinements shared by every page. */
 .breadcrumb a:hover, .breadcrumb a:focus-visible { color: var(--color-dark-text); }
-a.route-service:focus-visible { color: var(--color-dark-text); --color-accent-strong: var(--color-accent-on-dark); }
 
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea, summary):focus-visible {
     outline-color: CanvasText;
   }
   .hero-grid, .subhero-grid { display: none; }
-}
-
-@media (max-width: 340px) {
-  /* 320 px phones: the /napryamky route titles carry «МЕТАЛОКОНСТРУКЦІЇ», wider than the 288 px column at their usual
-     size — size them to fit instead of breaking mid-letter or running past the card edge. (The page and privacy H1s need
-     no size here: --display-fit keeps them inside their column at every width.) */
-  .route-service { grid-template-columns: 30px minmax(0, 1fr) 24px; gap: 8px; }
-  .route-service h3 { font-size: 21px; }
 }
 
 /* Reserve the video control's own row before hydration, only when motion is allowed.

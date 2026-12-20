@@ -25,7 +25,7 @@ export type CatalogItem = {
 export function DirectionsCatalog({ items }: Readonly<{ items: readonly CatalogItem[] }>) {
   return (
     <div className="dcat">
-      <div className="route-service-list dcat-list">
+      <div className="dcat-list">
         {items.map((item) => (
           <a className="route-service" href={item.href} id={item.id} key={item.id}>
             {/* The row's own sheet — a scheme and its title block, no image; it plots in when it comes into view */}

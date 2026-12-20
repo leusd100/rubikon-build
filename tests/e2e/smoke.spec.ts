@@ -260,6 +260,19 @@ test.describe('public route smoke tests', () => {
     });
   }
 
+  test('homepage excludes styles specific to other routes', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const unexpected = await page.evaluate(() => {
+      const css = Array.from(document.styleSheets)
+        .filter(sheet => !sheet.href || new URL(sheet.href).origin === location.origin)
+        .flatMap(sheet => Array.from(sheet.cssRules, rule => rule.cssText))
+        .join('\n');
+      return ['.logo-lab', '.team-stories', '--route-bleed', '--directions-phone-early-shade']
+        .filter(marker => css.includes(marker));
+    });
+    expect(unexpected).toEqual([]);
+  });
+
   test('homepage written-contact CTA reaches the inquiry form', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const ctaName = (page.viewportSize()?.width ?? 0) <= 760
