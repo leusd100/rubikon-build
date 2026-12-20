@@ -113,7 +113,6 @@ function useMiniPreview(enabled: boolean) {
         frame ||= window.requestAnimationFrame(settle);
       }, STILL_MS);
     };
-    window.addEventListener('scroll', scrolled, { passive: true });
     // Calls back with whether the controls' top is at or under `at` px from the top of the screen, whenever that changes
     const watchLine = (at: number, onChange: (under: boolean) => void) => {
       const observer = new IntersectionObserver((entries) => {
@@ -207,7 +206,14 @@ function useMiniPreview(enabled: boolean) {
       }
     });
     const update = () => {
-      if (!phone.matches) {
+      // Only the mini drawing uses scroll direction and the settle timer.
+      if (phone.matches) {
+        turn = window.scrollY;
+        window.addEventListener('scroll', scrolled, { passive: true });
+      } else {
+        window.removeEventListener('scroll', scrolled);
+        window.clearTimeout(still);
+        moving = null;
         unwatch();
         whole = 0;
         if (held()) release();

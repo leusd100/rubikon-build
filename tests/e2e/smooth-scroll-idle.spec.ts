@@ -95,6 +95,19 @@ test.describe('smooth scroll at rest (desktop)', () => {
     expect(await rafCallsOverFrames(page, 60), 'requestAnimationFrame calls in 60 frames at rest').toBeLessThanOrEqual(2);
   });
 
+  test('an ordinary click does not wake the resting frame loop', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');
+    await openDesktop(page, '/polityka-konfidentsiinosti');
+    await pageAtRest(page);
+    const requested = await page.evaluate(() => {
+      const counter = (window as unknown as { __rafCalls: { calls: number } }).__rafCalls;
+      const before = counter.calls;
+      document.body.click();
+      return counter.calls - before;
+    });
+    expect(requested).toBe(0);
+  });
+
   test('the first wheel after a long rest does not jump', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');
     await openDesktop(page, '/metalokonstruktsii');
