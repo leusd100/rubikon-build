@@ -134,8 +134,8 @@ describe('type scale and labels (W3-02)', () => {
     expect(css['home-v2.css']).toMatch(/\.hv2-kicker \{[^}]*var\(--type-label-ui-size\)\/1\.2 var\(--font-manrope\)/);
     expect(globals).toMatch(/\.inquiry-form label > span, \.inquiry-choice legend \{[^}]*font-size: var\(--type-action-size\)/);
     // a person's role over the name is the UI label at every width (a phone had its own .09em)
-    expect(globals).toMatch(/\.person-info > span \{[^}]*font-size: var\(--type-label-ui-size\); font-weight: var\(--type-label-ui-weight\);[^}]*letter-spacing: var\(--type-label-ui-track\)/);
-    expect(globals).not.toMatch(/\.person-info > span \{[^}]*letter-spacing: \.09em/);
+    expect(css['pro-nas/about.css']).toMatch(/\.person-info > span \{[^}]*font-size: var\(--type-label-ui-size\); font-weight: var\(--type-label-ui-weight\);[^}]*letter-spacing: var\(--type-label-ui-track\)/);
+    expect(css['pro-nas/about.css']).not.toMatch(/\.person-info > span \{[^}]*letter-spacing: \.09em/);
     // the consent sentence keeps its own sentence case
     expect(globals).toMatch(/\.inquiry-form \.inquiry-consent > span \{[^}]*text-transform: none/);
   });

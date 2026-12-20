@@ -16,7 +16,7 @@ const team = [
 
 export function TeamSection() {
   return (
-    <section className="team section team-about team-text-only" id="about-team">
+    <section className="team section team-about" id="about-team">
       <div className="shell">
         <SectionHeader
           className="team-heading"
@@ -25,8 +25,8 @@ export function TeamSection() {
           supporting="Батько й син — дві зони відповідальності: будівельна частина й робота з клієнтами."
         />
         <div className="team-stories" data-motion="">
-          {team.map(({ name, role, bio }, index) => (
-            <article key={name} className={index === 0 ? 'person-story' : 'person-story person-story-reverse'}>
+          {team.map(({ name, role, bio }) => (
+            <article key={name} className="person-story">
               <div className="person-info">
                 <span>{role}</span>
                 <h3>{name}</h3>

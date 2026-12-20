@@ -1,0 +1,36 @@
+.logo-lab { min-height: 100vh; background: var(--color-surface-alt); }
+.logo-lab-intro { padding: 180px 0 86px; color: white; background: #101214; }
+.logo-lab-back { display: inline-block; margin-bottom: 64px; color: rgba(255,255,255,.56); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.logo-lab-intro h1 { max-width: 920px; margin: 0; font: 400 clamp(56px, 7vw, 98px)/1.02 var(--font-display), var(--font-manrope), sans-serif; letter-spacing: -.045em; }
+.logo-lab-intro h1 em { color: var(--color-accent); font-style: normal; }
+.logo-lab-intro .eyebrow { margin-bottom: 30px; }
+.logo-lab-intro > .shell > p:last-child { max-width: 650px; margin: 34px 0 0; color: rgba(255,255,255,.62); font-size: 17px; line-height: 1.75; }
+.logo-lab-options { padding: 86px 0 110px; }
+.logo-options-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 22px; }
+.logo-option { overflow: hidden; border: 1px solid var(--color-border); background: var(--color-bg); }
+.logo-preview { min-height: 210px; display: grid; place-items: center; padding: 34px; }
+.logo-preview-dark { color: white; background: #111315; }
+.logo-preview-light { min-height: 142px; color: var(--color-text); background: #eeede7; border-bottom: 1px solid var(--color-border); }
+.logo-preview-mark img { max-width: 180px; }
+.logo-option-copy { padding: 28px 30px 32px; }
+.logo-option-copy h2 { margin: 0 0 13px; font: 400 34px/1.08 var(--font-display), var(--font-manrope), sans-serif; }
+.logo-option-copy p { max-width: 520px; margin: 0; color: var(--color-text-muted); font-size: 14px; line-height: 1.75; }
+.logo-choice-note { margin: 38px 0 0; padding: 24px 0 0; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 14px; }
+
+@media (max-width: 1050px) {
+  .logo-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logo-option:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .logo-lab-intro { padding: 132px 0 68px; }
+  .logo-lab-back { margin-bottom: 46px; }
+  .logo-lab-intro h1 { font-size: 48px; }
+  .logo-lab-intro > .shell > p:last-child { font-size: 15px; }
+  .logo-lab-options { padding: 58px 0 82px; }
+  .logo-options-grid { grid-template-columns: 1fr; }
+  .logo-option:last-child { grid-column: auto; }
+  .logo-preview { min-height: 186px; padding: 24px 18px; }
+  .logo-preview-light { min-height: 130px; }
+  .logo-option-copy { padding: 24px; }
+}

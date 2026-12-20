@@ -48,7 +48,7 @@ function splitWordsInPage() {
     if (!el) continue;
     // .route-service h3 (the /napryamky route list) intentionally lets its longest word run on
     // into the empty top of the card's arrow column instead of wrapping or breaking mid-letter —
-    // see the rule's own comment in globals.css. That is reserved whitespace, not an overflow bug.
+    // see the rule's own comment in directions.css. That is reserved whitespace, not an overflow bug.
     if (el.closest('#planner, [aria-hidden="true"], [hidden], script, style, svg, video, .visually-hidden, .sr-only, .route-service h3')) continue;
     const cs = getComputedStyle(el);
     const box = el.getBoundingClientRect();
