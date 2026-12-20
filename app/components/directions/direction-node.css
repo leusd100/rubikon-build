@@ -199,6 +199,7 @@
   .dn[data-step="1"] .node-drawing [data-part="1"] path[data-seq="3"] { animation-delay: var(--dn-at-roof-insulation); }
   .dn[data-step="1"] .node-drawing [data-part="1"] path[data-seq="4"] { animation-delay: var(--dn-at-roof-sheet); }
   .dn[data-step="2"] .node-drawing [data-rain="2"], .dn[data-step="3"] .node-drawing [data-rain="3"] { animation: nd-flow var(--dn-for-rain-flow) linear var(--dn-at-rain-flow) infinite; }
+  .dn .dn-visual[data-tour-offscreen] .node-drawing .nd-rain { animation-play-state: paused; }
 }
 @keyframes nd-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes nd-flow { to { stroke-dashoffset: -24; } }

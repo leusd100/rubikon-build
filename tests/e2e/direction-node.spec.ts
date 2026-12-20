@@ -34,6 +34,27 @@ test('the node tour plays once in view, pauses, and answers each step', async ({
   }
 });
 
+test('roof drainage pauses off screen and resumes on the selected step', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/pokrivelni-roboty', { waitUntil: 'load' });
+  await page.getByRole('button', { name: 'Лише необхідні', exact: true }).click();
+  const sheet = page.locator('.dn-sheet');
+  const show = () => sheet.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  for (const step of [2, 3]) {
+    const button = page.locator('.dn-step').nth(step - 1);
+    await button.click();
+    await show();
+    const rain = sheet.locator(`[data-rain="${step}"]`);
+    const flow = () => rain.evaluate((element) => element.getAnimations().find((a) => a.effect?.getTiming().iterations === Infinity)?.playState);
+    await expect.poll(flow).toBe('running');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(flow).toBe('paused');
+    await show();
+    await expect.poll(flow).toBe('running');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
 // The frame beside the text is half as wide as it is tall at 768 px and 1.1–1.4 at 1280–1920; the drawings are 3:2.
 // Cover alone cropped the concrete overview's «03» (768–1280), the steel end view's labels (768–1366) and the steps'
 // marks — the grain store's third at every width (06.10). Every number and label stays inside its own svg and the
