@@ -138,6 +138,21 @@ test('a brief sent with a saved lead says so, stops asking to be sent, and goes 
   expect(leads[2].details.configuration?.replaceAll(NBSP, ' ')).toContain('Ширина: 30 м');
 });
 
+test('the brief shortcut tracks its phone breakpoint across repeated resizes', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'one resizable viewport');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 844 });
+  await openHangarPage(page);
+  await setDimension(page, 'width', '30');
+  const shortcut = page.locator('.angary-mobile-inquiry-cta');
+  for (const width of [760, 761, 390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.locator('#vartist').evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    if (width <= 760) await expect(shortcut).toBeVisible();
+    else await expect(shortcut).toHaveAttribute('hidden', '');
+  }
+});
+
 test('on a phone the sent brief hides «До заявки», and every CTA to the form lands on the brief', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile-chromium', 'the explicit phone viewport runs once');
   await page.setViewportSize({ width: 390, height: 844 });

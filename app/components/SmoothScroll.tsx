@@ -157,12 +157,10 @@ export function SmoothScroll() {
           };
           window.addEventListener('hv2:scope-focus', onScopePress, { capture: true });
           window.addEventListener('wheel', wake, { capture: true, passive: true });
-          window.addEventListener('click', wake, { capture: true, passive: true });
           window.addEventListener('click', onAnchor);
           stopLoop = () => {
             window.removeEventListener('hv2:scope-focus', onScopePress, { capture: true });
             window.removeEventListener('wheel', wake, { capture: true });
-            window.removeEventListener('click', wake, { capture: true });
             window.removeEventListener('click', onAnchor);
             loop.destroy();
           };
@@ -207,6 +205,7 @@ export function SmoothScroll() {
     shield.setAttribute('aria-hidden', 'true');
     document.body.appendChild(shield);
     let timer = 0;
+    let lastScroll = -Infinity;
     let pressed = false;
     let lastWheel = -Infinity;
     let lastMove = -Infinity;
@@ -217,6 +216,12 @@ export function SmoothScroll() {
       timer = 0;
       if ('scrollStill' in root.dataset) delete root.dataset.scrollStill;
     };
+    // A long glide only updates its deadline. Keep one timer until the last step has been quiet for 120 ms.
+    const checkRest = () => {
+      const remaining = SCROLL_REST_MS - (performance.now() - lastScroll);
+      if (remaining > 0) timer = window.setTimeout(checkRest, Math.ceil(remaining));
+      else release();
+    };
     const onWheel = (event: WheelEvent) => {
       // (ctrl + wheel is a zoom, not a scroll)
       if (!event.ctrlKey) lastWheel = performance.now();
@@ -226,8 +231,8 @@ export function SmoothScroll() {
       const now = performance.now();
       if (!up && (pressed || !hoverQuery.matches || now - lastWheel > WHEEL_SCROLL_MS || now - lastMove < WHEEL_SCROLL_MS)) return;
       if (!up) root.dataset.scrollStill = '';
-      window.clearTimeout(timer);
-      timer = window.setTimeout(release, SCROLL_REST_MS);
+      lastScroll = now;
+      if (!timer) timer = window.setTimeout(checkRest, SCROLL_REST_MS);
     };
     // The browser's own re-hit-test after a scroll comes as a move that went nowhere: only a real one counts
     const onMove = (event: PointerEvent) => {

@@ -123,10 +123,12 @@ export function AttachedBriefCta({ gate: sourceGate, className, label = 'До з
     const inquirySection = document.getElementById('inquiry');
     if (!inquirySection || !attached) return undefined;
 
+    // Both shortcuts are display:none above 760px. Do not measure the document on every desktop scroll.
+    const phone = window.matchMedia('(max-width: 760px)');
     let currentGate: HTMLElement | null = null;
     let stopWatching: (() => void) | undefined;
     const bindCurrentGate = () => {
-      const nextGate = document.querySelector<HTMLElement>(gate);
+      const nextGate = phone.matches ? document.querySelector<HTMLElement>(gate) : null;
       if (nextGate === currentGate) return;
       stopWatching?.();
       stopWatching = undefined;
@@ -139,10 +141,16 @@ export function AttachedBriefCta({ gate: sourceGate, className, label = 'До з
       if (nextGate) stopWatching = watchGate(inquirySection, nextGate, setSummaryPassed, setInquiryVisible, updateBlockers);
     };
 
-    bindCurrentGate();
     const gateObserver = new MutationObserver(bindCurrentGate);
-    gateObserver.observe(document.body, { childList: true, subtree: true });
+    const sync = () => {
+      gateObserver.disconnect();
+      if (phone.matches) gateObserver.observe(document.body, { childList: true, subtree: true });
+      bindCurrentGate();
+    };
+    sync();
+    phone.addEventListener('change', sync);
     return () => {
+      phone.removeEventListener('change', sync);
       gateObserver.disconnect();
       stopWatching?.();
     };
