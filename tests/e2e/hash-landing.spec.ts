@@ -111,3 +111,29 @@ test('the real object lands below the header from the shortcut and on a return f
   await page.evaluate(() => { location.hash = 'real-object'; });
   await checkLanding();
 });
+
+test('the last sampled stack frame releases the real object and its shade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'load' });
+  const section = page.locator('#engineering');
+  const shade = section.locator(':scope > .stack-shade');
+  await expect(shade).toBeAttached();
+  await expect(page.locator('.hv2-contour-range')).toBeEnabled();
+
+  // Force the endpoint to stay sampled even on runs where the view timeline normally
+  // advances past it. The old final frame displaced the section by 495px at 1440 × 900.
+  for (const layer of [section, shade]) {
+    await layer.evaluate((element) => {
+      const animation = element.getAnimations().find((item) =>
+        item instanceof CSSAnimation && item.animationName.startsWith('stack-'));
+      if (!animation?.effect) throw new Error('Missing stack animation');
+      animation.effect.updateTiming({ fill: 'both' });
+    });
+  }
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  await expect(page.locator('footer')).toBeInViewport();
+  await expect(section).toHaveCSS('transform', 'none');
+  await expect(shade).toHaveCSS('opacity', '0');
+  await page.evaluate(() => { location.hash = 'real-object'; });
+  await expect.poll(async () => Math.abs(await offFromPlace(page, 'real-object'))).toBeLessThanOrEqual(2);
+});
