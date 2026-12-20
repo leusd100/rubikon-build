@@ -82,3 +82,32 @@ test('a reload keeps the place the browser restores, not the fragment\'s', async
   await settled(page);
   expect(Math.abs(await offFromPlace(page, 'inquiry'))).toBeGreaterThan(200);
 });
+
+test('the real object lands below the header from the shortcut and on a return from the footer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/', { waitUntil: 'load' });
+  await expect(page.locator('.hv2-contour-range')).toBeEnabled();
+  const shortcut = page.locator('.hv2-proof-shortcut');
+  const section = page.locator('#engineering');
+  const checkLanding = async () => {
+    await expect(page).toHaveURL(/#real-object$/);
+    await expect.poll(async () => Math.abs(await offFromPlace(page, 'real-object'))).toBeLessThanOrEqual(2);
+    await expect(page.locator('html')).not.toHaveClass(/lenis-smooth/);
+    await expect(section).toHaveJSProperty('scrollTop', 0);
+  };
+
+  await shortcut.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(shortcut).toBeInViewport();
+  await shortcut.click();
+  await checkLanding();
+
+  // A same-document fragment change while the sheet is fully covered uses the browser's own geometry.
+  await page.evaluate(() => {
+    history.replaceState(history.state, '', location.pathname);
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  });
+  await expect(page.locator('footer')).toBeInViewport();
+  await expect(section).toHaveCSS('transform', 'none');
+  await page.evaluate(() => { location.hash = 'real-object'; });
+  await checkLanding();
+});

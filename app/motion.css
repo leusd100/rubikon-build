@@ -35,7 +35,9 @@
     main[data-field] > section:not(.hangar-configurator, .grain-planner-root, .conversation, .faq-section, .proc-responsibility, [id='obsiah']) {
       transform-origin: 50% calc(100% - var(--stack-hold) / 2);
       view-timeline: --stack;
-      animation: stack-hold linear both;
+      /* Once the next sheet fully covers this one, restore its layout coordinates. Keeping the final
+         transform would make browsers and Lenis aim at the displaced box on a return jump. */
+      animation: stack-hold linear backwards;
       animation-timeline: view();
       animation-range: cover calc(100% - var(--stack-range)) cover 100%;
     }
@@ -56,7 +58,7 @@
     main[data-field] > section:has(> .stack-shade):not(:first-of-type) > .stack-shade { bottom: calc(-1 * var(--sheet-radius)); }
     .stack-shade {
       position: absolute; z-index: 40; inset: 0; border-radius: inherit; background: #080807; opacity: 0; pointer-events: none;
-      animation: stack-shade linear both;
+      animation: stack-shade linear backwards;
       animation-timeline: --stack;
       animation-range: cover calc(100% - var(--stack-range)) cover 100%;
     }
