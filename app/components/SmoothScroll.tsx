@@ -42,7 +42,7 @@ function anchorOf(event: Event) {
  * loop (`autoRaf` is off: it asked for a frame on every display refresh, about 60 calls a
  * second, for as long as the page was open); lenisLoop.ts asks for frames only while a
  * wheel or an anchor scroll is being smoothed, so a page at rest requests none — this
- * component is the smoothing foundation only, nothing scroll-triggered. It also keeps a resting mouse from hovering what scrolls under it (second effect).
+ * component is the smoothing foundation only, nothing scroll-triggered. It also keeps a resting mouse from hovering what scrolls under it.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -82,7 +82,16 @@ export function SmoothScroll() {
       lenis = undefined;
     };
 
+    // A narrow window or reduced motion disables smoothing, but a resting mouse still needs the shield.
+    let removeShield: (() => void) | undefined;
     const sync = () => {
+      if (hoverQuery.matches) {
+        removeShield ??= mountScrollShield();
+      } else {
+        removeShield?.();
+        removeShield = undefined;
+      }
+
       const shouldRun = wanted();
 
       if (shouldRun && !lenis && !loading) {
@@ -180,6 +189,7 @@ export function SmoothScroll() {
 
     return () => {
       cancelled = true;
+      removeShield?.();
       desktopQuery.removeEventListener('change', sync);
       hoverQuery.removeEventListener('change', sync);
       reducedMotionQuery.removeEventListener('change', sync);
@@ -187,94 +197,92 @@ export function SmoothScroll() {
     };
   }, []);
 
-  // While the page scrolls under a resting mouse, nothing under the pointer takes :hover. The browser re-hit-tests a
-  // resting pointer as the page moves, so the rows, cards and sheets passing under it lit up one after another (and a
-  // lit factor retitled its drawing) all the way down a page (07.10). A transparent shield over the page (not the
-  // header) takes the pointer for the scroll's duration — one fixed box shown and hidden, nothing under it restyled.
-  // Only a wheel or a trackpad raises it, and only while the mouse rests: a scroll from a link, a key or a script, or
-  // one with the mouse on the move, leaves the pointer alone. It goes the moment the mouse really moves, a button goes
-  // down, or SCROLL_REST_MS after the page's last scroll step; with a button held (a drag selecting text) it never
-  // shows. A click that lands on it (the page had only just stopped under a pointer that never moved) is passed on to
-  // the link or button under the pointer.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const hoverQuery = window.matchMedia(HOVER_QUERY);
-    const root = document.documentElement;
-    const shield = document.createElement('div');
-    shield.className = 'scroll-shield';
-    shield.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(shield);
-    let timer = 0;
-    let lastScroll = -Infinity;
-    let pressed = false;
-    let lastWheel = -Infinity;
-    let lastMove = -Infinity;
-    let caught: { control: HTMLElement | null; x: number; y: number; id: number } | null = null;
-
-    const release = () => {
-      window.clearTimeout(timer);
-      timer = 0;
-      if ('scrollStill' in root.dataset) delete root.dataset.scrollStill;
-    };
-    // A long glide only updates its deadline. Keep one timer until the last step has been quiet for 120 ms.
-    const checkRest = () => {
-      const remaining = SCROLL_REST_MS - (performance.now() - lastScroll);
-      if (remaining > 0) timer = window.setTimeout(checkRest, Math.ceil(remaining));
-      else release();
-    };
-    const onWheel = (event: WheelEvent) => {
-      // (ctrl + wheel is a zoom, not a scroll)
-      if (!event.ctrlKey) lastWheel = performance.now();
-    };
-    const onScroll = () => {
-      const up = 'scrollStill' in root.dataset;
-      const now = performance.now();
-      if (!up && (pressed || !hoverQuery.matches || now - lastWheel > WHEEL_SCROLL_MS || now - lastMove < WHEEL_SCROLL_MS)) return;
-      if (!up) root.dataset.scrollStill = '';
-      lastScroll = now;
-      if (!timer) timer = window.setTimeout(checkRest, SCROLL_REST_MS);
-    };
-    // The browser's own re-hit-test after a scroll comes as a move that went nowhere: only a real one counts
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
-      lastMove = performance.now();
-      release();
-    };
-    const onDown = (event: PointerEvent) => {
-      pressed = true;
-      const onShield = event.target === shield;
-      release();
-      if (!onShield || event.button !== 0) return;
-      const under = document.elementFromPoint(event.clientX, event.clientY);
-      caught = { control: under?.closest<HTMLElement>(CONTROLS) ?? null, x: event.clientX, y: event.clientY, id: event.pointerId };
-    };
-    const onUp = (event: PointerEvent) => {
-      pressed = false;
-      const press = caught;
-      caught = null;
-      if (!press?.control || event.type !== 'pointerup' || event.pointerId !== press.id) return;
-      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) return;
-      press.control.focus({ preventScroll: true });
-      press.control.click();
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: true, capture: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerdown', onDown, { passive: true });
-    window.addEventListener('pointerup', onUp, { passive: true });
-    window.addEventListener('pointercancel', onUp, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', onWheel, { capture: true });
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      release();
-      shield.remove();
-    };
-  }, []);
-
   return null;
+}
+
+// While the page scrolls under a resting mouse, nothing under the pointer takes :hover. The browser re-hit-tests a
+// resting pointer as the page moves, so the rows, cards and sheets passing under it lit up one after another (and a
+// lit factor retitled its drawing) all the way down a page (07.10). A transparent shield over the page (not the
+// header) takes the pointer for the scroll's duration — one fixed box shown and hidden, nothing under it restyled.
+// Only a wheel or a trackpad raises it, and only while the mouse rests: a scroll from a link, a key or a script, or
+// one with the mouse on the move, leaves the pointer alone. It goes the moment the mouse really moves, a button goes
+// down, or SCROLL_REST_MS after the page's last scroll step; with a button held (a drag selecting text) it never
+// shows. A click that lands on it (the page had only just stopped under a pointer that never moved) is passed on to
+// the link or button under the pointer.
+function mountScrollShield() {
+  const root = document.documentElement;
+  const shield = document.createElement('div');
+  shield.className = 'scroll-shield';
+  shield.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(shield);
+  let timer = 0;
+  let lastScroll = -Infinity;
+  let pressed = false;
+  let lastWheel = -Infinity;
+  let lastMove = -Infinity;
+  let caught: { control: HTMLElement | null; x: number; y: number; id: number } | null = null;
+  const release = () => {
+    if (!timer) return;
+    window.clearTimeout(timer);
+    timer = 0;
+    delete root.dataset.scrollStill;
+  };
+  // A long glide only updates its deadline. Keep one timer until the last step has been quiet for 120 ms.
+  const checkRest = () => {
+    const remaining = SCROLL_REST_MS - (performance.now() - lastScroll);
+    if (remaining > 0) timer = window.setTimeout(checkRest, Math.ceil(remaining));
+    else release();
+  };
+  const onWheel = (event: WheelEvent) => {
+    // (ctrl + wheel is a zoom, not a scroll)
+    if (!event.ctrlKey) lastWheel = performance.now();
+  };
+  const onScroll = () => {
+    const now = performance.now();
+    if (!timer) {
+      if (pressed || now - lastWheel > WHEEL_SCROLL_MS || now - lastMove < WHEEL_SCROLL_MS) return;
+      root.dataset.scrollStill = '';
+      timer = window.setTimeout(checkRest, SCROLL_REST_MS);
+    }
+    lastScroll = now;
+  };
+  // The browser's own re-hit-test after a scroll comes as a move that went nowhere: only a real one counts
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || (event.movementX === 0 && event.movementY === 0)) return;
+    lastMove = performance.now();
+    release();
+  };
+  const onDown = (event: PointerEvent) => {
+    pressed = true;
+    const onShield = event.target === shield;
+    release();
+    if (!onShield || event.button !== 0) return;
+    const under = document.elementFromPoint(event.clientX, event.clientY);
+    caught = { control: under?.closest<HTMLElement>(CONTROLS) ?? null, x: event.clientX, y: event.clientY, id: event.pointerId };
+  };
+  const onUp = (event: PointerEvent) => {
+    pressed = false;
+    const press = caught;
+    caught = null;
+    if (!press?.control || event.type !== 'pointerup' || event.pointerId !== press.id) return;
+    if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) return;
+    press.control.focus({ preventScroll: true });
+    press.control.click();
+  };
+  window.addEventListener('wheel', onWheel, { passive: true, capture: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('pointerdown', onDown, { passive: true });
+  window.addEventListener('pointerup', onUp, { passive: true });
+  window.addEventListener('pointercancel', onUp, { passive: true });
+  return () => {
+    window.removeEventListener('wheel', onWheel, { capture: true });
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerdown', onDown);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    release();
+    shield.remove();
+  };
 }

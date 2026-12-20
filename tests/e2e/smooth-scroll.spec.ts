@@ -51,14 +51,13 @@ function lenisChunkRequests(page: Page) {
   return requests;
 }
 
-/**
- * Once the scroll shield is on the page, SmoothScroll's effects have run, in order: the first has asked for Lenis's chunk
- * if this visitor is to have it, and it asks once. A request the page sends after that reaches the test after the chunk's
- * would have, so a chunk asked for has been noted by the time this one is answered.
- */
-async function smoothScrollDecided(page: Page) {
-  await expect(page.locator('.scroll-shield')).toBeAttached();
+// The Lenis switch is recorded in the effect before it decides whether to import the chunk.
+// Touch devices no longer mount the mouse shield, so wait for that decision independently.
+async function openTouchHome(page: Page) {
+  await page.goto('/?lenis=on', { waitUntil: 'load' });
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('rubikon-lenis'))).toBe('on');
   await page.evaluate(() => fetch('/robots.txt', { cache: 'no-store' }));
+  await expect(page.locator('.scroll-shield')).toHaveCount(0);
 }
 
 test.describe('smooth scroll (sitewide, desktop-only)', () => {
@@ -108,9 +107,28 @@ test.describe('smooth scroll (sitewide, desktop-only)', () => {
     // mobile device profile, so it's skipped everywhere except mobile-chromium.
     test.skip(testInfo.project.name !== 'mobile-chromium', 'Real mobile device profile.');
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/', { waitUntil: 'load' });
+    await openTouchHome(page);
 
     await expect.poll(() => hasLenis(page)).toBe(false);
+  });
+
+  test('the hover shield follows pointer changes even in a narrow window', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop pointer changes.');
+    // Turning off Chromium touch emulation does not reliably restore hover. Drive the pointer
+    // query with a real media change while both widths stay below the Lenis breakpoint.
+    await page.addInitScript(() => {
+      const match = window.matchMedia.bind(window);
+      window.matchMedia = query => match(query === '(hover: hover) and (pointer: fine)' ? '(min-width: 900px)' : query);
+    });
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto('/', { waitUntil: 'load' });
+    const shield = page.locator('.scroll-shield');
+    await expect(shield).toHaveCount(1);
+    await page.setViewportSize({ width: 899, height: 800 });
+    await expect(shield).toHaveCount(0);
+    await page.setViewportSize({ width: 900, height: 800 });
+    await expect(shield).toHaveCount(1);
+    expect(await hasLenis(page)).toBe(false);
   });
 
   test('reduced motion disables smooth scroll even on a desktop viewport', async ({ page }, testInfo) => {
@@ -234,10 +252,9 @@ test.describe('smooth scroll is for a mouse or a trackpad', () => {
         test.skip(testInfo.project.name !== 'desktop-chromium', 'Sets its own touch device; runs once.');
         const chunk = lenisChunkRequests(page);
         await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await page.goto('/', { waitUntil: 'load' });
+        await openTouchHome(page);
         // Not vacuous: the width alone is the desktop's
         expect(await page.evaluate(() => window.matchMedia('(min-width: 1181px)').matches)).toBe(true);
-        await smoothScrollDecided(page);
 
         expect(await hasLenis(page)).toBe(false);
         expect(chunk, 'Lenis chunk requests').toEqual([]);
