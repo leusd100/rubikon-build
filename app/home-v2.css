@@ -298,7 +298,9 @@ main[data-home="v2"] .hv2-directions .direction-card:focus-visible { outline-col
 /* ======================= 3 · ENGINEERING SIGNATURE + REAL OBJECT ======================= */
 
 main[data-home="v2"] .hv2-signature {
-  position: relative; overflow: hidden; isolation: isolate; color: var(--hv2-text);
+  /* The shade extends into the bottom border. A scroll container here lets a fragment jump scroll
+     the section by the border width as well as scrolling the page. */
+  position: relative; overflow: clip; isolation: isolate; color: var(--hv2-text);
   background: var(--hv2-ink); /* one tone: the copper glow and the banding above the sheet are gone (owner 02.11) */
   --focus-ring: var(--hv2-copper-text);
 }
