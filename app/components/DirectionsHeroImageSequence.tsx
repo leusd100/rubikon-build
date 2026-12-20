@@ -253,36 +253,37 @@ export function DirectionsHeroImageSequence() {
       </span>
       <span className="dhs-scan" aria-hidden="true" />
       <script dangerouslySetInnerHTML={{ __html: SEQUENCE_TRACE_SCRIPT }} />
+      {/* Release the caption blur and progress animation when the slides stop offscreen.
+          Keep the control mounted so scrolling never takes focus away from it. */}
+      {shouldLoadMedia && isVisible && (
+        <div className="dhs-indicator" data-paused={paused || undefined} aria-hidden="true">
+          <span className="dhs-bars">
+            {directionsHeroSequenceAssets.map((asset, index) => (
+              <i key={asset.id} className={index < visibleIndex ? 'is-done' : undefined}>
+                {/* restarts with the slide, a resume and a return into view — so it fills with the slide's own time */}
+                {index === visibleIndex && <b key={resumes} />}
+              </i>
+            ))}
+          </span>
+          <span className="dhs-caption">
+            <b>{pad(visibleIndex + 1)}</b> / {pad(count)} · {directionTitle(directionsHeroSequenceAssets[visibleIndex].id)}
+          </span>
+        </div>
+      )}
       {shouldLoadMedia && (
-        <>
-          {/* Which direction the slide shows — the sequence otherwise cycles without saying what it is */}
-          <div className="dhs-indicator" data-paused={paused || undefined} aria-hidden="true">
-            <span className="dhs-bars">
-              {directionsHeroSequenceAssets.map((asset, index) => (
-                <i key={asset.id} className={index < visibleIndex ? 'is-done' : undefined}>
-                  {/* restarts with the slide, a resume and a return into view — so it fills with the slide's own time */}
-                  {index === visibleIndex && <b key={`${visibleIndex}-${resumes}-${isVisible}`} />}
-                </i>
-              ))}
-            </span>
-            <span className="dhs-caption">
-              <b>{pad(visibleIndex + 1)}</b> / {pad(count)} · {directionTitle(directionsHeroSequenceAssets[visibleIndex].id)}
-            </span>
-          </div>
-          <button
-            ref={placeControl}
-            type="button"
-            className="hero-video-control"
-            data-paused={paused || undefined}
-            onClick={() => {
-              setPaused((value) => !value);
-              setResumes((value) => value + 1);
-            }}
-          >
-            <span className="hero-video-control-label">{paused ? 'Відтворити' : 'Пауза'}<span className="sr-only">{paused ? ' показ напрямів' : ' показу напрямів'}</span></span>
-            <span className="hero-video-control-icon" aria-hidden="true" />
-          </button>
-        </>
+        <button
+          ref={placeControl}
+          type="button"
+          className="hero-video-control"
+          data-paused={paused || undefined}
+          onClick={() => {
+            setPaused((value) => !value);
+            setResumes((value) => value + 1);
+          }}
+        >
+          <span className="hero-video-control-label">{paused ? 'Відтворити' : 'Пауза'}<span className="sr-only">{paused ? ' показ напрямів' : ' показу напрямів'}</span></span>
+          <span className="hero-video-control-icon" aria-hidden="true" />
+        </button>
       )}
     </>
   );

@@ -157,6 +157,32 @@ test('/napryamky: a hero that leaves the screen mid-drawing ends it and leaves t
   await expect(activeSlide(page)).toHaveCSS('transform', 'none');
 });
 
+test('/napryamky releases the offscreen slide indicator and keeps the pause control focused', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The slide indicator is only displayed above 760px.');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page, '/napryamky');
+  const control = hero(page).locator('.hero-video-control');
+  const indicator = hero(page).locator('.dhs-indicator');
+  const progress = indicator.locator('.dhs-bars b');
+  await expect(progress).toHaveCSS('animation-name', 'dhs-fill');
+  await control.focus();
+  await page.evaluate(() => window.scrollTo({ top: 2400, behavior: 'instant' }));
+  await expect(indicator).toHaveCount(0);
+  await expect(control).toBeFocused();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(progress).toHaveCSS('animation-play-state', 'running');
+
+  await control.press('Space');
+  await expect(progress).toHaveCSS('animation-play-state', 'paused');
+  const caption = await indicator.locator('.dhs-caption').innerText();
+  await page.evaluate(() => window.scrollTo({ top: 2400, behavior: 'instant' }));
+  await expect(indicator).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(progress).toHaveCSS('animation-play-state', 'paused');
+  await expect(indicator.locator('.dhs-caption')).toHaveText(caption, { useInnerText: true });
+});
+
 test('/napryamky plays once a session: a return gets the slides as before, its turns too', async ({ page, isMobile }) => {
   test.skip(isMobile, 'one project is enough');
   test.slow();
