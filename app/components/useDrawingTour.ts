@@ -106,6 +106,8 @@ export function useDrawingTour(
     // The newest entry: one call can hold several (DrawingSheet), and the first of them may be a stale «out of view»
     const observer = new IntersectionObserver((entries) => {
       const entry = entries.at(-1)!;
+      // A manually selected step can keep its own animation even after the tour stops.
+      visual.toggleAttribute('data-tour-offscreen', !entry.isIntersecting);
       if (entry.intersectionRatio >= 0.5 && auto.current && cycles.current < loops) {
         // from the first step after the overview's beat, or again from the one it stopped on (its bar restarts) —
         // only when it was stopped: crossing half-way while it plays must not restart the step
@@ -125,6 +127,7 @@ export function useDrawingTour(
     observer.observe(visual);
     return () => {
       observer.disconnect();
+      visual.removeAttribute('data-tour-offscreen');
       window.clearTimeout(beat.current);
       beat.current = 0;
     };

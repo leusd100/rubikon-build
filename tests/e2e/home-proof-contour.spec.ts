@@ -2136,6 +2136,20 @@ test('on a phone the title block keeps its height whichever layer is on, and bel
   }
 });
 
+test('the comparison releases its transform hints away from the viewport', async ({ page }) => {
+  const { stage } = await arrive(page);
+  const hints = () => stage.locator('.hv2-contour-pane, .hv2-contour-pane-inner').evaluateAll(
+    (elements) => elements.map((element) => getComputedStyle(element).willChange),
+  );
+  await expect.poll(hints).toEqual(['auto', 'auto']);
+  await centre(stage);
+  await expect.poll(hints).toEqual(['transform', 'transform']);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(hints).toEqual(['auto', 'auto']);
+  await centre(stage);
+  await expect.poll(hints).toEqual(['transform', 'transform']);
+});
+
 test('a sheet that comes into view while the browser still holds its report «out of view» plots in, sweeps and runs all the same', async ({ page }) => {
   test.setTimeout(45_000);
   // An observer's reports go out in a task of their own, and on a busy page a frame can get in first: one call then says
