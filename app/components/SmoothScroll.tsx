@@ -76,6 +76,8 @@ export function SmoothScroll() {
 
     // An A/B switch for comparing browsers (07.10, owner: Safari feels less smooth than Chrome and Firefox):
     // `?lenis=off` turns the smoothing off and `?lenis=on` back on, for the rest of the tab's session
+    const requested = Number(new URLSearchParams(window.location.search).get('lerp'));
+    const previewLerp = [0.15, 0.18, 0.22, 0.26].includes(requested) ? requested : 0.18;
     let forcedOff = false;
     try {
       const asked = new URLSearchParams(window.location.search).get('lenis');
@@ -120,11 +122,8 @@ export function SmoothScroll() {
           if (cancelled || !wanted()) return;
 
           const instance = new Lenis({
-            // Tuned live against Lenis's own 0.1 default: 0.12 read as fine on Home alone,
-            // but felt too floaty once compared side-by-side against snappier values, so
-            // settled here — enough inertia to read as smoothed, not enough to add
-            // noticeable lag on a quick scroll. Higher = less smoothing/closer to native.
-            lerp: 0.18,
+            // Preview-only comparison. Each link applies to this page, never to subsequent visits.
+            lerp: previewLerp,
             wheelMultiplier: 1,
             // Never smooth touch input — belt-and-suspenders, since this only ever mounts
             // above DESKTOP_QUERY with a mouse or a trackpad anyway.
