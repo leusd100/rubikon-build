@@ -25,6 +25,7 @@ import './components/page-sheets.css';
 import './components/page-materials.css';
 import './motion.css';
 import './daylight-prototype.css';
+import { HeroHeaderState } from './components/HeroHeaderState';
 import { SiteFooter, SiteHeader } from './components/SiteChrome';
 import AnalyticsConsent from './components/AnalyticsConsent';
 import { FocusClearance } from './components/FocusClearance';
@@ -201,6 +202,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* The cookie banner is fixed at the bottom, but first in the tab order after the skip link: at the end of the
             page a keyboard visitor met it after 70–100 stops, every one of them walked behind it (sweep 03.10) */}
         <AnalyticsConsent />
+        <HeroHeaderState />
         <SiteHeader />
         {children}
         <SiteFooter />

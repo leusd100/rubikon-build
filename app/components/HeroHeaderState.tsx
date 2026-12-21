@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+
+const HEADER_THRESHOLD = 32;
 
 /**
  * One header model on every page and at every width (PDO-18; «Збалансована», owner 21.10): over the first screen the
@@ -11,21 +13,27 @@ import { usePathname } from 'next/navigation';
  * with blur on scroll as well, by its path, while /planner-preview — the same page — turned solid.
  */
 export function HeroHeaderState() {
+  const marker = useRef<HTMLSpanElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
+    const target = marker.current;
+    if (!target) return;
     const root = document.documentElement;
     const update = () => {
-      const state = window.scrollY > 32 ? 'scrolled' : 'top';
+      const state = window.scrollY > HEADER_THRESHOLD ? 'scrolled' : 'top';
       if (root.dataset.heroHeader !== state) root.dataset.heroHeader = state;
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    // Read the current position on crossings only. A queued report can outlive a rapid return to the top.
+    const observer = new IntersectionObserver(update);
+    observer.observe(target);
     return () => {
-      window.removeEventListener('scroll', update);
+      observer.disconnect();
       delete root.dataset.heroHeader;
     };
   }, [pathname]);
 
-  return null;
+  // Outside the fixed header so the marker scrolls with the document, without taking up space.
+  return <span ref={marker} aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: HEADER_THRESHOLD, pointerEvents: 'none' }} />;
 }
