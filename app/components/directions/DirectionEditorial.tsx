@@ -1,6 +1,7 @@
 import type { DirectionPageConfig } from '../../types/directionPage';
 import ResponsiveImage from '../ResponsiveImage';
 import { DrawingSheet, type SheetCell } from '../DrawingSheet';
+import { NodeDrawing } from './NodeDrawing';
 import { DirectionNode } from './DirectionNode';
 import { keepHeadingWords, keepShortWords } from '../../lib/typography';
 import { classNames } from '../../lib/classNames';
@@ -36,12 +37,14 @@ export function DirectionEditorial({
         title={editorial.title}
         titleId={`${directionId}-node-title`}
         text={editorial.text}
-        image={editorial.image}
-        imageAlt={editorial.imageAlt}
         node={editorial.node}
         layout={layout}
         className={className}
-      />
+      >
+        {editorial.node.drawing
+          ? <NodeDrawing kind={editorial.node.drawing} label={`Схема: ${editorial.node.overviewCaption}`} />
+          : <ResponsiveImage src={editorial.image} alt={editorial.imageAlt} sizes="(max-width: 760px) calc(100vw - 32px), 50vw" />}
+      </DirectionNode>
     );
   }
 
