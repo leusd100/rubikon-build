@@ -72,9 +72,12 @@ def check_page(driver, path):
     ready("document.documentElement.scrollWidth <= innerWidth + 1")
 
     if path == "/":
-        frames = visible(".hv2-scope-chips[data-frames]")
+        frames = wait.until(ec.presence_of_element_located((By.CSS_SELECTOR, ".hv2-scope-chips[data-frames]")))
         driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", frames)
-        ready("Array.from(document.querySelectorAll('.hv2-scope-chips[data-frames] li')).some(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().top < innerHeight)")
+        ready("""Array.from(document.querySelectorAll('.hv2-scope-chips[data-frames] li')).some(el => {
+            const rect = el.getBoundingClientRect();
+            return getComputedStyle(el).opacity === '1' && rect.top < innerHeight && rect.bottom > 0;
+        })""")
         driver.execute_script("window.scrollTo({top: 0, behavior: 'instant'})")
         ready("document.documentElement.dataset.heroHeader === 'top'")
         driver.set_window_size(820, 850)
@@ -85,6 +88,14 @@ def check_page(driver, path):
         ready("!document.querySelector('.mobile-menu').open && document.activeElement.matches('.mobile-menu summary')")
         driver.set_window_size(1280, 850)
         ready("innerWidth > 1000")
+        if driver.execute_script("return matchMedia('(prefers-reduced-motion: reduce)').matches"):
+            ready("""Array.from(document.querySelectorAll('.hero video')).every(v => v.paused && !v.src)
+                && !document.querySelector('.hero-video-control')""")
+            poster = visible(".hero .direction-hero-poster")
+            wait.until(lambda d: poster.get_property("naturalWidth") > 0, "Reduced motion poster loaded")
+            print("Verified reduced motion poster without attached videos")
+            return
+        print("Checking autoplay, pause and resume")
         ready("Array.from(document.querySelectorAll('.hero video')).some(v => !v.paused && v.currentTime > 0)")
         pause = visible(".hero-video-control")
         pause.click()

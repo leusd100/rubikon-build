@@ -38,6 +38,11 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/browser-env"
           "$RUNNER_TEMP/browser-env/bin/python" -m pip install selenium==4.55.0
+      - name: Install the system H.264 decoder for Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends libavcodec60
       - name: Enable Safari automation on the hosted Mac
         if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
