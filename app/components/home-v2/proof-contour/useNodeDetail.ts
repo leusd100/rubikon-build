@@ -82,7 +82,7 @@ function placeCard(stage: HTMLElement, panel: HTMLElement, shot: Shot) {
  *  panel grown out of its ring over the photo's corner, the seam past the ring — the focus taken to it and given back,
  *  and on a phone or a narrow tablet the sheet over the page */
 export function useNodeDetail(stageRef: RefObject<HTMLDivElement | null>, rangeRef: RefObject<HTMLInputElement | null>, { liveRef, handleRef, setSplit, canvasRef, onCameraRest }: Seam) {
-  const { drawings, loadDrawings } = useProofDrawings(stageRef);
+  const { drawings, loadDrawings } = useProofDrawings();
   // The node open (А–Д)
   const [detail, setDetail] = useState<DetailId | null>(null);
   // Its card is in the page: opened from rest with the camera, a frame after the press — the camera's first frame is not
