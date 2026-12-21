@@ -52,12 +52,6 @@ def check_page(driver, path):
         consent = wait.until(ec.element_to_be_clickable((By.XPATH, "//button[normalize-space()='Лише необхідні']")))
         consent.click()
         wait.until(ec.invisibility_of_element_located((By.CSS_SELECTOR, ".cookie-banner")))
-        ready("Array.from(document.querySelectorAll('.hero video')).some(v => !v.paused && v.currentTime > 0)")
-        pause = visible(".hero-video-control")
-        pause.click()
-        ready("Array.from(document.querySelectorAll('.hero video')).every(v => v.paused)")
-        pause.click()
-        ready("Array.from(document.querySelectorAll('.hero video')).some(v => !v.paused)")
         for _ in range(2):
             before = driver.find_element(By.TAG_NAME, "html").get_attribute("data-theme")
             visible(".theme-switch").click()
@@ -65,19 +59,38 @@ def check_page(driver, path):
             wait.until(lambda d: d.find_element(By.TAG_NAME, "html").get_attribute("data-theme") == expected)
 
     for y, state in [(33, "scrolled"), (32, "top"), (600, "scrolled"), (0, "top")]:
-        driver.execute_script("window.scrollTo({top: arguments[0], behavior: 'instant'})", y)
+        driver.execute_async_script("""
+            const [y, done] = arguments;
+            requestAnimationFrame(() => {
+              window.scrollTo({top: y, behavior: 'instant'});
+              requestAnimationFrame(() => requestAnimationFrame(() => done(true)));
+            });
+        """, y)
         wait.until(lambda d: d.execute_script(
             "return scrollY === arguments[0] && document.documentElement.dataset.heroHeader === arguments[1]",
             y, state), f"Header at {y}px")
     ready("document.documentElement.scrollWidth <= innerWidth + 1")
 
     if path == "/":
+        frames = visible(".hv2-scope-chips[data-frames]")
+        driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", frames)
+        ready("Array.from(document.querySelectorAll('.hv2-scope-chips[data-frames] li')).some(el => getComputedStyle(el).opacity === '1' && el.getBoundingClientRect().top < innerHeight)")
+        driver.execute_script("window.scrollTo({top: 0, behavior: 'instant'})")
+        ready("document.documentElement.dataset.heroHeader === 'top'")
         driver.set_window_size(820, 850)
         summary = visible(".mobile-menu summary")
         summary.click()
         visible(".mobile-menu nav")
         summary.send_keys(Keys.ESCAPE)
         ready("!document.querySelector('.mobile-menu').open && document.activeElement.matches('.mobile-menu summary')")
+        driver.set_window_size(1280, 850)
+        ready("innerWidth > 1000")
+        ready("Array.from(document.querySelectorAll('.hero video')).some(v => !v.paused && v.currentTime > 0)")
+        pause = visible(".hero-video-control")
+        pause.click()
+        ready("Array.from(document.querySelectorAll('.hero video')).every(v => v.paused)")
+        pause.click()
+        ready("Array.from(document.querySelectorAll('.hero video')).some(v => !v.paused)")
     elif path == "/angary":
         tab = visible("#hc-step-shell-tab")
         driver.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})", tab)
@@ -108,6 +121,16 @@ def main():
                 print("PASS", path)
             except (RuntimeError, WebDriverException) as error:
                 print("FAIL", path, str(error)[:600])
+                print(driver.execute_script("""
+                    return {y: scrollY, header: document.documentElement.dataset.heroHeader,
+                      width: innerWidth, visibility: document.visibilityState,
+                      reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+                      videos: Array.from(document.querySelectorAll('.hero video'), v => ({
+                        src: v.getAttribute('src'), time: v.currentTime, paused: v.paused,
+                        muted: v.muted, ready: v.readyState, error: v.error?.code ?? null,
+                        mp4: v.canPlayType('video/mp4; codecs="avc1.42E01E"')
+                      }))};
+                """))
                 failed.append(path)
                 folder = Path("browser-failures")
                 folder.mkdir(exist_ok=True)
