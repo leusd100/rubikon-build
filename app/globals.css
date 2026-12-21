@@ -147,7 +147,7 @@
   --site-at-hero-swap: .3s;
   --site-for-hero-swap: .3s;
   --site-for-hover: .25s;
-  /* the disclosure arrows of the inquiry's brief and details */
+  /* the disclosure arrow of the inquiry details */
   --site-for-chevron: .25s;
   /* the directions hero: its sequence of stills crosses over, its video fades in */
   --site-for-hero-sequence: .7s;
@@ -635,51 +635,8 @@ body:has(main:is([data-home="v2"], .about-page)) {
 .inquiry-choice input:focus-visible + span { outline: 3px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 1px var(--focus-gap); }
 .inquiry-select { margin-top: 0; }
 .inquiry-task-summary { display: grid; align-content: start; gap: 8px; margin-top: 18px; }
-/* Focused by script after «Обговорити цю конфігурацію» (revealAttachedBrief): not interactive, so no ring; it lands under
-   the header (scroll-margin-top on the rule below) */
-.inquiry-config-brief:focus, .inquiry-form-section-title:focus { outline: none; }
-/* …but a keyboard user arriving at the brief sees where they are (08.10, audit F135) */
-.inquiry-config-brief:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
-@media (max-width: 760px) { .inquiry-config-brief { scroll-margin-top: 93px; } }
-.inquiry-config-brief { scroll-margin-top: 117px; margin: 0 0 20px; padding: 18px 20px; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-field) 60%, transparent); }
-/* An attached brief opens the form, above «Контакт» (owner, 03.10): its own ruled band, the card without its gap */
-.inquiry-form-section-brief .inquiry-config-brief { margin: 0; }
+.inquiry-form-section-title:focus { outline: none; }
 .inquiry-form-section-body > .inquiry-task-summary:first-child { margin-top: 0; }
-/* The page's preset direction, read-only while the brief is attached */
-.inquiry-config-brief-direction { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 4px 0 0; }
-.inquiry-config-brief-direction span { color: var(--color-text-muted); font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: .07em; text-transform: uppercase; }
-.inquiry-config-brief-direction b { color: var(--color-text); font-size: 14px; font-weight: 600; line-height: 1.4; }
-/* Sent with a saved lead and unchanged since (04.10): the success colour of the form's «Дякуємо!» line, and one line why
-   the next submit goes without it */
-.inquiry-config-brief[data-sent] { border-left-color: var(--color-success); }
-.inquiry-config-brief[data-sent] .inquiry-config-brief-title { color: var(--color-success); }
-.inquiry-config-brief-sent { flex-basis: 100%; margin: 2px 0 0; color: var(--color-text-secondary); font-size: 13px; line-height: 1.45; }
-.inquiry-config-brief-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px 24px; }
-.inquiry-config-brief-heading > div:first-child { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px 12px; }
-.inquiry-config-brief-title { margin: 0; color: var(--color-accent-strong); font-size: 12px; font-weight: 800; line-height: 1.35; letter-spacing: .1em; text-transform: uppercase; }
-.inquiry-config-brief-heading strong { color: var(--color-text); font: 600 15px/1.25 var(--font-condensed), sans-serif; font-variant-numeric: tabular-nums; }
-.inquiry-config-brief-actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
-.inquiry-config-brief-heading button { flex: none; padding: 0; border: 0; color: var(--color-accent-strong); background: transparent; cursor: pointer; font: 800 12px/1.3 var(--font-manrope), sans-serif; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; text-transform: uppercase; }
-/* 44 px targets: the underline stays on the text (UX review 2026-10: these were 16 px tall). Focus: the site's outer ring
-   (3 px / 4; 3 / 3 before W3-06), as on .inquiry-config-detached and .inquiry-sent buttons */
-.inquiry-config-brief-heading button, .inquiry-config-edit { min-height: 44px; display: inline-flex; align-items: center; }
-.inquiry-config-brief-heading .inquiry-config-brief-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--color-text); }
-/* «Не додавати» steps back from the copper of the ways forward (08.10, audit F87) */
-.inquiry-config-brief-heading .inquiry-config-brief-detach { color: var(--color-text-secondary); }
-/* …and leaves a line with the way back in place of the card */
-.inquiry-config-detached { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; padding: 12px 16px; color: var(--color-text-secondary); border: 1px dashed var(--color-border-strong); font-size: 14px; }
-.inquiry-config-detached button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-accent-strong); font: 700 14px/1.3 var(--font-manrope), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.inquiry-config-brief-toggle svg { width: 15px; height: 15px; color: var(--color-accent); transition: transform var(--site-for-chevron) ease; }
-.inquiry-config-brief-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.inquiry-config-brief-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; margin-top: 16px; padding: 18px 0 2px; border-top: 1px solid var(--color-border); }
-.inquiry-config-brief-sections[hidden] { display: none; }
-.inquiry-config-brief-sections section { min-width: 0; }
-.inquiry-config-brief-sections h4 { margin: 0 0 11px; color: var(--color-accent-strong); font-size: 12px; font-weight: 800; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; }
-.inquiry-config-brief dl { display: grid; gap: 10px; margin: 0; }
-.inquiry-config-brief dl > div { min-width: 0; }
-.inquiry-config-brief dt { margin-bottom: 4px; color: var(--color-text-muted); font-size: 12px; font-weight: 800; line-height: 1.25; letter-spacing: .07em; text-transform: uppercase; }
-.inquiry-config-brief dd { margin: 0; color: var(--color-text); font-size: 14px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
-.inquiry-config-edit { grid-column: 1 / -1; width: fit-content; color: var(--color-accent-strong); font-size: 12px; font-weight: 800; line-height: 1.3; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; text-transform: uppercase; }
 .inquiry-field-full { grid-column: 1 / -1; }
 .inquiry-details { margin-top: 20px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .inquiry-details summary { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 18px; cursor: pointer; list-style: none; color: var(--color-text); font-size: var(--type-action-size); font-weight: var(--type-action-weight); letter-spacing: var(--type-action-track); text-transform: uppercase; }
@@ -1346,11 +1303,6 @@ body:has(> .cookie-banner) > footer { padding-bottom: var(--cookie-banner-cleara
   .inquiry-form-heading { min-height: 0; align-items: center; gap: 14px; padding: 17px 20px; }
   .inquiry-form-section { gap: 14px; padding: 22px 20px 24px; }
   .inquiry-fields-two { grid-template-columns: 1fr; }
-  .inquiry-config-brief { padding: 16px; }
-  .inquiry-config-brief-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .inquiry-config-brief-actions { width: 100%; gap: 0 20px; }
-  .inquiry-config-brief-sections { grid-template-columns: 1fr; gap: 18px; }
-  .inquiry-config-edit { grid-column: 1; }
   .inquiry-choice > div { grid-template-columns: 1fr 1fr; }
   .inquiry-form-submit-layout { grid-template-columns: 1fr; gap: 22px; }
   .inquiry-status { padding-inline: 20px; }

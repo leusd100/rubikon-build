@@ -82,6 +82,7 @@ test.describe('Grain Planner → inquiry handoff', () => {
     await reveal(page);
     const card = attachmentCard(page);
     await expect(card).toContainText('До заявки додано ваш опис задачі');
+    await expect(card.locator('.inquiry-config-brief-toggle')).toHaveCSS('min-height', '44px');
     await expect(card.locator('strong')).toContainText('окремі партії · очищення + сушіння');
     // The brief opens the form and carries the page's direction read-only (owner, 03.10)
     await expect(form(page).locator('.inquiry-form-section-brief')).toBeVisible();

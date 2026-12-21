@@ -1,3 +1,5 @@
+@import '../components/inquiry/attachment.css';
+
 /* The hero follows the site's hero standard (globals.css --hero-*): the window's height, as every direction page
    (owner, 02.10 — it was a shorter «reveal» with the configurator peeking under it). */
 .angary-page .angary-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--hero-gap-actions); }
