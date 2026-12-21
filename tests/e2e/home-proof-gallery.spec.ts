@@ -29,6 +29,33 @@ for (const width of [320, 390]) {
   });
 }
 
+for (const [width, density, candidate] of [[390, 2, 480], [390, 3, 480], [760, 3, 880]] as const) {
+  test(`gallery requests only the ${candidate}w images at ${width}px / DPR ${density}`, async ({ browser, baseURL }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'explicit phone contexts run once per density');
+    const context = await browser.newContext({
+      baseURL, viewport: { width, height: 844 }, deviceScaleFactor: density, isMobile: true, hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      const requested: string[] = [];
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname;
+        if (path.startsWith('/media/home-v2/scope-')) requested.push(path);
+      });
+      await page.goto('/');
+      const images = page.locator('.hv2-gallery-a .hv2-scope-frame');
+      await expect(images).toHaveCount(3);
+      await page.locator('.hv2-gallery-a .hv2-scope-chips').scrollIntoViewIfNeeded();
+      await expect.poll(() => images.evaluateAll(nodes => nodes.every(node =>
+        node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0,
+      ))).toBe(true);
+      expect(requested.sort()).toEqual(['frame', 'panels', 'roof'].map(part => `/media/home-v2/scope-${part}-${candidate}w.webp`));
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 for (const lenis of ['on', 'off']) {
   test(`scope press wins over wheel momentum with Lenis ${lenis}`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'Lenis only runs with a desktop pointer.');
