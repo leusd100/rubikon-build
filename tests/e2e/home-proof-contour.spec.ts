@@ -3291,7 +3291,7 @@ test('«Розібрати» names every part of every node — its step and its
 
 const drawingChunk = /\/ProofDrawings(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/;
 
-test('node drawings wait for the sheet and keep the selected node and its space on a slow connection', async ({ page }) => {
+test('node drawings wait for the first node and keep the selected node and its space on a slow connection', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   let requests = 0;
   let release!: () => void;
@@ -3308,8 +3308,11 @@ test('node drawings wait for the sheet and keep the selected node and its space 
     await expect(stage.getByRole('slider', { name: SLIDER })).toBeEnabled();
     expect(requests).toBe(0);
     await centre(stage);
-    await expect.poll(() => requests).toBe(1);
+    await expect(stage).toBeInViewport();
+    await nextFrames(page, 5);
+    expect(requests).toBe(0);
     const panel = await openNode(page, NODES[0]);
+    await expect.poll(() => requests).toBe(1);
     await panel.getByRole('button', { name: 'Наступний вузол' }).click();
     await panel.getByRole('button', { name: 'Навантаження' }).click();
     await expect(panel).not.toHaveAttribute('data-flow', /.*/);
