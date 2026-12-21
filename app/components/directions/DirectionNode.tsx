@@ -1,8 +1,6 @@
 'use client';
 
-import type { CSSProperties } from 'react';
-import ResponsiveImage from '../ResponsiveImage';
-import { NodeDrawing } from './NodeDrawing';
+import type { CSSProperties, ReactNode } from 'react';
 import { DrawingSheet } from '../DrawingSheet';
 import { useDrawingCamera, type ViewNeeds } from '../useDrawingCamera';
 import { useDrawingTour } from '../useDrawingTour';
@@ -45,8 +43,7 @@ export function DirectionNode({
   title,
   titleId,
   text,
-  image,
-  imageAlt,
+  children,
   node,
   layout,
   className,
@@ -55,8 +52,7 @@ export function DirectionNode({
   title: string;
   titleId: string;
   text: string;
-  image: string;
-  imageAlt: string;
+  children: ReactNode;
   node: DirectionNodeConfig;
   layout: 'media-first' | 'copy-first';
   className?: string;
@@ -98,9 +94,7 @@ export function DirectionNode({
         className={`dn-stage${node.drawing ? ' is-drawing is-node' : ''}`}
         style={{ transform, transition: placed ? undefined : 'none', '--dn-aspect': node.width / node.height } as CSSProperties}
       >
-        {node.drawing
-          ? <NodeDrawing kind={node.drawing} label={`Схема: ${node.overviewCaption}`} />
-          : <ResponsiveImage src={image} alt={imageAlt} sizes="(max-width: 760px) calc(100vw - 32px), 50vw" />}
+        {children}
         <svg className="dn-overlay" viewBox={`0 0 ${node.width} ${node.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           {steps.map((item, index) => (
             <g key={item.title} className={`dn-mark dn-mark-${index + 1}`}>
