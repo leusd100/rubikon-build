@@ -74,6 +74,20 @@ test.describe('W2-14 · the mobile menu on a phone', () => {
     await expect(page.locator('.site-header .mobile-menu summary')).toBeFocused();
   });
 
+  test('a rapid native reopen still handles Escape before the queued toggle event', async ({ page }) => {
+    await openMenu(page, 390, 844);
+    const menu = page.locator('.site-header details.mobile-menu');
+    await menu.evaluate(async (details: HTMLDetailsElement) => {
+      details.open = false;
+      await Promise.resolve();
+      details.open = true;
+      await Promise.resolve();
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await expect(menu).not.toHaveAttribute('open');
+    await expect(menu.locator('summary')).toBeFocused();
+  });
+
   // Low windows: a phone held sideways, short phones, and a larger system text
   // (At 200 % the header itself no longer fits 390 px and widens the page, as on main — a header limit outside this step.)
   for (const { width, height, scale } of [{ width: 844, height: 390, scale: 100 }, { width: 667, height: 375, scale: 100 }, { width: 320, height: 568, scale: 100 }, { width: 390, height: 664, scale: 150 }]) {

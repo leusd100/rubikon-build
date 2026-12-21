@@ -6,24 +6,37 @@ export default function MobileMenu({ children }: Readonly<{ children: ReactNode 
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || !menuRef.current?.open) return;
-      menuRef.current.open = false;
-      menuRef.current.querySelector<HTMLElement>('summary')?.focus();
-    }
+    const menu = menuRef.current;
+    if (!menu) return;
 
-    function closeOutside(event: PointerEvent) {
-      const menu = menuRef.current;
-      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
-        menu.open = false;
-      }
-    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    };
 
-    document.addEventListener('keydown', closeOnEscape);
-    document.addEventListener('pointerdown', closeOutside);
-    return () => {
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    };
+
+    const detach = () => {
       document.removeEventListener('keydown', closeOnEscape);
       document.removeEventListener('pointerdown', closeOutside);
+    };
+    const sync = () => {
+      if (!menu.open) return detach();
+      document.addEventListener('keydown', closeOnEscape);
+      document.addEventListener('pointerdown', closeOutside);
+    };
+
+    // Native details can open before hydration. Follow the attribute before the next input,
+    // even when the browser coalesces several changes into one later toggle event.
+    const observer = new MutationObserver(sync);
+    observer.observe(menu, { attributeFilter: ['open'] });
+    if (menu.open) sync();
+    return () => {
+      observer.disconnect();
+      detach();
     };
   }, []);
 
