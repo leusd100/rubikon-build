@@ -2,17 +2,18 @@
 
    Three zones here: hero → directions → engineering signature (the real object and its contour first, people, two
    explanation cards). The closing conversation block is the site-wide one (app/conversation.css).
-   Every rule is keyed to <main data-home="v2">, so nothing leaks to other pages; the one exception is the :root block
-   at the top, this file's own motion times (Motion v1). It sits on top of the
+   The image cards belong to this route. The other sections are keyed to <main data-home="v2">. The :root block
+   at the top holds this file's motion times (Motion v1). It sits on top of the
    Architectural Copper tokens already on main (#122) and does not change them.
 
-   The signature block is ALWAYS dark (a local charcoal/copper treatment) and does not follow the light/dark switch;
-   the directions band follows it (paper in Light, graphite in Dark).
-
-   Discard cleanly: delete this file, app/components/home-v2/, public/media/home-v2/, and restore app/page.tsx. */
+   Daylight overrides are scoped to the outer sheets. The photographic drawing keeps its charcoal inks. */
 
 /* Choreography (Motion v1, ui-system §6): this file's own times */
 :root {
+  /* the direction cards: the card lifts, its photo zooms and changes tint; a card's or a row's hover answer */
+  --hv2-for-card-image: .65s;
+  --hv2-for-card-image-tint: .4s;
+  --hv2-for-card-hover: .25s;
   /* the contour's layers: reveal and hide, the seam, the split */
   --hv2-for-reveal: 240ms;
   /* a direction's card opening in the row; the proof's frames coming in, one after the other */
@@ -95,6 +96,144 @@
   --hv2-for-cam-leader: 240ms;
   --hv2-at-cam-leader: 460ms;
 }
+
+.directions { color: var(--color-dark-text); background: var(--color-dark); }
+.direction-grid { display: grid; grid-template-columns: 1.15fr .85fr; grid-template-rows: 360px 360px 330px; gap: 18px; }
+.direction-card { position: relative; min-height: 320px; overflow: hidden; background: var(--color-dark-surface); }
+.direction-card:nth-child(1) { border-radius: var(--radius-lg) 0 0; }
+.direction-card:nth-child(2) { border-radius: 0 var(--radius-lg) 0 0; }
+.direction-card:nth-child(4) { border-radius: 0 0 0 var(--radius-lg); }
+.direction-card:nth-child(5) { border-radius: 0 0 var(--radius-lg); }
+.direction-card.wide { grid-row: 1 / span 2; }
+.direction-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) contrast(1.08); transition: transform var(--hv2-for-card-image) var(--ease-premium), filter var(--hv2-for-card-image-tint) ease; }
+.direction-card.wide img { object-position: center 44%; }
+.direction-card.tall img { object-position: center 52%; }
+.direction-card.compact img { object-position: center 48%; }
+.direction-card.concrete img { object-position: center 42%; }
+.direction-card:hover img, .direction-card:focus-visible img { transform: scale(1.035); filter: saturate(.8) contrast(1.05); }
+.direction-card:hover, .direction-card:focus-visible { z-index: 2; }
+.direction-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(23, 25, 24, .62) 0, rgba(23, 25, 24, 0) 30%), linear-gradient(180deg, rgba(8, 9, 11, .08), rgba(8, 9, 11, .86)); }
+.direction-card.roof .direction-shade { background: linear-gradient(180deg, rgba(23, 25, 24, .62) 0, rgba(23, 25, 24, 0) 30%), linear-gradient(180deg, rgba(8, 9, 11, .42), rgba(8, 9, 11, .9)); }
+.direction-card.roof img { object-position: center 48%; }
+.direction-number { position: absolute; top: 30px; left: 34px; color: white; font: 600 14px/1 var(--font-condensed), sans-serif; letter-spacing: .1em; }
+.direction-provenance { position: absolute; top: 24px; right: 24px; padding: 8px 10px; color: white; background: rgba(13,16,14,.82); border: 1px solid rgba(255,255,255,.5); font: 700 12px/1.2 var(--font-condensed), sans-serif; letter-spacing: .04em; }
+.direction-copy { position: absolute; left: 36px; right: 106px; bottom: 34px; container-type: inline-size; }
+/* The title may run --title-overhang past the copy's right inset (into the arrow's reserved column, see below); its size
+   is the tier's --title-size, but never more than that box / --display-fit. */
+.direction-copy strong {
+  --title-size: clamp(30px, 3.15vw, 48px); --title-overhang: 0px;
+  display: block; margin: 0 calc(-1 * var(--title-overhang)) 0 0; letter-spacing: -.03em;
+  font: 400 min(var(--title-size), calc((100cqi + var(--title-overhang)) / var(--display-fit)))/1.06 var(--font-display), var(--font-manrope), sans-serif;
+}
+.direction-card:not(.wide) .direction-copy strong { --title-size: clamp(28px, 2.7vw, 40px); }
+.direction-copy small { display: block; max-width: 620px; margin: 16px 0 0; color: color-mix(in srgb, var(--color-dark-text) 80%, transparent); font-size: 15px; line-height: 1.6; }
+/* The arrow sits beside the description at the bottom of the card, never beside the title, so the title may use the
+   inset that is reserved for the arrow (right 106 vs left 36 = 70 px). Without it «Зерносховища» and «Металоконструкції»
+   were split mid-word in the narrow right-hand cards between 761 and ~910 px. */
+@media (min-width: 761px) and (max-width: 1050px) {
+  .direction-card:not(.wide) .direction-copy strong { --title-overhang: 70px; }
+}
+.direction-arrow { position: absolute; right: 28px; bottom: 28px; display: grid; place-items: center; width: 60px; height: 60px; border: 1px solid rgba(255,255,255,.68); border-radius: 50%; font-size: 22px; transition: color var(--hv2-for-card-hover) var(--ease-standard), background var(--hv2-for-card-hover) var(--ease-standard), border-color var(--hv2-for-card-hover) var(--ease-standard); }
+.direction-card:hover .direction-arrow, .direction-card:focus-visible .direction-arrow { color: var(--color-on-action); background: var(--color-action); border-color: var(--color-action); }
+
+@media (max-width: 760px) {
+  .direction-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+  .direction-card, .direction-card.wide { grid-row: auto; min-height: 390px; }
+  .direction-card:nth-child(n) { border-radius: 0; }
+  .direction-card:first-child { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .direction-card:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  .direction-copy { left: 24px; right: 82px; bottom: 25px; }
+  .direction-copy strong, .direction-card:not(.wide) .direction-copy strong { --title-size: 32px; }
+  /* Same reason as above: «Металоконструкції» did not fit the 222 px left between the insets at 360 px. */
+  .direction-copy strong { --title-overhang: 58px; }
+  .direction-copy small { margin-top: 12px; font-size: 16px; line-height: 1.5; }
+  .direction-number { top: 24px; left: 24px; }
+  .direction-arrow { right: 20px; bottom: 22px; width: 52px; height: 52px; }
+}
+
+/* The outer engineering sheet gets graphite text. Dark ink tokens stay on main
+   so the contour, snow/wind load paths and portalled node sheets are unchanged. */
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-signature {
+  color: var(--day-ink); background: #eae6dd; --focus-ring: #874520;
+  box-shadow: inset 0 1px 0 #c4bdb1, 0 -8px 24px rgb(44 40 32 / .06);
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-signature-lines {
+  background-image: linear-gradient(rgb(75 67 53 / .055) 1px, transparent 1px), linear-gradient(90deg, rgb(75 67 53 / .055) 1px, transparent 1px);
+  opacity: .7;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] :is(.hv2-signature-head, .hv2-work-record, .hv2-proof-facts, .hv2-signature-foot, .hv2-frame-brief) {
+  --hv2-text: #20211f; --hv2-text-2: #4c504a; --hv2-text-3: #5c6059;
+  --hv2-copper-text: #92502b; --hv2-line: #c4bdb1; --hv2-line-strong: #a49e92;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-signature-head { border-color: var(--day-rule); }
+/* This frame already supports paper through semantic inks. Scope the palette to
+   its room: the photographic ProofContour sheet below keeps its charcoal surface. */
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-frame-room {
+  --hv2-text: #20211f; --hv2-text-2: #4c504a; --hv2-text-3: #50564f;
+  --hv2-copper-text: #934923; --hv2-line: #c4bdb1; --hv2-line-strong: #b7afa3;
+  background: var(--day-sheet); color: var(--hv2-text);
+  box-shadow: 0 0 0 16px var(--day-sheet);
+  margin-top: 48px; margin-bottom: 32px;
+  --focus-ring: #934923;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-frame-room .hv2-frame-tour {
+  color-scheme: light;
+  --color-surface-alt: #f3f0e9;
+  --color-text: #20211f; --color-text-secondary: #4c504a; --color-text-muted: #50564f;
+  --color-border-strong: #a49e92;
+  --color-accent: #a0522a; --color-accent-strong: #934923;
+  --color-focus: #934923; --focus-ring: #934923; --focus-gap: #f3f0e9;
+  /* Dark's luminous loads lose contrast on paper. These deeper inks clear 4.5:1
+     even where the same colour names the load in the small legend. */
+  --ft-snow: #2468a7; --ft-wind: #0e756b;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-frame-room .hv2-frame-picture {
+  background: #f3f0e9;
+  border-color: var(--hv2-line-strong);
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-frame-room .ft-link {
+  filter: none; /* paper reads as drawing ink; the charcoal view keeps its existing glow */
+}
+/* Light outer sheet and title block; the photographic drawing keeps its own charcoal inks. */
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour {
+  --sheet-paper: #f3f0e9; --sheet-ink: #b7afa3; --sheet-mark: #934923;
+  box-shadow: 0 0 0 1px #a49e92;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour > .sheet-stamp {
+  --hv2-text: #20211f; --hv2-text-2: #4c504a; --hv2-text-3: #50564f;
+  --hv2-copper-text: #934923; --hv2-line: #c4bdb1; --hv2-line-strong: #857f76;
+  --hv2-scheme: #4c504a; --hv2-load: #2468a7; --hv2-wind: #0e756b;
+  --color-text: #20211f; --color-text-secondary: #4c504a; --color-text-muted: #50564f;
+  --color-accent-strong: #934923; --color-focus: #934923;
+  --focus-ring: #934923; --focus-gap: #f3f0e9;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour .sheet-stamp .hv2-contour-nodes[data-place="block"] button:not([data-hint]) {
+  border-color: #8c7950;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour .sheet-stamp .hv2-contour-brief {
+  color: #f5f2eb; background: #a0522a; border-color: #a0522a;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour .sheet-stamp .hv2-contour-brief:is(:hover, :focus-visible) {
+  color: #f5f2eb; background: #7f3d1d; border-color: #7f3d1d;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour .sheet-stamp .hv2-contour-tour-btn i {
+  border-left-color: #934923;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-contour .sheet-stamp .hv2-contour-tour-btn i[data-stop] {
+  background: #934923;
+}
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-cell { color: var(--day-ink); background: #f3f0e9; }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-cell::before { background: #f3f0e9; }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-chips[data-frames] .hv2-scope-cell { color: var(--day-ink); }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-kind { color: #f5f2eb; }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-kind[data-kind="Схема"] { color: #e2aa80; }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-gallery-a .hv2-scope-cell::after { box-shadow: inset 0 0 0 1px #a49e92; }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-people { border-color: var(--day-rule); }
+html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-signature-foot { border-color: var(--day-rule); }
+@media (max-width: 760px) {
+  html[data-daylight="a"][data-theme="light"] main[data-home="v2"] .hv2-frame-room { box-shadow: 0 0 0 10px var(--day-sheet); margin-top: 34px; }
+}
+
 
 main[data-home="v2"] {
   /* The proof block's tints, here on main — a phone's node sheet is portalled out of the sheet. The loads: the snow blue

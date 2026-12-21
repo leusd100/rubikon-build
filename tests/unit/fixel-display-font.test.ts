@@ -118,7 +118,8 @@ describe('display sizing tokens', () => {
 
   it('sizes the direction titles and hero H1s from --display-fit instead of per-breakpoint numbers', () => {
     expect(globals).toMatch(/--display-fit:\s*9\.23;/);
-    expect(globals).toMatch(/calc\(\(100cqi \+ var\(--title-overhang\)\) \/ var\(--display-fit\)\)/);
+    const home = readFileSync(path.join(process.cwd(), 'app/home-v2.css'), 'utf8');
+    expect(home).toMatch(/calc\(\(100cqi \+ var\(--title-overhang\)\) \/ var\(--display-fit\)\)/);
     expect(globals).toMatch(/\.subhero h1, \.service-subhero h1 \{ font-size: min\(var\(--type-h1\), calc\(100cqi \/ var\(--display-fit\)\)\); \}/);
     // Section titles (PDO-05): on a phone 28–32 px in rem, never larger than the phone H1; from 761 px a 38 px floor.
     // The role tokens took the old names' places in W3-01 (--title-section → --type-h2, --hero-title → --type-h1).
@@ -128,6 +129,6 @@ describe('display sizing tokens', () => {
     expect(globals).not.toMatch(/--display-phone-scale/);
     // The Jost-era fixed sizes for 320 px are gone: the token covers them.
     expect(globals).not.toMatch(/\.subhero h1, \.service-subhero h1 \{ font-size: 36px; \}/);
-    expect(readFileSync(path.join(process.cwd(), 'app/home-v2.css'), 'utf8')).not.toMatch(/10\.9vw - 11\.6px/);
+    expect(home).not.toMatch(/10\.9vw - 11\.6px/);
   });
 });
