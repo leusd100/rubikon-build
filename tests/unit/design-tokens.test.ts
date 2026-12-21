@@ -97,7 +97,7 @@ describe('type scale and labels (W3-02)', () => {
   });
 
   it('puts the titles beside a figure or a form on the compact level, and the closing ones on the minor', () => {
-    expect(globals).toMatch(/\.direction-editorial-copy h2 \{[^}]*font: 400 var\(--type-h2-compact\)/);
+    expect(css['components/directions/direction-template.css']).toMatch(/\.direction-editorial-copy h2 \{[^}]*font: 400 var\(--type-h2-compact\)/);
     expect(globals).toMatch(/\.about-story-copy h2 \{[^}]*font-size: var\(--type-h2-compact\)/);
     expect(css['pro-nas/about.css']).toMatch(/\.about-story-copy h2 \{[^}]*font: 400 var\(--type-h2-compact\)/);
     expect(css['conversation.css']).toMatch(/\.conversation h2 \{[^}]*font: 400 var\(--type-h2-compact\)/);
@@ -224,10 +224,11 @@ describe('section rhythm (W3-03)', () => {
   });
 
   it('joins two neighbours of one tone at the compact space on both sides, and leaves the grain bands their own rhythm', () => {
-    expect(rules(globals, /\.cost-section:has\(\+ \.faq-section\)/)).toEqual([' padding-bottom: var(--section-space-compact); ']);
-    expect(rules(globals, /\.cost-section \+ \.faq-section/)).toEqual([' padding-top: var(--section-space-compact); ']);
+    const template = css['components/directions/direction-template.css'];
+    expect(rules(template, /\.cost-section:has\(\+ \.faq-section\)/)).toEqual([' padding-bottom: var(--section-space-compact); ']);
+    expect(rules(template, /\.cost-section \+ \.faq-section/)).toEqual([' padding-top: var(--section-space-compact); ']);
     // the grain complex → its situations and the FAQ → «Пов’язані» are grain's seams only: compact from 761 px with every
     // grain band, 72 on both sides on a phone («смуги зерна лишаються 72», OD-PX-17 A)
-    expect(globals).not.toMatch(/\.gc-band(:has\(| \+)|\.faq-section(:has\(\+ \.related| \+ \.related)/);
+    expect(globals + template).not.toMatch(/\.gc-band(:has\(| \+)|\.faq-section(:has\(\+ \.related| \+ \.related)/);
   });
 });
