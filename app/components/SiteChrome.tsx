@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { CookieSettingsButton } from './AnalyticsConsent';
 import BrandLogo from './BrandLogo';
 import { FooterSignature } from './FooterSignature';
-import { HeroHeaderState } from './HeroHeaderState';
 import MobileMenu from './MobileMenu';
 import PrimaryNavLinks from './PrimaryNavLinks';
 import { ThemeOptions, ThemeSwitch } from './ThemeControl';
@@ -110,7 +109,6 @@ function SectionDivider({
 export function SiteHeader() {
   return (
     <header className="site-header">
-      <HeroHeaderState />
       <div className="shell nav-wrap">
         <a className="brand-link" href={siteRoutes.home}>
           <Brand idPrefix="header" />

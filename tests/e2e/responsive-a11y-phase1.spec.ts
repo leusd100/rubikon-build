@@ -110,6 +110,21 @@ async function walkBack(page: Page) {
 test.describe('keyboard', () => {
   test.beforeEach(({ page }) => listen(page));
 
+  test('the fixed header switches past 32px and returns after a keyboard jump', async ({ page }) => {
+    await skipBanner(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-hero-header', 'top');
+    for (const top of [33, 32, 600]) {
+      await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), top);
+      await expect(root).toHaveAttribute('data-hero-header', top > 32 ? 'scrolled' : 'top');
+    }
+    await page.keyboard.press('Home');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(root).toHaveAttribute('data-hero-header', 'top');
+  });
+
   test('Tab past the mobile menu’s last item closes it; Shift+Tab back past its button closes it too', async ({ page }, testInfo) => {
     test.skip(!KEYBOARD_PROJECTS.includes(testInfo.project.name), 'each test sets its own windows');
     await skipBanner(page);
