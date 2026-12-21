@@ -1,0 +1,52 @@
+name: Stable browser smoke
+
+# Read-only checks of the live deployment. No nightly schedule or PR Gate dependency.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/stable-browsers.yml
+      - scripts/ci/stable_browsers.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-browsers-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Production (${{ matrix.browser }})
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            os: ubuntu-24.04
+          - browser: firefox
+            os: ubuntu-24.04
+          - browser: safari
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Selenium in a disposable environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-env"
+          "$RUNNER_TEMP/browser-env/bin/python" -m pip install selenium==4.55.0
+      - name: Enable Safari automation on the hosted Mac
+        if: matrix.browser == 'safari'
+        run: sudo safaridriver --enable
+      - name: Exercise the deployed site
+        run: '"$RUNNER_TEMP/browser-env/bin/python" -u scripts/ci/stable_browsers.py ${{ matrix.browser }}'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: stable-${{ matrix.browser }}
+          path: browser-failures/*.png
+          if-no-files-found: ignore
+          retention-days: 3
