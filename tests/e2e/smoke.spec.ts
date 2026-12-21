@@ -239,14 +239,18 @@ test.describe('public route smoke tests', () => {
         // even when loadAndInspectImages forces all lazy images to load.
         const still = hero.locator('img.hv2-hero-still');
         await expect(still).toBeVisible();
-        const { srcset, selected } = await still.evaluate((image: HTMLImageElement) => ({
-          srcset: image.srcset,
+        const { avif, webp, selected } = await still.evaluate((image: HTMLImageElement) => ({
+          avif: image.closest('picture')?.querySelector<HTMLSourceElement>('source[type="image/avif"]')?.srcset ?? '',
+          webp: image.srcset,
           selected: new URL(image.currentSrc).pathname,
         }));
-        expect(srcset).toContain('480w,');
-        expect(srcset).toContain('768w,');
-        expect(srcset).toContain('1024w');
-        expect(srcset.split(',').map((candidate) => candidate.trim().split(' ')[0])).toContain(selected);
+        for (const [format, srcset] of Object.entries({ avif, webp })) {
+          const candidates = srcset.split(',').map(candidate => candidate.trim().split(' '));
+          expect(candidates.map(([, width]) => width)).toEqual(['480w', '768w', '1024w']);
+          const paths = candidates.map(([path]) => path);
+          expect(paths.every(path => path.endsWith(`.${format}`))).toBe(true);
+          if (format === 'avif') expect(paths).toContain(selected);
+        }
         expect(currentImageSources.some((source) => source.includes('/media-responsive/direction-'))).toBe(false);
       } else if (route.hasResponsiveImages) {
         expect(
