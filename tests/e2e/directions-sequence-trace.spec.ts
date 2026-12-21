@@ -56,7 +56,7 @@ const file = (url: string) => url.split('/').pop() ?? '';
 // The photo's file names its theme, direction and crop; its drawing's must name the same
 function drawingOf(photo: string) {
   const name = file(photo);
-  const [, style, direction] = /(?:directions-sequence|mobile-directions)-(daylight|blue-hour)-([a-z-]+?)(?:-portrait)?-\d+w\./.exec(name) ?? [];
+  const [, style, direction] = /(?:directions-sequence|mobile-directions|direction-hero)-(daylight|blue-hour)-([a-z-]+?)(?:-portrait)?-\d+w\./.exec(name) ?? [];
   let crop = name.includes('-portrait-') ? 'portrait' : 'landscape';
   if (name.startsWith('mobile-directions-')) crop = 'mobile';
   return new RegExp(`^seq-trace-${style}-${direction}-${crop}\\.[0-9a-f]{8}\\.svg$`);

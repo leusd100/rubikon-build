@@ -122,14 +122,18 @@ def main() -> None:
             widths = sorted(set(WIDTHS + ([image.width] if is_sequence else [])))
             emit_variants(image, output_prefix, base, widths, results, quality)
             if output_prefix in DIRECTION_HERO_AVIF_QUALITY:
-                emit_variants(image, output_prefix, base, widths, results,
+                # generate-sequence-avif.mjs supplies the two large daylight grain AVIFs.
+                grain = output_prefix == "direction-hero-photo-variant" and base == "zernoskhovyshcha"
+                avif_widths = [w for w in widths if w != 1536] if grain else widths
+                emit_variants(image, output_prefix, base, avif_widths, results,
                               DIRECTION_HERO_AVIF_QUALITY[output_prefix], fmt="AVIF")
                 crop_width = DIRECTION_HERO_PORTRAIT_WIDTH
                 left = round((image.width - crop_width) * DIRECTION_HERO_PORTRAIT_POSITIONS[base])
                 portrait = image.crop((left, 0, left + crop_width, image.height))
                 emit_variants(portrait, output_prefix, base + "-portrait", [crop_width], results, quality)
-                emit_variants(portrait, output_prefix, base + "-portrait", [crop_width], results,
-                              DIRECTION_HERO_AVIF_QUALITY[output_prefix], fmt="AVIF")
+                if not grain:
+                    emit_variants(portrait, output_prefix, base + "-portrait", [crop_width], results,
+                                  DIRECTION_HERO_AVIF_QUALITY[output_prefix], fmt="AVIF")
             if is_sequence:
                 crop_width = min(image.width, round(image.height * 3 / 4))
                 left = round((image.width - crop_width) * SEQUENCE_CONCEPT_PORTRAIT_POSITIONS[base])
