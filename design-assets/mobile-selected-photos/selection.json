@@ -30,21 +30,33 @@
           "width": 480,
           "height": 720,
           "bytes": 51380,
-          "path": "/media/home-v2/concepts/hero-frame-photo-v1-480w.56dee54d.webp"
+          "path": "/media/home-v2/concepts/hero-frame-photo-v1-480w.56dee54d.webp",
+          "avifBytes": 40946,
+          "avifPath": "/media/home-v2/concepts/hero-frame-photo-v1-480w.45b0ce61.avif"
         },
         {
           "width": 768,
           "height": 1152,
           "bytes": 126382,
-          "path": "/media/home-v2/concepts/hero-frame-photo-v1-768w.d8b7e3a1.webp"
+          "path": "/media/home-v2/concepts/hero-frame-photo-v1-768w.d8b7e3a1.webp",
+          "avifBytes": 97236,
+          "avifPath": "/media/home-v2/concepts/hero-frame-photo-v1-768w.aeadd46b.avif"
         },
         {
           "width": 1024,
           "height": 1536,
           "bytes": 212476,
-          "path": "/media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp"
+          "path": "/media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp",
+          "avifBytes": 157201,
+          "avifPath": "/media/home-v2/concepts/hero-frame-photo-v1-1024w.212d3dcb.avif"
         }
-      ]
+      ],
+      "avif": {
+        "encoder": "sharp 0.34.5",
+        "quality": 60,
+        "effort": 6,
+        "chromaSubsampling": "4:4:4"
+      }
     },
     "about": {
       "sourceSize": [

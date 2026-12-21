@@ -111,7 +111,7 @@ test('the homepage phone hero has no video and no pause button', async ({ page }
   }
 });
 
-for (const [density, width] of [[1, 480], [2, 1024]] as const) {
+for (const [density, width] of [[1, 480], [1.75, 768], [2, 1024], [3, 1024]] as const) {
   test(`HOME first visit at 390 px / DPR ${density} fetches only its selected hero poster`, async ({ browser, baseURL }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'explicit cold contexts run once per density');
     const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 },
@@ -129,7 +129,7 @@ for (const [density, width] of [[1, 480], [2, 1024]] as const) {
       await expect.poll(() => still.evaluate((element) => {
         const image = element as HTMLImageElement;
         return image.complete && image.naturalWidth > 0 ? new URL(image.currentSrc).pathname : null;
-      })).toMatch(new RegExp(`/media/home-v2/concepts/hero-frame-photo-v1-${width}w\\.[a-f0-9]{8}\\.webp$`));
+      })).toMatch(new RegExp(`/media/home-v2/concepts/hero-frame-photo-v1-${width}w\\.[a-f0-9]{8}\\.avif$`));
       const selected = await still.evaluate(element => new URL((element as HTMLImageElement).currentSrc).pathname);
       expect(posters).toEqual([selected]);
       await expect(page.locator('.hero video')).toHaveCount(0);
@@ -345,7 +345,7 @@ for (const deviceScaleFactor of [1, 2]) {
         await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).currentSrc)).toContain(target.family);
         await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
         const selected = await image.evaluate(element => new URL((element as HTMLImageElement).currentSrc).pathname);
-        expect(selected).toMatch(target.path === '/' ? /-(480|768|1024)w\.[a-f0-9]{8}\.webp$/ : /-(480|683)w\.[a-f0-9]{8}\.webp$/);
+        expect(selected).toMatch(target.path === '/' ? /-(480|768|1024)w\.[a-f0-9]{8}\.avif$/ : /-(480|683)w\.[a-f0-9]{8}\.webp$/);
         expect(posters, 'SSR preload and hydrated img select the same resource, with no old poster').toEqual([selected]);
         expect(videos, 'a phone must not request any hero montage').toEqual([]);
         await expect(image).toHaveAttribute('loading', 'eager');

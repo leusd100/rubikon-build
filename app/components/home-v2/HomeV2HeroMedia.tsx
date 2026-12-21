@@ -1,7 +1,5 @@
 'use client';
 
-/* eslint-disable @next/next/no-img-element -- same reason as ResponsiveImage: next/image resizing is a no-op in
-   this vinext/Cloudflare deployment, so the static phone hero ships pre-generated WebP variants. */
 import { useSyncExternalStore } from 'react';
 import { DirectionHeroVideo } from '../DirectionHeroVideo';
 import { useViewportVariant } from '../../hooks/useViewportVariant';
@@ -10,8 +8,10 @@ import { useViewportVariant } from '../../hooks/useViewportVariant';
 // phone montage. Owner selected photo A, «Каркас і простір», on 03.11.
 // This is a generated illustration, not a completed RUBIKON project. HOME keeps «Ілюстрація».
 const STATIC_QUERY = '(max-width: 760px)';
-export const HERO_STATIC_SRC = '/media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp';
+const HERO_STATIC_SRC = '/media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp';
 const HERO_STATIC_SRCSET = '/media/home-v2/concepts/hero-frame-photo-v1-480w.56dee54d.webp 480w, /media/home-v2/concepts/hero-frame-photo-v1-768w.d8b7e3a1.webp 768w, /media/home-v2/concepts/hero-frame-photo-v1-1024w.c735669a.webp 1024w';
+
+const HERO_AVIF_SRCSET = '/media/home-v2/concepts/hero-frame-photo-v1-480w.45b0ce61.avif 480w, /media/home-v2/concepts/hero-frame-photo-v1-768w.aeadd46b.avif 768w, /media/home-v2/concepts/hero-frame-photo-v1-1024w.212d3dcb.avif 1024w';
 
 // The desktop clips carry the hero's 0.85 slow-down in the file: re-timed and motion-interpolated to an even 30 fps
 // (scripts/retime-hero-clips.py), they play at 1.0 and every frame stays on screen for two 60 Hz refreshes. Slowed down
@@ -40,20 +40,23 @@ export function HomeV2HeroMedia() {
 
   if (isStatic) {
     return (
-      <img
-        className="direction-hero-poster hv2-hero-still"
-        src={HERO_STATIC_SRC}
-        srcSet={HERO_STATIC_SRCSET}
-        sizes="100vw"
-        width={1024}
-        height={1536}
-        alt=""
-        aria-hidden="true"
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-      />
+      <picture>
+        <source type="image/avif" srcSet={HERO_AVIF_SRCSET} sizes="100vw" />
+        <img
+          className="direction-hero-poster hv2-hero-still"
+          src={HERO_STATIC_SRC}
+          srcSet={HERO_STATIC_SRCSET}
+          sizes="100vw"
+          width={1024}
+          height={1536}
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
+      </picture>
     );
   }
 
@@ -64,6 +67,7 @@ export function HomeV2HeroMedia() {
       sources={tablet ? ['/media/about/home-tablet-montage-v3.mp4'] : desktopSources}
       poster={tablet ? '/media/about/home-tablet-poster.webp' : '/media/about/straight-line-poster.webp'}
       mobilePoster={HERO_STATIC_SRC}
+      mobilePosterAvifSrcSet={HERO_AVIF_SRCSET}
       mobilePosterSrcSet={HERO_STATIC_SRCSET}
       mobilePosterSizes="100vw"
       clipDurationMs={2500}
