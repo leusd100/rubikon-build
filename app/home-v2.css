@@ -70,10 +70,6 @@
   /* the scope drawings */
   --hv2-for-scope-hover: .25s;
   --hv2-for-scope-hint: 200ms;
-  --hv2-for-scope-draw: 1100ms;
-  --hv2-at-scope-draw: 150ms;
-  --hv2-at-scope-draw-step: 280ms;
-  --hv2-for-scope-glint: 1100ms;
   /* the proof frame and its detail sheet */
   --hv2-for-proof-part: 300ms;
   --hv2-for-ring-width: 200ms;
@@ -1120,28 +1116,9 @@ main[data-home="v2"] .hv2-scope-cell:is(:hover, :focus-visible, [aria-pressed="t
 @media (hover: none) { main[data-home="v2"] .hv2-scope-hint { opacity: .85; } }
 @media (max-width: 760px) { main[data-home="v2"] .hv2-scope-hint { top: 6px; right: 6px; } } /* 12 px like the rest (PDO-16; 11 / 10 before) */
 main[data-home="v2"] .hv2-scope-chips li + li { border-left: 1px solid var(--hv2-line-strong); }
-main[data-home="v2"] .hv2-scope-glyph { display: block; width: 100%; max-width: 150px; height: auto; overflow: visible; }
-main[data-home="v2"] .hv2-scope-glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-main[data-home="v2"] .hv2-scope-outline { stroke: var(--hv2-line-strong); stroke-width: .8; transition: stroke var(--hv2-for-scope-hover) var(--ease-standard); }
-main[data-home="v2"] .hv2-scope-part { stroke: var(--hv2-copper); stroke-width: 1.15; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-width var(--hv2-for-scope-hover) ease; }
-main[data-home="v2"] .hv2-scope-glint { opacity: 0; filter: drop-shadow(0 0 1.5px rgba(240, 180, 138, .9)); }
-main[data-home="v2"] .hv2-scope-glint path { stroke: #f6d2b4; stroke-width: 1.7; stroke-dasharray: .35 1; stroke-dashoffset: .35; }
-main[data-home="v2"] .hv2-scope-chips[data-draw="armed"] .hv2-scope-part { stroke-dashoffset: 1; }
-main[data-home="v2"] .hv2-scope-chips[data-draw="on"] .hv2-scope-part { animation: hv2-scope-draw var(--hv2-for-scope-draw) var(--ease-premium) both; animation-delay: calc(var(--hv2-at-scope-draw) + var(--i, 0) * var(--hv2-at-scope-draw-step)); }
-/* Pointed at, once the first drawing is done, a cell's part stays drawn, a touch heavier, and a light runs along it once
-   (owner, 04.10: redrawing it from nothing flickered) */
 @media (hover: hover) {
   main[data-home="v2"] .hv2-scope-chips li:hover { background: color-mix(in srgb, var(--hv2-copper) 7%, transparent); }
-  main[data-home="v2"] .hv2-scope-chips li:hover .hv2-scope-outline { stroke: var(--hv2-text-3); }
-  main[data-home="v2"] .hv2-scope-chips:not([data-draw="armed"], [data-draw="on"]) li:hover .hv2-scope-part { stroke-width: 1.45; }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  main[data-home="v2"] .hv2-scope-chips:not([data-draw="armed"], [data-draw="on"]) li:hover .hv2-scope-glint { animation: hv2-scope-glint var(--hv2-for-scope-glint) ease both; }
-  main[data-home="v2"] .hv2-scope-chips:not([data-draw="armed"], [data-draw="on"]) li:hover .hv2-scope-glint path { animation: hv2-scope-run var(--hv2-for-scope-glint) var(--ease-standard) both; }
-}
-@keyframes hv2-scope-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes hv2-scope-glint { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes hv2-scope-run { from { stroke-dashoffset: .35; } to { stroke-dashoffset: -1; } }
 
 /* --- people: compact, beside the proof, no portraits --- */
 /* The people: no portraits (#124), but the block's weight: the family line as a statement, the two names beside it */

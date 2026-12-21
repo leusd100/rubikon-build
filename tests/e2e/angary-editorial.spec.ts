@@ -155,6 +155,10 @@ test('/angary shows HOME\'s real hangar after the frame, with its attribution an
   await expect(real.getByRole('heading', { level: 2 })).toHaveText('Ангар: каркас, стінові панелі, покрівля');
   await expect(real).toContainText(proof.attribution);
   await expect(real.locator('.hv2-scope-chips li')).toHaveText([...proof.scope.subject]);
+  const scope = real.locator('.hv2-scope-chips');
+  await expect(scope.locator('button')).toHaveCount(0);
+  await expect(scope.locator('li > svg.hv2-scope-glyph[aria-hidden="true"] > path.hv2-scope-part')).toHaveCount(proof.scope.subject.length);
+  await expect(scope.locator('svg path')).toHaveCount(proof.scope.subject.length * 2);
   const stamp = real.locator('.sheet-stamp');
   await expect(stamp).toContainText('Фото об’єкта');
   await expect(stamp).toContainText(`Реальний об’єкт. ${proof.caption}. Фото з ретушшю переднього плану.`);

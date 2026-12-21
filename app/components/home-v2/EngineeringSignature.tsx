@@ -64,7 +64,7 @@ function ProofStage({ proof }: Readonly<{ proof: HomeProofCase }>) {
           <h3>Ангар: каркас, стінові панелі, покрівля</h3>
           {/* the provenance in full, under the sheet (its title block says only what the two halves are): before RUBIKON
               BUILD, and the photo's foreground retouched */}
-          <ScopeCells items={scope.subject} linked frames={SCOPE_FRAMES} />
+          <ScopeCells items={scope.subject} frames={SCOPE_FRAMES} />
           <p className="hv2-gallery-provenance">{proof.attribution} Фото з ретушшю переднього плану.</p>
         </div>
         {/* No portraits (the generated ones were removed in #124). */}
