@@ -176,6 +176,9 @@ export function summaryMarkdown({ url, sha, startedAt, requestedRuns, results })
 
 async function callPsi({ url, strategy, apiKey }) {
   const query = new URLSearchParams({ url, strategy, category: 'performance' });
+  if (process.env.PSI_FULL_SITE === 'true') {
+    for (const category of ['accessibility', 'best-practices', 'seo']) query.append('category', category);
+  }
   const response = await fetch(`${PSI_ENDPOINT}?${query}`, {
     headers: { 'X-goog-api-key': apiKey },
     signal: AbortSignal.timeout(120_000),

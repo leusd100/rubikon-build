@@ -244,7 +244,10 @@ describe('CLI form factor selection', () => {
       import { appendFileSync } from 'node:fs';
       let count = 0;
       globalThis.fetch = async (url, options) => {
-        const strategy = new URL(url).searchParams.get('strategy');
+        const params = new URL(url).searchParams;
+        const strategy = params.get('strategy');
+        const expected = process.env.PSI_FULL_SITE === 'true' ? 'performance,accessibility,best-practices,seo' : 'performance';
+        if (params.getAll('category').join(',') !== expected) throw new Error('Unexpected categories');
         if (options.headers['X-goog-api-key'] !== 'fixture-only') throw new Error('Unexpected key');
         appendFileSync(process.env.PSI_MOCK_LOG, strategy + '\\n');
         count += 1;
@@ -258,6 +261,7 @@ describe('CLI form factor selection', () => {
     `;
     try {
       for (const [name, args, strategies] of [
+        ['full', ['--runs', '1'], ['mobile', 'desktop']],
         ['mobile', ['--strategy', 'mobile', '--runs', '1'], ['mobile']],
         ['desktop', ['--strategy', 'desktop', '--runs', '1'], ['desktop']],
         ['default', [], ['mobile', 'mobile', 'mobile', 'desktop', 'desktop', 'desktop']],
@@ -267,7 +271,7 @@ describe('CLI form factor selection', () => {
         const child = spawnSync(process.execPath, [
           '--import', `data:text/javascript;base64,${Buffer.from(mockModule).toString('base64')}`,
           fileURLToPath(new URL('../../../scripts/perf/pagespeed.mjs', import.meta.url)), ...args, '--out', out,
-        ], { env: { ...process.env, PAGESPEED_API_KEY: 'fixture-only', PSI_MOCK_LOG: log,
+        ], { env: { ...process.env, PAGESPEED_API_KEY: 'fixture-only', PSI_MOCK_LOG: log, PSI_FULL_SITE: String(name === 'full'),
           GITHUB_STEP_SUMMARY: '', GITHUB_SHA: 'fixture' }, encoding: 'utf8', timeout: 10_000 });
         expect(child.status, child.stderr).toBe(0);
         expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual(strategies);
