@@ -15,6 +15,10 @@ const announce = (focus: ScopeFocus) => window.dispatchEvent(new CustomEvent<Sco
  *  `kind` says which, on the picture itself: an illustration explains, a photo proves */
 export type ScopeFrame = { src: string; srcSet: string; kind: 'Фото' | 'Схема' };
 
+// At phone widths the image occupies 38% of the row inside two 16px gutters.
+// Covering the 108px height with a 4:3 photo needs at least 144px of source width.
+const FRAME_SIZES = '(max-width: 760px) max(144px, 38vw - 12px), 33vw';
+
 export function ScopeCells({ items, frames }: Readonly<{ items: readonly string[]; frames: Readonly<Record<string, ScopeFrame>> }>) {
   const listRef = useRef<HTMLUListElement>(null);
   // The cell pressed, which keeps its part lit
@@ -63,7 +67,7 @@ export function ScopeCells({ items, frames }: Readonly<{ items: readonly string[
         const glyph = frame && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- as ResponsiveImage: next/image resizing is a no-op in this build */}
-            <img className="hv2-scope-frame" src={frame.src} srcSet={frame.srcSet} sizes="(max-width: 760px) 92vw, 33vw" alt="" width={880} height={660} loading="lazy" decoding="async" />
+            <img className="hv2-scope-frame" src={frame.src} srcSet={frame.srcSet} sizes={FRAME_SIZES} alt="" width={880} height={660} loading="lazy" decoding="async" />
             <span className="hv2-scope-kind" data-kind={frame.kind}>{frame.kind}</span>
           </>
         );
