@@ -22,6 +22,10 @@ on:
     - cron: '30 5 * * *'
   workflow_dispatch:
     inputs:
+      full_site:
+        description: 'All public production pages, both devices, four categories, one run each (ignores other inputs)'
+        type: boolean
+        default: false
       url:
         description: 'https:// URL to measure'
         required: false
@@ -44,7 +48,7 @@ concurrency:
   # A newer deploy or manual run supersedes a measurement still waiting for or measuring the previous one; neither
   # cancels the daily pages. A deploy measured while the daily run is on HOME may get PSI's cached analysis of the old
   # code (the cache check in pagespeed.mjs sees only its own run): compare its fetch times with the deploy time.
-  group: pagespeed-monitor-${{ github.event_name == 'schedule' && 'daily' || 'deploy' }}
+  group: pagespeed-monitor-${{ inputs.full_site && 'full-site' || github.event_name == 'schedule' && 'daily' || 'deploy' }}
   cancel-in-progress: true
 
 jobs:
@@ -84,6 +88,7 @@ jobs:
         if: env.skip != 'true'
         env:
           PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+          PSI_FULL_SITE: ${{ inputs.full_site || 'false' }}
           PSI_URL: ${{ inputs.url || 'https://rubikonbuild.com/' }}
           PSI_RUNS: ${{ inputs.runs || '3' }}
           PSI_STRATEGY: ${{ inputs.strategy || 'both' }}
@@ -98,7 +103,21 @@ jobs:
             /yak-pratsyuiemo:mobile
             /metalokonstruktsii:mobile
         run: |
-          if [ "$GITHUB_EVENT_NAME" != schedule ]; then
+          if [ "$PSI_FULL_SITE" = true ]; then
+            : "${PAGESPEED_API_KEY:?PageSpeed key is required for the site audit}"
+            PSI_RUNS=1
+            PSI_DAILY_PAGES=$(curl -fsS --max-time 30 https://rubikonbuild.com/sitemap.xml | node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              const paths = new Set();
+              for (const [, url] of readFileSync(0, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+                const { origin, pathname } = new URL(url);
+                if (origin !== "https://rubikonbuild.com" || !/^\/[a-z0-9-]*$/.test(pathname)) throw new Error("Unexpected sitemap URL");
+                paths.add(pathname + ":both");
+              }
+              if (!paths.has("/:both") || paths.size < 2 || paths.size > 20) throw new Error("Unexpected sitemap size");
+              console.log([...paths].join(" "));
+            ')
+          elif [ "$GITHUB_EVENT_NAME" != schedule ]; then
             node scripts/perf/pagespeed.mjs --url "$PSI_URL" --runs "$PSI_RUNS" --strategy "$PSI_STRATEGY" --out psi-results
             exit
           fi
