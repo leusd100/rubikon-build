@@ -8,6 +8,7 @@ type DirectionHeroVideoProps = {
   sources: string[];
   poster: string;
   mobilePoster: string;
+  mobilePosterAvifSrcSet?: string;
   mobilePosterSrcSet?: string;
   mobilePosterSizes?: string;
   mobilePosterMediaQuery?: string;
@@ -26,6 +27,7 @@ export function DirectionHeroVideo({
   sources,
   poster,
   mobilePoster,
+  mobilePosterAvifSrcSet,
   mobilePosterSrcSet,
   mobilePosterSizes,
   mobilePosterMediaQuery = '(max-width: 760px)',
@@ -154,8 +156,9 @@ export function DirectionHeroVideo({
       <link
         rel="preload"
         as="image"
-        href={mobilePoster}
-        imageSrcSet={mobilePosterSrcSet}
+        type={mobilePosterAvifSrcSet ? 'image/avif' : undefined}
+        href={mobilePosterAvifSrcSet ? undefined : mobilePoster}
+        imageSrcSet={mobilePosterAvifSrcSet ?? mobilePosterSrcSet}
         imageSizes={mobilePosterSizes}
         media={mobilePosterMediaQuery}
         fetchPriority="high"
@@ -168,6 +171,9 @@ export function DirectionHeroVideo({
         fetchPriority="high"
       />
       <picture>
+        {mobilePosterAvifSrcSet && (
+          <source media={mobilePosterMediaQuery} type="image/avif" srcSet={mobilePosterAvifSrcSet} sizes={mobilePosterSizes} />
+        )}
         <source media={mobilePosterMediaQuery} srcSet={mobilePosterSrcSet ?? mobilePoster} sizes={mobilePosterSizes} />
         <img
           aria-hidden="true"
