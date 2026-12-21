@@ -34,7 +34,7 @@
 .angary-real-facts .eyebrow { margin-bottom: 18px; }
 .angary-real-facts h2 { margin: 0; font: 400 var(--type-h2-minor)/1.06 var(--font-display), var(--font-manrope), sans-serif; letter-spacing: -.02em; text-wrap: balance; }
 .angary-real-facts > p:not(.eyebrow) { max-width: 520px; margin: 16px 0 0; color: var(--color-text-secondary); font-size: 16px; line-height: 1.6; }
-/* HOME's scope cells (ScopeCells.tsx; HOME's styles stay on HOME): the building, and in copper the part each confirmed
+/* HangarScope: the building, and in copper the part each confirmed
    work names. Drawn complete here — the frame tour above is the page's one moving drawing. */
 .angary-real .hv2-scope-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 26px 0 0; padding: 0; list-style: none; border: 1px solid var(--color-border-strong); }
 .angary-real .hv2-scope-chips li { display: grid; align-content: start; gap: 12px; min-width: 0; padding: 16px 18px 14px; color: var(--color-text); font: var(--type-label-tech-weight) var(--type-label-tech-size)/1.2 var(--font-condensed), sans-serif; letter-spacing: var(--type-label-tech-track); text-transform: uppercase; }
