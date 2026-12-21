@@ -127,7 +127,7 @@ export function useDrawingTour(
     observer.observe(visual);
     return () => {
       observer.disconnect();
-      visual.removeAttribute('data-tour-offscreen');
+      delete visual.dataset.tourOffscreen;
       window.clearTimeout(beat.current);
       beat.current = 0;
     };
