@@ -324,7 +324,7 @@ for (const viewport of [
         node.complete && node.naturalWidth > 0)).toBe(true);
       const src = await image.evaluate((node: HTMLImageElement) => node.currentSrc);
       const family = path === '/napryamky'
-        ? viewport.width <= 760 ? 'mobile-directions-blue-hour-' : 'directions-sequence-blue-hour-'
+        ? viewport.width <= 760 ? 'mobile-directions-blue-hour-' : 'direction-hero-blue-hour-'
         : path === '/pokrivelni-roboty' && viewport.width <= 440 ? 'direction-hero-roof-mobile-dark-' : 'direction-hero-blue-hour-';
       expect(src, path).toContain(family);
     }
@@ -367,9 +367,7 @@ for (const viewport of [
         expect(requests, `${path}: hero files fetched`).toHaveLength(1);
         expect(shown, `${path}: the art shown is the one fetched`).toBe(requests[0]);
         expect(shown, `${path}: ${mode.shown} art`).toMatch(mode.shown === 'dark' ? /blue-hour|-dark-/ : /photo-variant|daylight|-light-/);
-        // a direction page's hero comes in AVIF in every theme mode, the phone's window and, since 20.11, the landscape
-        // art too (/napryamky's sequence ships WebP)
-        if (path !== '/napryamky') expect(shown, `${path}: ${mode.shown} art in AVIF`).toMatch(/\.avif$/);
+        expect(shown, `${path}: ${mode.shown} art in AVIF`).toMatch(/\.avif$/);
       }
     });
   }

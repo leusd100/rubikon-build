@@ -1,3 +1,5 @@
+import { avifSrcSet, darkLandscape } from './directionLandscape';
+
 export type DirectionsHeroSequenceAsset = {
   id: string;
   daylight: SequenceMedia;
@@ -9,6 +11,7 @@ export type DirectionsHeroSequenceAsset = {
 type SequenceMedia = {
   fallbackSrc: string;
   srcSet: string;
+  avifSrcSet: string;
   portraitSrcSet: string;
   mobile: { avif: string; webp: string };
   width: number;
@@ -66,9 +69,20 @@ const mobileSources: Record<string, { avif: string; webp: string }> = {
   },
 };
 
-const media = (style: string, name: string, landscape: ResponsiveVariants, portrait: ResponsiveVariants, width = 1881, height = 836): SequenceMedia => ({
+// Landscape AVIF hashes in the same order as the WebP widths below (generate-sequence-avif.mjs).
+const daylightHashes = {
+  'angary': ['83b69623', '6f326755', '1c792ef4', '364dc85e'],
+  'zernoskhovyshcha': ['e474b678', 'cdeba228', 'a32693a7', 'ea51074d', 'dcd798a9'],
+  'metalokonstruktsii': ['a5486f56', '58693da1', '974633a4', '37bc8718'],
+  'betonni-roboty': ['f38bff88', 'c723125f', '308532af', '1462dbe3'],
+  'pokrivelni-roboty': ['46a5b34e', '92452782', '8616f67a', '4ade5f2f', '4dc31337'],
+};
+
+const media = (style: 'blue-hour' | 'daylight', name: keyof typeof darkLandscape, landscape: ResponsiveVariants, portrait: ResponsiveVariants, width = 1881, height = 836): SequenceMedia => ({
   fallbackSrc: `/media-responsive/directions-sequence-${style}-${name}-1536w.${landscape[3][1]}.webp`,
   srcSet: responsiveSrcSet(style, name, landscape),
+  avifSrcSet: style === 'blue-hour' ? darkLandscape[name]
+    : avifSrcSet('directions-sequence-daylight', name, daylightHashes[name], landscape.map(([w]) => w)),
   portraitSrcSet: responsiveSrcSet(style, name, portrait, true),
   mobile: mobileSources[`${style}/${name}`],
   width,

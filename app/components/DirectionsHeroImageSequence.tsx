@@ -198,7 +198,9 @@ export function DirectionsHeroImageSequence() {
             {shouldAttachSource && <source media={PHONE} type="image/webp" srcSet={art.mobile.webp} sizes="100vw" />}
             {system && <source data-dark="" media={darkMedia(PORTRAIT_TABLET)} suppressHydrationWarning type="image/webp" srcSet={asset.dark.portraitSrcSet} sizes={PORTRAIT_SIZES} />}
             {shouldAttachSource && <source media={PORTRAIT_TABLET} type="image/webp" srcSet={art.portraitSrcSet} sizes={PORTRAIT_SIZES} />}
+            {system && <source data-dark="" media={darkMedia()} suppressHydrationWarning type="image/avif" srcSet={asset.dark.avifSrcSet} sizes={LANDSCAPE_SIZES} />}
             {system && <source data-dark="" media={darkMedia()} suppressHydrationWarning type="image/webp" srcSet={asset.dark.srcSet} sizes={LANDSCAPE_SIZES} />}
+            {shouldAttachSource && <source type="image/avif" srcSet={art.avifSrcSet} sizes={LANDSCAPE_SIZES} />}
             {shouldAttachSource && <source type="image/webp" srcSet={art.srcSet} sizes={LANDSCAPE_SIZES} />}
             {system && <script dangerouslySetInnerHTML={{ __html: HERO_THEME_SCRIPT }} />}
             <img

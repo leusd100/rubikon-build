@@ -122,7 +122,7 @@ for (const viewport of [
       await expect(frame).toHaveAttribute('data-art-theme', 'dark');
       await expect.poll(() => frame.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
       const src = await frame.evaluate((node: HTMLImageElement) => node.currentSrc);
-      expect(src).toContain(`${viewport.width <= 760 ? 'mobile-directions' : 'directions-sequence'}-blue-hour-${sequenceNames[index]}-`);
+      expect(src).toContain(`${viewport.width <= 760 ? 'mobile-directions' : 'direction-hero'}-blue-hour-${sequenceNames[index]}-`);
       expect(src.includes('-portrait-')).toBe(viewport.width > 760 && viewport.width < viewport.height);
       if (index < sequenceNames.length - 1) await page.clock.fastForward(6000);
     }
@@ -158,7 +158,9 @@ test('changing theme while the carousel is paused preserves the slide and pause 
     await chooseTheme(page, theme);
     await expect(first).toHaveAttribute('data-art-theme', theme);
     await expect.poll(() => first.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
-    expect(await first.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain(`${page.viewportSize()!.width <= 760 ? 'mobile-directions' : 'directions-sequence'}-${style}-angary-`);
+    const landscape = theme === 'dark' ? 'direction-hero' : 'directions-sequence';
+    const family = page.viewportSize()!.width <= 760 ? 'mobile-directions' : landscape;
+    expect(await first.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain(`${family}-${style}-angary-`);
     await expect(first).toHaveClass(/is-active/);
     await expect(hero.getByRole('button', { name: 'Відтворити показ напрямів' })).toBeVisible();
   }
@@ -209,6 +211,7 @@ for (const viewport of [
       const source = await frame.evaluate((image: HTMLImageElement) => image.currentSrc);
       expect(source).toContain(`${phone ? 'mobile-directions' : 'directions-sequence'}-daylight-${sequenceNames[index]}-`);
       expect(source.includes('-portrait-')).toBe(portrait);
+      expect(source.endsWith('.avif')).toBe(!portrait);
       if (phone) {
         expect(source).toMatch(/-(480|960)w\.[0-9a-f]{8}\.avif$/);
         const image = await frame.evaluate((node: HTMLImageElement) => {

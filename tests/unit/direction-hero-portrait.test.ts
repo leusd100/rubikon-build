@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { directionsHeroSequenceAssets } from '../../app/data/directionsHeroSequenceManifest';
 import { directionHeroImageAssets } from '../../app/data/directionHeroImageManifest';
 
 // The phone file of a direction hero is the art's 784 × 1024 window at native size, cut where object-position puts the
@@ -54,6 +55,25 @@ describe('direction hero phone window', () => {
         expect(file.replace(/\.[0-9a-f]{8}\.avif$/, '')).toBe(webp[index][0].replace(/\.[0-9a-f]{8}\.webp$/, ''));
         expect(imageSize(file), file).toEqual(imageSize(webp[index][0]));
       }
+    }
+  });
+});
+
+describe('directions sequence landscape sources', () => {
+  it.each(directionsHeroSequenceAssets)('$id keeps the WebP dimensions and shares the dark AVIF', (slide) => {
+    const direction = directionHeroImageAssets[slide.id as keyof typeof directionHeroImageAssets];
+    expect(slide.dark.avifSrcSet).toBe(direction.dark.avifSrcSet);
+    expect(slide.dark.srcSet.replaceAll('directions-sequence-', 'direction-hero-')).toBe(direction.dark.srcSet);
+    const variants = slide.daylight.avifSrcSet.split(', ');
+    const fallback = slide.daylight.srcSet.split(', ');
+    expect(variants).toHaveLength(fallback.length);
+    for (const [index, candidate] of variants.entries()) {
+      const [file, width] = candidate.split(' ');
+      const [webp, expectedWidth] = fallback[index].split(' ');
+      expect(width).toBe(expectedWidth);
+      expect(file).toContain(`/directions-sequence-daylight-${slide.id}-${width}.`);
+      expect(file).toMatch(/\.[a-f0-9]{8}\.avif$/);
+      expect(imageSize(file)).toEqual(imageSize(webp));
     }
   });
 });
