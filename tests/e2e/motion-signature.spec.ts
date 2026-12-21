@@ -155,6 +155,35 @@ test.describe('the light on a material', () => {
     await expect(light).not.toHaveAttribute('data-on', '');
   });
 
+  test('material light measures once per burst and cancels a move on exit', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('.material-light')).toHaveCount(1);
+    const result = await page.locator(BLOCK).evaluate(async (block) => {
+      const light = block.querySelector<HTMLElement>('.material-light')!;
+      const rect = block.getBoundingClientRect.bind(block);
+      let reads = 0;
+      block.getBoundingClientRect = () => {
+        reads++;
+        return rect();
+      };
+      const move = (clientX: number) => block.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY: 200 }));
+      const leave = () => block.dispatchEvent(new PointerEvent('pointerleave'));
+      try {
+        for (let x = 450; x < 480; x++) move(x);
+        await new Promise(requestAnimationFrame);
+        const shown = light.dataset.on === '';
+        leave();
+        move(500);
+        leave();
+        await new Promise(requestAnimationFrame);
+        return { reads, shown, hidden: light.dataset.on === undefined };
+      } finally {
+        block.getBoundingClientRect = rect;
+      }
+    });
+    expect(result).toEqual({ reads: 1, shown: true, hidden: true });
+  });
+
   // Safari 27.2 drew the colour-dodge light without its blend on the owner's Mac (10.11): a 620 px black disc with a grey
   // middle over the process steps. A light of plain alpha, faint in every stop, draws the same in a browser that drops blends
   test('is a faint light of its own, with no blend mode a browser could drop and no opaque colour in it', async ({ page }) => {

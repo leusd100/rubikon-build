@@ -20,24 +20,37 @@ export function MaterialLight() {
       light.className = 'material-light';
       light.setAttribute('aria-hidden', 'true');
       block.insertBefore(light, block.firstChild);
-      let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0, inside = false;
-      const place = () => { light.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
+      let x = 0, y = 0, targetX = 0, targetY = 0, frame = 0;
+      let pending: PointerEvent | null = null;
       const step = () => {
+        if (pending) {
+          // Sample only the latest move this frame, before writing the transform.
+          const box = block.getBoundingClientRect();
+          const scale = block.offsetWidth / box.width;
+          targetX = (pending.clientX - box.left) * scale;
+          targetY = (pending.clientY - box.top) * scale;
+          pending = null;
+          if (light.dataset.on === undefined) {
+            x = targetX;
+            y = targetY;
+            light.dataset.on = '';
+          }
+        }
         x += (targetX - x) * SMOOTHING;
         y += (targetY - y) * SMOOTHING;
-        place();
+        light.style.transform = `translate3d(${x}px, ${y}px, 0)`;
         frame = Math.abs(targetX - x) + Math.abs(targetY - y) > .5 ? requestAnimationFrame(step) : 0;
       };
       const move = (event: PointerEvent) => {
-        const box = block.getBoundingClientRect();
-        // A held block is scaled, and the light lives in its unscaled box
-        const scale = block.offsetWidth / box.width;
-        targetX = (event.clientX - box.left) * scale;
-        targetY = (event.clientY - box.top) * scale;
-        if (!inside) { inside = true; x = targetX; y = targetY; place(); light.dataset.on = ''; }
+        pending = event;
         if (!frame) frame = requestAnimationFrame(step);
       };
-      const leave = () => { inside = false; delete light.dataset.on; };
+      const leave = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        pending = null;
+        delete light.dataset.on;
+      };
       block.addEventListener('pointermove', move, { passive: true });
       block.addEventListener('pointerleave', leave);
       return () => {
