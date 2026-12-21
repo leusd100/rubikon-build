@@ -71,6 +71,29 @@ test.describe('smooth scroll (sitewide, desktop-only)', () => {
     await expect.poll(() => hasLenis(page)).toBe(true);
   });
 
+  test('a half-pixel anchor releases the smoothing loop after landing', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/metalokonstruktsii?lenis=on', { waitUntil: 'load' });
+    await expect.poll(() => hasLenis(page)).toBe(true);
+
+    const started = await page.evaluate(() => {
+      const target = document.createElement('div');
+      target.id = 'half-pixel';
+      target.style.cssText = 'position:absolute;top:1400.5px;height:1px;scroll-margin-top:100px';
+      const link = document.createElement('a');
+      link.href = '#half-pixel';
+      document.body.appendChild(link);
+      document.body.appendChild(target);
+      link.click();
+      return document.documentElement.classList.contains('lenis-smooth');
+    });
+    expect(started).toBe(true);
+    await expect(page.locator('html')).not.toHaveClass(/lenis-smooth/);
+    await expect.poll(() => page.locator('#half-pixel').evaluate((el) => Math.abs(el.getBoundingClientRect().top - 100))).toBeLessThanOrEqual(1);
+  });
+
   test('laptop viewport (1366) mounts smooth scroll on Home', async ({ page }, testInfo) => {
     // Same viewport-only rationale as the desktop-mount cases below.
     test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');

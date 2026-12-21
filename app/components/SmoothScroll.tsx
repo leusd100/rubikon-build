@@ -31,6 +31,16 @@ function anchorOf(event: Event) {
     .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement && Boolean(node.href));
 }
 
+// Lenis ends interpolation when rounded positions match. Approaching N + 0.5 from below can
+// stall a fraction short forever, leaving lenis-smooth and its frame loop active at rest.
+function anchorPosition(hash: string) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return hash; // Preserve Lenis's #top fallback.
+  const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return Math.round(target.getBoundingClientRect().top + window.scrollY - margin - padding);
+}
+
 /**
  * A very restrained Lenis smooth-scroll layer, mounted sitewide (see app/layout.tsx) but
  * only active while the viewport matches DESKTOP_QUERY with a mouse or a trackpad
@@ -151,7 +161,7 @@ export function SmoothScroll() {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const link = anchorOf(event);
             if (!link?.hash || link.host !== window.location.host || link.pathname !== window.location.pathname) return;
-            instance.scrollTo(decodeURIComponent(link.hash));
+            instance.scrollTo(anchorPosition(decodeURIComponent(link.hash)));
             loop.wake();
           };
           // A HOME scope press already guides the native window to its drawing. Cancel only the old
