@@ -2,6 +2,9 @@
 export interface LoopTarget {
   raf(time: number): void;
   time: number;
+  readonly animatedScroll: number;
+  readonly targetScroll: number;
+  scrollTo(target: number, options: { immediate: true }): void;
   readonly isScrolling: 'smooth' | 'native' | boolean;
 }
 
@@ -41,6 +44,13 @@ export function startLenisLoop(lenis: LoopTarget, clock: FrameClock = browserClo
       resting = false;
     }
     lenis.raf(time);
+    // A wheel can end exactly on N + 0.5. Lenis compares rounded positions, so
+    // approaching from below can leave the loop running forever. Keep fractional
+    // deltas during the gesture and finish only the last hundredth of a pixel.
+    const remaining = lenis.targetScroll - lenis.animatedScroll;
+    if (lenis.isScrolling === 'smooth' && lenis.targetScroll % 1 === 0.5 && remaining > 0 && remaining < 0.01) {
+      lenis.scrollTo(Math.round(lenis.targetScroll), { immediate: true });
+    }
     if (lenis.isScrolling === 'smooth') frame = clock.request(tick);
     else resting = true;
   };

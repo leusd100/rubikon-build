@@ -42,6 +42,9 @@ function fakeLenis(after: () => LoopTarget['isScrolling'] = () => false) {
   let state: LoopTarget['isScrolling'] = false;
   const lenis: LoopTarget = {
     time: 0,
+    animatedScroll: 0,
+    targetScroll: 0,
+    scrollTo() { throw new Error('unexpected immediate scroll'); },
     get isScrolling() { return state; },
     raf(time) {
       seen.push({ passed: time, timeBefore: lenis.time });
@@ -98,6 +101,29 @@ describe('startLenisLoop', () => {
 
     // and the page is at rest: nothing more is asked for
     expect(clock.requested).toBe(3);
+  });
+
+  it('finishes a half-pixel wheel target only at the end of its glide', () => {
+    const clock = fakeClock();
+    const fake = fakeLenis(() => 'smooth');
+    const positions: number[] = [];
+    const lenis = Object.assign(fake.lenis, {
+      animatedScroll: 8.2,
+      targetScroll: 8.5,
+      scrollTo(target: number, options: { immediate: true }) {
+        expect(options.immediate).toBe(true);
+        positions.push(target);
+        fake.set(false);
+      },
+    });
+    const loop = startLenisLoop(lenis, clock.clock);
+    loop.wake();
+    clock.tick(1000);
+    expect(positions).toEqual([]);
+    lenis.animatedScroll = 8.495;
+    clock.tick(1016);
+    expect(positions).toEqual([9]);
+    expect(clock.pending).toBe(0);
   });
 
   it('a native scroll does not keep the loop alive', () => {

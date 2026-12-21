@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import type Lenis from 'lenis';
+import { createWheelResponse, DEFAULT_LERP } from './wheelResponse';
 import { startLenisLoop } from './lenisLoop';
 
 // Large desktop/laptop viewports only. Reuses the same tier this codebase already treats
@@ -120,11 +121,7 @@ export function SmoothScroll() {
           if (cancelled || !wanted()) return;
 
           const instance = new Lenis({
-            // Tuned live against Lenis's own 0.1 default: 0.12 read as fine on Home alone,
-            // but felt too floaty once compared side-by-side against snappier values, so
-            // settled here — enough inertia to read as smoothed, not enough to add
-            // noticeable lag on a quick scroll. Higher = less smoothing/closer to native.
-            lerp: 0.18,
+            lerp: DEFAULT_LERP,
             wheelMultiplier: 1,
             // Never smooth touch input — belt-and-suspenders, since this only ever mounts
             // above DESKTOP_QUERY with a mouse or a trackpad anyway.
@@ -149,7 +146,12 @@ export function SmoothScroll() {
           // The frame a wake asks for runs after the event has been dispatched, so Lenis has acted on it by then
           // (`isScrolling` is 'smooth'), whatever the order of the listeners. Capture, so the wake still runs when page
           // code stops the event's propagation.
-          const wake = () => loop.wake();
+          const response = createWheelResponse();
+          const wake = (event: WheelEvent) => {
+            if (event.ctrlKey || !event.deltaY) return;
+            instance.options.lerp = response(event);
+            loop.wake();
+          };
           // A click on an anchor of this page glides to its target, as Lenis's `anchors: true` did — but not one page
           // code has taken over (preventDefault: ScopeLink's «Обсязі робіт» opens its step and lands the tabs under
           // the header; Lenis carried them 98 px above the window), nor one the browser takes elsewhere (Cmd/Ctrl/
@@ -161,7 +163,7 @@ export function SmoothScroll() {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             const link = anchorOf(event);
             if (!link?.hash || link.host !== window.location.host || link.pathname !== window.location.pathname) return;
-            instance.scrollTo(anchorPosition(decodeURIComponent(link.hash)));
+            instance.scrollTo(anchorPosition(decodeURIComponent(link.hash)), { lerp: DEFAULT_LERP });
             loop.wake();
           };
           // A HOME scope press already guides the native window to its drawing. Cancel only the old
