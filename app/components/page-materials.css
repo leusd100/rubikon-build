@@ -124,7 +124,7 @@
   @media (min-width: 1400px) {
     :root { --scene-fade-from: calc(var(--scene-inset) + 620px); --scene-fade-to: calc(var(--scene-inset) + 760px); --scene-mask: 60px; }
   }
-  /* Live scenes (LiveScene.tsx) lie under the block's text and fade as the block's background layers do */
+  /* Live scenes (mountLiveScene.ts) lie under the block's text and fade as the block's background layers do */
   main[data-field] > section:has(> .live-scene) { isolation: isolate; }
   .live-scene {
     position: absolute; z-index: -1; top: 0; right: var(--scene-inset); display: block; width: 760px; height: 430px; pointer-events: none;
