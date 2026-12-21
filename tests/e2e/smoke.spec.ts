@@ -268,7 +268,7 @@ test.describe('public route smoke tests', () => {
         .flatMap(sheet => Array.from(sheet.cssRules, rule => rule.cssText))
         .join('\n');
       // The shared light theme declares the shade. Only the directions hero consumes it.
-      return ['.logo-lab', '.team-stories', '--route-bleed', 'var(--directions-phone-early-shade)']
+      return ['.logo-lab', '.team-stories', '.inquiry-config-brief', '.inquiry-config-detached', '--route-bleed', 'var(--directions-phone-early-shade)']
         .filter(marker => css.includes(marker));
     });
     expect(unexpected).toEqual([]);

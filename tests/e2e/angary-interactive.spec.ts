@@ -1097,6 +1097,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.locator('.hc-summary').getByRole('link', { name: /Обговорити цю конфігурацію/ }).click();
     const card = attachmentCard(page);
     await expect(card).toBeVisible();
+    await expect(card.locator('.inquiry-config-brief-toggle')).toHaveCSS('min-height', '44px');
     await card.locator('.inquiry-config-brief-toggle').click();
     await card.getByRole('link', { name: 'Змінити у конфігураторі' }).click();
     await expect(page).toHaveURL(/#configurator$/);

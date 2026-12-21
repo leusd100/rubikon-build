@@ -1,5 +1,6 @@
 import { GrainPlannerPage } from '../components/grain-planner/GrainPlannerPage';
 import { createBasicPageMetadata } from '../lib/seo';
+import '../components/inquiry/attachment.css';
 import '../zernoskhovyshcha/grain-planner.css';
 import '../zernoskhovyshcha/grain-editorial.css';
 
