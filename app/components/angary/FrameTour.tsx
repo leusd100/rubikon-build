@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
+import { memo, useMemo, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
 import type { StageSize, TourFocus } from '../useDrawingTour';
 import { useHangarInquiryContext } from '../configurator/HangarInquiryContext';
 import { deriveDomainModel, sizesProvenance } from '../../lib/configurator/domainModel';
@@ -68,7 +68,7 @@ export function useFrameTourModel(example: ConfiguratorState = DEFAULT_CONFIGURA
   const domain = useMemo(() => deriveDomainModel(state), [state]);
   const wide = useSyncExternalStore(watchWideSheet, () => window.matchMedia(WIDE_SHEET).matches, () => false);
   const g = useMemo(() => frameGeometry(domain, wide ? ROW_GAP_WIDE : ROW_GAP), [domain, wide]);
-  const summary = deriveSummary(domain);
+  const summary = useMemo(() => deriveSummary(domain), [domain]);
   // the sizes said as the visitor gave them, one rule with the sheet and the stamp (08.10, audit): their own, the
   // example's, or an orientation while they look for theirs
   const provenance = sizesProvenance(domain);
@@ -117,7 +117,7 @@ export function useFrameTourModel(example: ConfiguratorState = DEFAULT_CONFIGURA
   /** The title block's «Що показано»: every caption laid out in one cell, only the shown one visible — the cell is as
    *  tall as the longest at any width, so the sheet no longer changes height from step to step (04.10) */
   const captions = [OVERVIEW_CAPTION, ...steps.map((item) => item.caption)];
-  return { g, summary, steps, captions };
+  return { g, summary, steps, captions, provenance, dimensions: domain.dimensions };
 }
 
 /** A node of the front frame the configurator's «Каркас» view lets the visitor open (07.10) */
@@ -172,6 +172,132 @@ function DimText({ label }: Readonly<{ label: DimLabel }>) {
     </g>
   );
 }
+
+// Measuring the window and moving the camera update the scale and hit targets.
+// The drawing itself changes only with the geometry, including the sheet width tier.
+type ArtworkProps = Readonly<{ g: ReturnType<typeof frameGeometry> }>;
+
+const FrameStructure = memo(function FrameStructure({ g }: ArtworkProps) {
+  return (
+    <>
+      <defs>
+        {/* along a tail, from its near end to nothing: every tail runs up and right, so one direction serves all */}
+        {(['ink', 'thin', 'lit'] as const).map((kind) => (
+          <linearGradient key={kind} id={`ft-tail-${kind}`} x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" className={`ft-tail-stop-${kind}`} />
+            <stop offset="1" className={`ft-tail-stop-${kind}`} stopOpacity="0" />
+          </linearGradient>
+        ))}
+        <marker id="ft-dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle className="ft-dot" cx="3" cy="3" r="1.7" /></marker>
+        <filter id="ft-glow" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="2.2" result="blur" />
+          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <path className="ft-slab" d={g.slab} />
+      <path className="ft-ground" d={g.groundHatch} />
+      {g.footings.map((d) => <path key={d} className="ft-footing" d={d} />)}
+      {/* where the columns and posts stand on their pedestals, at the ground */}
+      <path className="ft-footing-top" d={g.footingTops} />
+      {/* the axes across the span run through the front columns, under them */}
+      <g className="ft-part" data-part="1">
+        <path className="ft-axis" d={g.spanAxes} />
+      </g>
+      {/* the structure, back to front */}
+      <path className="ft-back" data-build-stage="columns" pathLength={1} d={g.backColumns} />
+      <path className="ft-back" data-build-stage="roof" pathLength={1} d={`${g.backRoofs}${g.longitudinals}${g.farEnd}`} />
+      {g.tails.back.map((d) => <path key={d} className="ft-back ft-tail" d={d} />)}
+      {/* the gates and the door on the near end wall, as the configurator places them (04.10) */}
+      {g.openingOutlines && <path className="ft-opening" d={g.openingOutlines} />}
+      <g className="ft-part" data-part="3">
+        <path className="ft-thin" pathLength={1} d={`${g.purlins}${g.girts}`} />
+        {g.tails.thin.map((d) => <path key={d} className="ft-thin ft-tail" d={d} />)}
+        <path className="ft-post" pathLength={1} d={g.posts} />
+        <path className="ft-brace ft-brace-far" pathLength={1} d={g.farBracing} />
+        <path className="ft-brace" pathLength={1} d={g.wallBracing} />
+        <path className="ft-brace" pathLength={1} d={g.roofBracing} />
+        {g.laterBracing && <path className="ft-brace ft-brace-far" pathLength={1} d={g.laterFarBracing} />}
+        {g.laterBracing && <path className="ft-brace" pathLength={1} d={g.laterBracing} />}
+        <path className="ft-dim" d={g.bayDim} />
+        <DimText label={g.dimLabels.a} />
+      </g>
+      {/* the front columns belong to the span and to the frame */}
+      <g className="ft-part" data-part="1 2">
+        <path className="ft-member" pathLength={1} d={g.frontColumns} />
+      </g>
+      <g className="ft-part" data-part="1">
+        <path className="ft-dim" pathLength={1} d={g.spanDim} />
+        {g.dimLabels.L.map((label) => <DimText key={label.key} label={label} />)}
+        <path className="ft-dim" d={g.heightDim} />
+        <DimText label={g.dimLabels.H} />
+        {g.spanBubbles.map(({ label, at: [x, y] }) => (
+          <g key={label} className="ft-bubble"><circle cx={svgNumber(x)} cy={svgNumber(y)} r={11} /><text x={svgNumber(x)} y={svgNumber(y + 5)}>{label}</text></g>
+        ))}
+      </g>
+      <g className="ft-part" data-part="2">
+        <path className="ft-member" pathLength={1} d={g.frontRoof} />
+      </g>
+      {/* the visitor's answer on the columns, on the overview only: L drawn over in copper — keyed by the answer,
+          so a new one draws anew — and with a centre row the row lit */}
+      {g.clear.answered && (
+        <g key={`${g.clear.answer}-${g.centre}`} className="ft-clear" aria-hidden="true">
+          {g.clear.centreRow && <path className="ft-clear-row" pathLength={1} d={g.clear.centreRow} />}
+          <path className="ft-clear-line" pathLength={1} d={g.answerDim} />
+        </g>
+      )}
+
+      {/* the members named, for the frame and the bays */}
+      {([['2', g.tags.frame], ['3', g.tags.bays]] as const).map(([part, list]) => (
+        <g key={part} className="ft-tags" data-tags={part} aria-hidden="true">
+          {list.map((item) => (
+            <g key={item.label}>
+              <path className="ft-leader" d={item.d} markerStart="url(#ft-dot)" />
+              {/* the halo first, as text of its own (frame-tour.css .ft-tag-halo) */}
+              {['ft-tag-halo', 'ft-tag'].map((name) => (
+                <text key={name} className={name} x={svgNumber(item.x)} y={svgNumber(item.y)} textAnchor={item.anchor}>
+                  {item.lines.length > 1
+                    ? item.lines.map((row, index) => <tspan key={row} x={svgNumber(item.x)} dy={index ? '1.1em' : undefined}>{row}</tspan>)
+                    : item.label}
+                </text>
+              ))}
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  );
+});
+
+const FrameLoads = memo(function FrameLoads({ g }: ArtworkProps) {
+  return (
+    <>
+      {/* snow: the links light in turn (--n), as the legend does, and the drops run on each link as it lights */}
+      <g className="ft-load" data-load="snow" aria-hidden="true">
+        <path className="ft-link ft-plane" style={at(0)} d={g.snowStrip} />
+        <path className="ft-link ft-edge" style={at(0)} d={g.stripEdges} />
+        {g.snowArrows.map((d, index) => <path key={d} className="ft-arrows" style={beat((index * 3) % 8)} d={d} />)}
+        <path className="ft-link" style={at(1)} d={g.stripPurlins} />
+        <path className="ft-link" style={at(2)} d={g.snowFrame} />
+        <path className="ft-link" style={at(3)} d={g.snowColumns} />
+        <path className="ft-link ft-link-footing" style={at(4)} d={g.snowFootings} />
+        <path className="ft-link" style={at(5)} d={g.snowGround} />
+        {g.snowFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} d={d} />)}
+      </g>
+      {/* wind: the same, then the bracing steps back while the first bay leans as it would without it */}
+      <g className="ft-load" data-load="wind" aria-hidden="true">
+        <path className="ft-link ft-plane" style={at(0)} d={g.endWall} />
+        {g.windArrows.map((d, index) => <path key={d} className="ft-arrows ft-arrows-wind" style={beat((Math.floor(index / 3) + 2 * (index % 3)) % 3)} d={d} />)}
+        <path className="ft-link" style={at(1)} d={g.windPosts} />
+        <path className="ft-link" style={at(2)} data-brace="" d={g.roofBracing} />
+        <path className="ft-link" style={at(3)} data-brace="" d={`${g.wallBracing}${g.farBracing}`} />
+        <path className="ft-link ft-link-footing" style={at(4)} d={g.braceFootings} />
+        <path className="ft-link" style={at(4)} d={g.windGround} />
+        {g.windFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} data-brace={BRACE_LINKS.has(link) ? '' : undefined} d={d} />)}
+        <path className="ft-ghost" d={g.ghost} />
+      </g>
+    </>
+  );
+});
 
 /** The legend, the camera's window with the drawing, and the progress bars: the picture of the frame tour, in the
  *  section's sheet or in the configurator's (07.10). With `nodes`, the front frame's nodes are marked on the frame's
@@ -231,91 +357,7 @@ export function FrameTourStage({
           <div className="ft-window" ref={visualRef}>
             <div className="dn-stage is-drawing" style={{ transform: frameStageTransform(size, active) }}>
               <svg className="ft-drawing" style={pxPerUnit ? ({ '--ft-u': (1 / pxPerUnit).toFixed(3) } as CSSProperties) : undefined} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Схема каркаса: ${summary.structuralVisualizationLabel.toLowerCase()}, ${g.centre ? 'ширина' : 'проліт'} ${metres(g.W)}; шлях навантаження від снігу й вітру; фундаменти показано умовно`}>
-                <defs>
-                  {/* along a tail, from its near end to nothing: every tail runs up and right, so one direction serves all */}
-                  {(['ink', 'thin', 'lit'] as const).map((kind) => (
-                    <linearGradient key={kind} id={`ft-tail-${kind}`} x1="0" y1="1" x2="1" y2="0">
-                      <stop offset="0" className={`ft-tail-stop-${kind}`} />
-                      <stop offset="1" className={`ft-tail-stop-${kind}`} stopOpacity="0" />
-                    </linearGradient>
-                  ))}
-                  <marker id="ft-dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse"><circle className="ft-dot" cx="3" cy="3" r="1.7" /></marker>
-                  <filter id="ft-glow" x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur stdDeviation="2.2" result="blur" />
-                    <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                  </filter>
-                </defs>
-                <path className="ft-slab" d={g.slab} />
-                <path className="ft-ground" d={g.groundHatch} />
-                {g.footings.map((d) => <path key={d} className="ft-footing" d={d} />)}
-                {/* where the columns and posts stand on their pedestals, at the ground */}
-                <path className="ft-footing-top" d={g.footingTops} />
-                {/* the axes across the span run through the front columns, under them */}
-                <g className="ft-part" data-part="1">
-                  <path className="ft-axis" d={g.spanAxes} />
-                </g>
-                {/* the structure, back to front */}
-                <path className="ft-back" data-build-stage="columns" pathLength={1} d={g.backColumns} />
-                <path className="ft-back" data-build-stage="roof" pathLength={1} d={`${g.backRoofs}${g.longitudinals}${g.farEnd}`} />
-                {g.tails.back.map((d) => <path key={d} className="ft-back ft-tail" d={d} />)}
-                {/* the gates and the door on the near end wall, as the configurator places them (04.10) */}
-                {g.openingOutlines && <path className="ft-opening" d={g.openingOutlines} />}
-                <g className="ft-part" data-part="3">
-                  <path className="ft-thin" pathLength={1} d={`${g.purlins}${g.girts}`} />
-                  {g.tails.thin.map((d) => <path key={d} className="ft-thin ft-tail" d={d} />)}
-                  <path className="ft-post" pathLength={1} d={g.posts} />
-                  <path className="ft-brace ft-brace-far" pathLength={1} d={g.farBracing} />
-                  <path className="ft-brace" pathLength={1} d={g.wallBracing} />
-                  <path className="ft-brace" pathLength={1} d={g.roofBracing} />
-                  {g.laterBracing && <path className="ft-brace ft-brace-far" pathLength={1} d={g.laterFarBracing} />}
-                  {g.laterBracing && <path className="ft-brace" pathLength={1} d={g.laterBracing} />}
-                  <path className="ft-dim" d={g.bayDim} />
-                  <DimText label={g.dimLabels.a} />
-                </g>
-                {/* the front columns belong to the span and to the frame */}
-                <g className="ft-part" data-part="1 2">
-                  <path className="ft-member" pathLength={1} d={g.frontColumns} />
-                </g>
-                <g className="ft-part" data-part="1">
-                  <path className="ft-dim" pathLength={1} d={g.spanDim} />
-                  {g.dimLabels.L.map((label) => <DimText key={label.key} label={label} />)}
-                  <path className="ft-dim" d={g.heightDim} />
-                  <DimText label={g.dimLabels.H} />
-                  {g.spanBubbles.map(({ label, at: [x, y] }) => (
-                    <g key={label} className="ft-bubble"><circle cx={svgNumber(x)} cy={svgNumber(y)} r={11} /><text x={svgNumber(x)} y={svgNumber(y + 5)}>{label}</text></g>
-                  ))}
-                </g>
-                <g className="ft-part" data-part="2">
-                  <path className="ft-member" pathLength={1} d={g.frontRoof} />
-                </g>
-                {/* the visitor's answer on the columns, on the overview only: L drawn over in copper — keyed by the answer,
-                    so a new one draws anew — and with a centre row the row lit */}
-                {g.clear.answered && (
-                  <g key={`${g.clear.answer}-${g.centre}`} className="ft-clear" aria-hidden="true">
-                    {g.clear.centreRow && <path className="ft-clear-row" pathLength={1} d={g.clear.centreRow} />}
-                    <path className="ft-clear-line" pathLength={1} d={g.answerDim} />
-                  </g>
-                )}
-
-                {/* the members named, for the frame and the bays */}
-                {([['2', g.tags.frame], ['3', g.tags.bays]] as const).map(([part, list]) => (
-                  <g key={part} className="ft-tags" data-tags={part} aria-hidden="true">
-                    {list.map((item) => (
-                      <g key={item.label}>
-                        <path className="ft-leader" d={item.d} markerStart="url(#ft-dot)" />
-                        {/* the halo first, as text of its own (frame-tour.css .ft-tag-halo) */}
-                        {['ft-tag-halo', 'ft-tag'].map((name) => (
-                          <text key={name} className={name} x={svgNumber(item.x)} y={svgNumber(item.y)} textAnchor={item.anchor}>
-                            {item.lines.length > 1
-                              ? item.lines.map((row, index) => <tspan key={row} x={svgNumber(item.x)} dy={index ? '1.1em' : undefined}>{row}</tspan>)
-                              : item.label}
-                          </text>
-                        ))}
-                      </g>
-                    ))}
-                  </g>
-                ))}
-
+                <FrameStructure g={g} />
                 {/* the front frame's nodes, on the frame's step (07.10): a pointer opens one; the buttons under the
                   drawing are the way for the keyboard and a screen reader */}
                 {nodes && (
@@ -332,30 +374,7 @@ export function FrameTourStage({
                     ))}
                   </g>
                 )}
-                {/* snow: the links light in turn (--n), as the legend does, and the drops run on each link as it lights */}
-                <g className="ft-load" data-load="snow" aria-hidden="true">
-                  <path className="ft-link ft-plane" style={at(0)} d={g.snowStrip} />
-                  <path className="ft-link ft-edge" style={at(0)} d={g.stripEdges} />
-                  {g.snowArrows.map((d, index) => <path key={d} className="ft-arrows" style={beat((index * 3) % 8)} d={d} />)}
-                  <path className="ft-link" style={at(1)} d={g.stripPurlins} />
-                  <path className="ft-link" style={at(2)} d={g.snowFrame} />
-                  <path className="ft-link" style={at(3)} d={g.snowColumns} />
-                  <path className="ft-link ft-link-footing" style={at(4)} d={g.snowFootings} />
-                  <path className="ft-link" style={at(5)} d={g.snowGround} />
-                  {g.snowFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} d={d} />)}
-                </g>
-                {/* wind: the same, then the bracing steps back while the first bay leans as it would without it */}
-                <g className="ft-load" data-load="wind" aria-hidden="true">
-                  <path className="ft-link ft-plane" style={at(0)} d={g.endWall} />
-                  {g.windArrows.map((d, index) => <path key={d} className="ft-arrows ft-arrows-wind" style={beat((Math.floor(index / 3) + 2 * (index % 3)) % 3)} d={d} />)}
-                  <path className="ft-link" style={at(1)} d={g.windPosts} />
-                  <path className="ft-link" style={at(2)} data-brace="" d={g.roofBracing} />
-                  <path className="ft-link" style={at(3)} data-brace="" d={`${g.wallBracing}${g.farBracing}`} />
-                  <path className="ft-link ft-link-footing" style={at(4)} d={g.braceFootings} />
-                  <path className="ft-link" style={at(4)} d={g.windGround} />
-                  {g.windFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} data-brace={BRACE_LINKS.has(link) ? '' : undefined} d={d} />)}
-                  <path className="ft-ghost" d={g.ghost} />
-                </g>
+                <FrameLoads g={g} />
               </svg>
             </div>
           </div>

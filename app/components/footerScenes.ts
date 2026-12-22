@@ -316,6 +316,14 @@ export function grain(g: WordGeometry): FooterScene {
     }
     return x;
   };
+  const drawHeap = (c: CanvasRenderingContext2D) => {
+    c.globalAlpha = .9 * fade;
+    c.fillStyle = GRAIN;
+    for (let x = 0; x < heap.length; x++) if (heap[x] > 0) c.fillRect(x, g.surface(x) - heap[x], 1, heap[x]);
+    c.globalAlpha = .5 * fade;
+    c.fillStyle = '#8E7C5C';
+    for (let x = 0; x < heap.length; x += 3) if (heap[x] > 2) c.fillRect(x, g.surface(x) - heap[x] + (x * 7 % 5) + 1, 1.2, 1.2);
+  };
   return {
     front(c, dt) {
       for (const [stream, at] of GRAIN_STREAMS.entries()) for (let i = trickle[stream](120, dt); i > 0; i--) falling.push({ x: at * g.width + gauss() * 5, y: -6 - random() * 20, vx: gauss() * 3, vy: 140 + random() * 50, age: 0, life: 6 });
@@ -330,14 +338,7 @@ export function grain(g: WordGeometry): FooterScene {
         }
         return false;
       });
-      if (c) {
-        c.globalAlpha = .9 * fade;
-        c.fillStyle = GRAIN;
-        for (let x = 0; x < heap.length; x++) if (heap[x] > 0) c.fillRect(x, g.surface(x) - heap[x], 1, heap[x]);
-        c.globalAlpha = .5 * fade;
-        c.fillStyle = '#8E7C5C';
-        for (let x = 0; x < heap.length; x += 3) if (heap[x] > 2) c.fillRect(x, g.surface(x) - heap[x] + (x * 7 % 5) + 1, 1.2, 1.2);
-      }
+      if (c) drawHeap(c);
       if (total > g.width * GRAIN_FULL) fade = Math.max(0, fade - dt * .4);
       if (fade === 0) {
         heap.fill(0);
