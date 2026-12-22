@@ -94,6 +94,26 @@ test.describe('smooth scroll (sitewide, desktop-only)', () => {
     await expect.poll(() => page.locator('#half-pixel').evaluate((el) => Math.abs(el.getBoundingClientRect().top - 100))).toBeLessThanOrEqual(1);
   });
 
+  test('fine wheel input settles at a half-pixel destination and reverses', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/metalokonstruktsii?lenis=on', { waitUntil: 'load' });
+    await expect.poll(() => hasLenis(page)).toBe(true);
+    const wheel = (steps: number[]) => page.evaluate((steps) => {
+      for (const deltaY of steps) {
+        document.body.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+      }
+      return document.documentElement.classList.contains('lenis-smooth');
+    }, steps);
+    expect(await wheel([8, 8, 8.5])).toBe(true);
+    await expect(page.locator('html')).not.toHaveClass(/lenis-smooth/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(25);
+    expect(await wheel([-10, -15])).toBe(true);
+    await expect(page.locator('html')).not.toHaveClass(/lenis-smooth/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
   test('laptop viewport (1366) mounts smooth scroll on Home', async ({ page }, testInfo) => {
     // Same viewport-only rationale as the desktop-mount cases below.
     test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop viewport test.');
