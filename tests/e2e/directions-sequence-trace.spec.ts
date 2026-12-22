@@ -269,6 +269,10 @@ for (const { viewport, scheme, filter } of [
     }));
     expect(drawn).toEqual(photo);
     await expect.poll(() => hidden(sheetTrace(page)), { timeout: 6_000 }).toBe('hidden');
+    await expect(sheet(page).locator('.sheet-scan')).toHaveCSS('opacity', '0');
+    await expect.poll(() => sheet(page).locator('.sheet-trace, .sheet-scan').evaluateAll(
+      (layers) => layers.flatMap((layer) => layer.getAnimations()).length,
+    )).toBe(0);
     await expect.poll(() => sheet(page).locator('.sheet-cover').evaluate((el) => getComputedStyle(el).transform), { timeout: 4_000 }).toBe('matrix(1, 0, 0, 0, 0, 0)');
   });
 }

@@ -119,22 +119,22 @@
 @keyframes sheet-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: no-preference) {
   .sheet[data-sheet-state="on"] .sheet-cover { transition: transform var(--sheet-for-plot) var(--sheet-plot) var(--sheet-at-plot); }
-  .sheet[data-sheet-state="on"] .sheet-scan { animation: sheet-scan var(--sheet-for-plot) var(--sheet-plot) var(--sheet-at-plot) both; }
+  .sheet[data-sheet-state="on"] .sheet-scan { animation: sheet-scan var(--sheet-for-plot) var(--sheet-plot) var(--sheet-at-plot) backwards; }
   .sheet[data-sheet-state="on"] :is(.sheet-ruler-x, .sheet-ruler-y) { transition: transform var(--sheet-for-rulers) var(--sheet-plot); }
   .sheet[data-sheet-state="on"] :is(.sheet-cell, .sheet-action) { transition: opacity var(--sheet-for-stamp) ease, transform var(--sheet-for-stamp) ease; transition-delay: calc(var(--sheet-at-stamp) + var(--sheet-i, 0) * var(--sheet-at-stamp-step)); }
   .sheet[data-sheet-state="on"] .sheet-cell:nth-child(2) { --sheet-i: 1; }
   .sheet[data-sheet-state="on"] :is(.sheet-cell:nth-child(3), .sheet-action) { --sheet-i: 2; }
   /* Replayed with every new picture (replayKey) */
-  .sheet-scan[data-replay] { animation: sheet-scan var(--sheet-for-replay-scan) var(--sheet-plot) both; }
-  .sheet-stamp[data-replay] :is(.sheet-cell, .sheet-action) { animation: sheet-in var(--sheet-for-replay-in) ease both; }
+  .sheet-scan[data-replay] { animation: sheet-scan var(--sheet-for-replay-scan) var(--sheet-plot) backwards; }
+  .sheet-stamp[data-replay] :is(.sheet-cell, .sheet-action) { animation: sheet-in var(--sheet-for-replay-in) ease backwards; }
   .sheet-stamp[data-replay] .sheet-cell:nth-child(2) { animation-delay: var(--sheet-at-replay-second); }
   .sheet-stamp[data-replay] .sheet-cell:nth-child(3) { animation-delay: var(--sheet-at-replay-third); }
   /* With a drawing: the plot waits for its lines, then they go */
   .sheet[data-sheet-trace][data-sheet-state="on"] .sheet-cover { transition-delay: var(--sheet-at-plot-traced); }
   .sheet[data-sheet-trace][data-sheet-state="on"] .sheet-scan { animation-delay: var(--sheet-at-plot-traced); }
-  .sheet[data-sheet-trace] .sheet-trace { animation: sheet-trace-out var(--sheet-for-trace-out) ease var(--sheet-at-trace-out) both; }
+  .sheet[data-sheet-trace] .sheet-trace { opacity: 0; visibility: hidden; animation: sheet-trace-out var(--sheet-for-trace-out) ease var(--sheet-at-trace-out) backwards; }
 }
-@keyframes sheet-trace-out { to { opacity: 0; visibility: hidden; } }
+@keyframes sheet-trace-out { from { opacity: 1; visibility: visible; } }
 @media (prefers-reduced-motion: reduce) { .sheet-trace { display: none; } }
 
 @media (max-width: 760px) {

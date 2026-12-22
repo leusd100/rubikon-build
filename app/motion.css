@@ -105,15 +105,21 @@
 
   /* The gestures of ui-system §6.3, armed by SiteReveal.tsx below the first screen */
   [data-reveal="rule"] { transform: scaleX(0); transform-origin: left; transition: transform var(--motion-draw) var(--ease-plot); }
-  /* No translate: a browser aims an anchor by where the heading is drawn, and a heading held 100 % lower came to rest under the header */
+  /* No vertical displacement: a browser aims an anchor by where the heading is drawn, and a heading held 100 % lower came to rest under the header */
   [data-reveal="mask"] { clip-path: inset(-.25em -.25em 100% -.25em); transition: clip-path var(--motion-enter) var(--ease-premium) var(--motion-stagger); }
   [data-reveal="rise"] { opacity: 0; transform: translateY(var(--motion-rise)); transition: opacity var(--motion-enter) var(--ease-premium) calc(3 * var(--motion-stagger)), transform var(--motion-enter) var(--ease-premium) calc(3 * var(--motion-stagger)); }
   [data-reveal][data-reveal-state="on"] { opacity: 1; transform: none; }
-  [data-reveal="mask"][data-reveal-state="on"] { clip-path: inset(-.25em); }
+  /* Isolate clip-path paints from the section only during the reveal, without moving the anchor. */
+  @keyframes reveal-layer { from, to { transform: translateZ(0); } }
+  [data-reveal="mask"][data-reveal-state="on"] {
+    clip-path: inset(-.25em);
+    animation: reveal-layer var(--motion-enter) linear var(--motion-stagger) backwards;
+  }
   /* A phone scrolls past a block in moments, and a sheet that waits for its heading reads as empty */
   @media (max-width: 760px) {
     [data-reveal="rule"] { transition-duration: var(--sheets-for-rule-phone); }
     [data-reveal="mask"], [data-reveal="rise"] { transition-duration: var(--sheets-for-reveal-phone); }
+    [data-reveal="mask"][data-reveal-state="on"] { animation-duration: var(--sheets-for-reveal-phone); }
   }
 
   /* The light that follows the pointer (MaterialLight.tsx), under the block's text: a faint warm light, plain alpha, no
