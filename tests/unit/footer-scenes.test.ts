@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FOOTER_SCENE_PAGES } from '../../app/components/FooterSignatureLife';
 import { ARC_STEP, FOOTER_SCENES, IN_TURN, MISSING_FOR, QUIET, TURN, beam, five, flats, frames, grain, inTurn, masonry, missing, rain, weld, type FooterScene, type WordGeometry } from '../../app/components/footerScenes';
 
@@ -61,6 +61,48 @@ function run(scene: FooterScene, seconds: number) {
   }
   return { perSecond, arcs };
 }
+
+// Reset the shared random sequence for each run. Compare the first visible
+// frame and its successor with a reference that paints every simulation step.
+async function firstPaints(steps: number, simulateOnly: boolean) {
+  vi.resetModules();
+  const { FOOTER_SCENES: scenes } = await import('../../app/components/footerScenes');
+  const traces: Record<string, unknown[]> = {};
+  for (const [page, make] of Object.entries(scenes)) {
+    const scene = make(geometry);
+    const { context } = stubContext();
+    const calls: unknown[] = [];
+    const record = new Proxy(context, {
+      get(target, key, receiver) {
+        const value = Reflect.get(target, key, receiver);
+        if (typeof value !== 'function') return value;
+        return (...args: unknown[]) => {
+          calls.push([key, ...args]);
+          return value.apply(target, args);
+        };
+      },
+    });
+    const dt = 1 / 60;
+    let time = 0;
+    for (let i = 1; i < steps; i++) {
+      time += dt;
+      if (!simulateOnly) scene.back?.(context, dt, time);
+      scene.front?.(simulateOnly ? null : context, dt, time);
+    }
+    for (let i = 0; i < 2; i++) {
+      time += dt;
+      scene.back?.(record, dt, time);
+      scene.front?.(record, dt, time);
+      calls.push([scene.arc, scene.opacity]);
+    }
+    traces[page] = calls;
+  }
+  return traces;
+}
+
+it.each([60, 240])('keeps visible footer drawing commands after %i warm-up steps', async (steps) => {
+  expect(await firstPaints(steps, true)).toEqual(await firstPaints(steps, false));
+});
 
 describe('footer scenes: continuous', () => {
   for (const [page, make] of Object.entries(FOOTER_SCENES)) {

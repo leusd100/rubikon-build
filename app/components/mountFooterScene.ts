@@ -110,10 +110,15 @@ export function mountFooterScene(host: HTMLElement, signature: SVGSVGElement, op
     layout();
     scene = make(geometry!);
     time = 0;
-    for (let i = 0; i < steps; i++) {
-      time += 1 / 60;
-      draw(1 / 60);
+    const dt = 1 / 60;
+    // The browser presents only the final frame of this synchronous warm-up.
+    // Preserve particle history and random draws without painting discarded frames.
+    for (let i = 1; i < steps; i++) {
+      time += dt;
+      scene.front?.(null, dt, time);
     }
+    time += dt;
+    draw(dt);
   };
   const pause = () => {
     cancelAnimationFrame(frame);

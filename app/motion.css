@@ -63,6 +63,9 @@
     main[data-field] > section:has(> .stack-shade):not(:first-of-type) > .stack-shade { bottom: calc(-1 * var(--sheet-radius)); }
     .stack-shade {
       position: absolute; z-index: 40; inset: 0; border-radius: inherit; background: #080807; opacity: 0; pointer-events: none;
+      /* Only the foot is visible when shading starts. Allow for the rounded
+         corners and keep the full shade on sheets shorter than the range. */
+      top: max(0px, 100% - var(--stack-range) - var(--sheet-radius));
       animation: stack-shade linear backwards;
       animation-timeline: --stack;
       animation-range: cover calc(100% - var(--stack-range)) cover 100%;

@@ -89,6 +89,21 @@ test.describe('the stack', () => {
     expect(await shade()).toBeGreaterThan(.2);
   });
 
+  test('the engineering shade covers the visible foot without spanning the full drawing section', async ({ page }) => {
+    await open(page, '/');
+    const shade = page.locator('#engineering > .stack-shade');
+    await expect(shade).toHaveCount(1);
+    const foot = await page.locator('#engineering').evaluate((section) => section.getBoundingClientRect().bottom + scrollY);
+    await scrollTo(page, foot - 300);
+    const box = await shade.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, height: element.clientHeight };
+    });
+    expect(box.height).toBeLessThan(900);
+    expect(box.top).toBeLessThan(0);
+    expect(box.bottom).toBeGreaterThan(300);
+  });
+
   test('reduced motion: no hold, no reveal, no light, no page transition', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page);
