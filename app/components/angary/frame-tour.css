@@ -3,8 +3,8 @@
    parts in copper and names them; steps 4 and 5 send a load through the structure, link by link, with the legend above
    the drawing lighting in step. The camera's window keeps the drawing's own proportion, so at rest it never crops it. */
 
-/* Choreography (Motion v1, ui-system §6): this file's own times */
-:root {
+/* Keep lazy tour timings local so loading the sheet does not change inherited styles across the page. */
+.ft {
   /* a step changes: its parts, tags, letters and bubbles light or step back */
   --ft-for-step-light: .3s;
   --ft-at-tags: 1100ms;

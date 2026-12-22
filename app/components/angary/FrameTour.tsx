@@ -2,10 +2,9 @@
 
 import { memo, useMemo, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
 import type { StageSize, TourFocus } from '../useDrawingTour';
-import { useHangarInquiryContext } from '../configurator/HangarInquiryContext';
 import { deriveDomainModel, sizesProvenance } from '../../lib/configurator/domainModel';
 import { deriveSummary } from '../../lib/configurator/deriveSummary';
-import { DEFAULT_CONFIGURATOR_STATE, type ConfiguratorState } from '../../lib/configurator/types';
+import type { ConfiguratorState } from '../../lib/configurator/types';
 import { TourProgress } from '../directions/TourParts';
 import { keepShortWords } from '../../lib/typography';
 import { around, type Pt } from './dimetric';
@@ -60,11 +59,8 @@ const at = (index: number) => ({ '--n': index }) as CSSProperties;
 /** An arrow's own beat in the falling snow and the wind's gusts */
 const beat = (index: number) => ({ '--k': index }) as CSSProperties;
 
-/** The frame drawing's model from the business configuration: its geometry, the five steps and the title block's words —
- *  for the configurator's «Каркас» view (07.10). Without a configurator on the page (HOME) it draws `example`. */
-export function useFrameTourModel(example: ConfiguratorState = DEFAULT_CONFIGURATOR_STATE) {
-  const inquiry = useHangarInquiryContext();
-  const state = inquiry?.state ?? example;
+/** HOME supplies its fixed example. Only the configurator subscribes to inquiry state. */
+export function useFrameTourModel(state: ConfiguratorState) {
   const domain = useMemo(() => deriveDomainModel(state), [state]);
   const wide = useSyncExternalStore(watchWideSheet, () => window.matchMedia(WIDE_SHEET).matches, () => false);
   const g = useMemo(() => frameGeometry(domain, wide ? ROW_GAP_WIDE : ROW_GAP), [domain, wide]);

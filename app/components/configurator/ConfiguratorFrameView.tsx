@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { DEFAULT_CONFIGURATOR_STATE } from '../../lib/configurator/types';
+import { useHangarInquiryContext } from './HangarInquiryContext';
 import { FRAME_TOUR_DURATIONS, FrameTourStage, frameNodes, useFrameTourModel } from '../angary/FrameTour';
 import { TourControl } from '../directions/TourParts';
 import { useDrawingTour } from '../useDrawingTour';
@@ -23,7 +25,8 @@ const BUILD_MS = 1800;
 let builtThisLoad = false;
 
 export function ConfiguratorFrameView({ onCaption }: Readonly<{ onCaption: (caption: string) => void }>) {
-  const { g, summary, steps, captions } = useFrameTourModel();
+  const inquiry = useHangarInquiryContext();
+  const { g, summary, steps, captions } = useFrameTourModel(inquiry?.state ?? DEFAULT_CONFIGURATOR_STATE);
   const nodes = useMemo(() => frameNodes(g), [g]);
   const tour = useDrawingTour(steps.length, { loops: 0, durations: FRAME_TOUR_DURATIONS });
   const { visualRef, step, touring, run, size, motion, stepMs, choose, toggle } = tour;

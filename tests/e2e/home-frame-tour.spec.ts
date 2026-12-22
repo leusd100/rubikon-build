@@ -5,6 +5,10 @@ import { expect, test } from '@playwright/test';
 
 test('the tour is not fetched on the first screen and plays by itself as it comes into view', async ({ page, isMobile }) => {
   const tourFiles: string[] = [];
+  const inquiryFiles: string[] = [];
+  page.on('request', (request) => {
+    if (/\/(HangarInquiryContext|InquiryAttachmentProvider)-[^/]+\.js/.test(request.url())) inquiryFiles.push(request.url());
+  });
   page.on('request', (request) => { if (/\/(HomeFrameTour|FrameTour)-[^/]+\.js/.test(request.url())) tourFiles.push(request.url()); });
   await page.goto('/', { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelector('.hv2-frame-slot')?.hasAttribute('data-armed'));
@@ -16,6 +20,12 @@ test('the tour is not fetched on the first screen and plays by itself as it come
   await expect(tour).toHaveAttribute('data-touring', 'true', { timeout: 6000 });
   await expect(page.locator('.hv2-frame-stamp')).toContainText('Приклад');
   await expect(page.locator('.hv2-frame-steps button')).toHaveCount(5);
+  expect(inquiryFiles).toEqual([]);
+  const timings = await tour.evaluate((element) => [document.documentElement, element].map((node) => {
+    const style = getComputedStyle(node);
+    return ['--ft-for-step-light', '--dn-for-camera'].map((name) => Boolean(style.getPropertyValue(name)));
+  }));
+  expect(timings).toEqual([[false, false], [true, true]]);
   expect(isMobile || (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1).toBe(true);
 });
 
