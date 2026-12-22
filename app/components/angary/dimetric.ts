@@ -78,6 +78,8 @@ export function segmentsCross([[ax, ay], [bx, by]]: Segment, [[cx, cy], [dx, dy]
 
 /** Whether a segment runs through a box (Liang–Barsky) */
 export function crosses([[x0, y0], [x1, y1]]: Segment, [left, top, right, bottom]: Box) {
+  // Most label candidates are far from the member. Reject only strict misses so edge contact still counts.
+  if (Math.max(x0, x1) < left || Math.min(x0, x1) > right || Math.max(y0, y1) < top || Math.min(y0, y1) > bottom) return false;
   const [dx, dy] = [x1 - x0, y1 - y0];
   let [low, high] = [0, 1];
   for (const [p, q] of [[-dx, x0 - left], [dx, right - x0], [-dy, y0 - top], [dy, bottom - y0]] as const) {

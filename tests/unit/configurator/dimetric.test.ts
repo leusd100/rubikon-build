@@ -45,6 +45,14 @@ describe('boxes and segments', () => {
     expect(within([2, 2, 12, 8], a)).toBe(false);
   });
 
+  it('counts edge and corner contact in both directions but rejects a diagonal missing the corner', () => {
+    for (const segment of [[[-2, 0], [12, 0]], [[12, 8], [8, 12]], [[10, 10], [10, 10]]] as const) {
+      expect(crosses(segment, a)).toBe(true);
+      expect(crosses([segment[1], segment[0]], a)).toBe(true);
+    }
+    expect(crosses([[12, 9], [9, 12]], a)).toBe(false);
+  });
+
   it('tells whether a segment runs through a box', () => {
     expect(crosses([[-5, 5], [15, 5]], a)).toBe(true);
     expect(crosses([[-5, -5], [-1, 20]], a)).toBe(false);
