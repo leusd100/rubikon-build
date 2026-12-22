@@ -538,6 +538,8 @@ main[data-home="v2"] .hv2-contour-pane { position: absolute; z-index: 1; inset: 
 main[data-home="v2"] .hv2-contour-pane-inner { position: absolute; inset: 0; transform: translateX(calc(var(--split) * -1)); }
 /* Keep the two halves ready for dragging only while the comparison is on screen. */
 main[data-home="v2"] .hv2-contour-stage:not([data-offscreen]) :is(.hv2-contour-pane, .hv2-contour-pane-inner) { will-change: transform; }
+/* The handle moves independently at the ends of the automatic sweep. */
+main[data-home="v2"] .hv2-contour-stage[data-sweep="run"]:not([data-offscreen]) .hv2-contour-handle { will-change: transform; }
 main[data-home="v2"] .hv2-contour-canvas[data-over] { z-index: 2; pointer-events: none; }
 main[data-home="v2"] .hv2-contour-canvas > :is(svg, .hv2-proof-labels) {
   position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none;
