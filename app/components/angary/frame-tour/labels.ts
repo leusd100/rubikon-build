@@ -23,6 +23,20 @@ const RING: readonly Pt[] = [40, 60, 84, 112].flatMap((r) => [[1, -1], [-1, -1],
 /** What a name keeps off on a step that lights members: those members (`bars`), the drawing's other lines (`others`),
  *  and whether it may go further out on a ring of longer leaders (`ring`) */
 type TagAvoid = { bars?: readonly Segment[]; others?: readonly Segment[]; ring?: boolean };
+/** Keep the first tie. Scoring checks the drawing's members, so never rescore the current winner. */
+function bestBy<T>(options: readonly T[], score: (option: T) => number): T | undefined {
+  let best: T | undefined;
+  let lowest = Infinity;
+  for (const option of options) {
+    const value = score(option);
+    if (value < lowest) {
+      best = option;
+      lowest = value;
+    }
+  }
+  return best;
+}
+
 /** Names a member with a short leader to its label: the first way out (from one of the member's points, at one of the
  *  leaders) that keeps the label inside the window and clear of every label, bubble, footing, dimension line and
  *  leader placed so far — on one line if it can, else in two (a phone's labels are half as large again); failing that,
@@ -51,7 +65,7 @@ export function placeTag(label: string, ways: readonly { from: Pt; leaders: read
     // the leader leaves its own member: tested from a few units out
     const length = Math.hypot(dx, dy);
     const out: Segment = [[x + (dx * 5) / length, y + (dy * 5) / length], [x + dx, y + dy]];
-    return { label, rows, d: `M${svgNumber(x)},${svgNumber(y)}l${dx},${dy}`, x: tx, y: ty, anchor, box, leader, out };
+    return { rows, dx, dy, x: tx, y: ty, anchor, box, leader, out };
   })));
   const clear = (option: (typeof options)[number]) => !taken.some((box) => overlaps(box, option.box) || crosses(option.leader, box))
     && !lines.some((segment) => crosses(segment, option.box));
@@ -67,16 +81,18 @@ export function placeTag(label: string, ways: readonly { from: Pt; leaders: read
   const score = (option: (typeof options)[number]) => (single(option) ? 0 : 1000) + (within(option.box, view) ? 0 : 300)
     + greyed(option) * 12 + bars.filter((bar) => segmentsCross(bar, option.out)).length * 10
     + Math.hypot(option.leader[1][0] - option.leader[0][0], option.leader[1][1] - option.leader[0][1]) * 0.35;
-  const untouched = bars.length ? options.filter((option) => within(option.box, picture) && clear(option) && crossed(option) === 0) : [];
-  const chosen = untouched.reduce<(typeof options)[number] | undefined>((best, option) => (best && score(best) <= score(option) ? best : option), undefined)
-    ?? options.filter((option) => within(option.box, view) && clear(option))
-      .reduce<(typeof options)[number] | undefined>((best, option) => (best && crossed(best) <= crossed(option) ? best : option), undefined)
+  const untouched = bars.length ? options.filter((option) => within(option.box, picture) && clear(option)
+    && !bars.some((bar) => crosses(bar, option.box))) : [];
+  const chosen = bestBy(untouched, score)
+    ?? bestBy(options.filter((option) => within(option.box, view) && clear(option)), crossed)
     ?? options.find((option) => within(option.box, picture) && clear(option))
     ?? options.find((option) => within(option.box, picture))
     ?? options[0];
   taken.push(chosen.box);
   lines.push(chosen.leader);
-  return { label: chosen.label, lines: chosen.rows, d: chosen.d, x: chosen.x, y: chosen.y, anchor: chosen.anchor, box: chosen.box };
+  const [x, y] = chosen.leader[0];
+  const d = `M${svgNumber(x)},${svgNumber(y)}l${chosen.dx},${chosen.dy}`;
+  return { label, lines: chosen.rows, d, x: chosen.x, y: chosen.y, anchor: chosen.anchor, box: chosen.box };
 }
 
 /** Prefer ridge-side roof labels while retaining a candidate on narrow frames (owner, 05.11). */
