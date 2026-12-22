@@ -5,7 +5,6 @@ import { FRAME_TOUR_DURATIONS, FrameTourStage, useFrameTourModel } from '../anga
 import { sheetObjectLabel } from '../configurator/sheetLabels';
 import { TourControl } from '../directions/TourParts';
 import { useDrawingTour } from '../useDrawingTour';
-import { deriveDomainModel, sizesProvenance } from '../../lib/configurator/domainModel';
 import { HOME_FRAME_EXAMPLE } from './homeFrameExample';
 
 // HOME's first engineering picture (owner 02.11: the best motion of the site stood at the end of /angary's configurator,
@@ -14,12 +13,8 @@ import { HOME_FRAME_EXAMPLE } from './homeFrameExample';
 // once, as the drawing comes half into view, and stops off screen (useDrawingTour); a step chosen by hand or a pause
 // hands it over to the visitor. Reduced motion: the whole frame, and the steps switch at once.
 
-// HOME's own example (homeFrameExample.ts): the drawing, its steps and its label all read it
-const EXAMPLE = deriveDomainModel(HOME_FRAME_EXAMPLE);
-const EXAMPLE_LABEL = sheetObjectLabel(sizesProvenance(EXAMPLE), EXAMPLE.dimensions);
-
 export function HomeFrameTour() {
-  const { g, summary, steps, captions } = useFrameTourModel(HOME_FRAME_EXAMPLE);
+  const { g, summary, steps, captions, provenance, dimensions } = useFrameTourModel(HOME_FRAME_EXAMPLE);
   const { visualRef, step, touring, run, size, motion, stepMs, choose, toggle, hover } = useDrawingTour(steps.length, { durations: FRAME_TOUR_DURATIONS });
   const active = step ? steps[step - 1] : g.cameras.overview;
 
@@ -29,7 +24,7 @@ export function HomeFrameTour() {
         <FrameTourStage g={g} summary={summary} visualRef={visualRef} size={size} active={active} step={step} run={run} count={steps.length} />
         <p className="hv2-frame-stamp">
           <span>{captions[step]}</span>
-          <span>{EXAMPLE_LABEL}</span>
+          <span>{sheetObjectLabel(provenance, dimensions)}</span>
         </p>
       </div>
       <div className="hv2-frame-side">

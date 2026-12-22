@@ -150,6 +150,10 @@ describe('canvas lifetime', () => {
     const stop = mountFooterScene(host, svg, options);
     expect(button.hidden).toBe(false);
     see(true);
+    expect(scene.back).toHaveBeenCalledOnce();
+    expect(scene.front).toHaveBeenCalledTimes(60);
+    expect(scene.front).toHaveBeenNthCalledWith(59, null, 1 / 60, expect.any(Number));
+    expect(scene.front).toHaveBeenLastCalledWith(expect.anything(), 1 / 60, expect.any(Number));
     tick();
     expect(host.dataset.scene).toBe('playing');
     expect(options.lamp.x).toBe(540);
@@ -179,8 +183,9 @@ describe('canvas lifetime', () => {
 
   it('keeps a static frame after resizing with reduced motion', () => {
     const { host, svg, options, see, resize, frames, button } = sceneHost();
-    const make = vi.spyOn(FOOTER_SCENES, '.metal-page').mockReturnValue({ opacity: 0.5 });
+    const make = vi.spyOn(FOOTER_SCENES, '.metal-page').mockReturnValue({ opacity: 0.5, back: vi.fn() });
     const stop = mountFooterScene(host, svg, { ...options, calm: true });
+    expect(make.mock.results[0].value.back).toHaveBeenCalledOnce();
     see(true);
     resize(17);
     expect(make).toHaveBeenCalledTimes(2);

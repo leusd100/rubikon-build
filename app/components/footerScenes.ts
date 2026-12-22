@@ -23,9 +23,13 @@ export type WordGeometry = {
   word: Path2D | null;
 };
 
+// During warm-up only the foreground simulation advances. The back layer is a
+// function of time, and a null context skips all intermediate canvas painting.
+type Foreground = CanvasRenderingContext2D | null;
+
 export type FooterScene = {
   back?: (c: CanvasRenderingContext2D, dt: number, time: number) => void;
-  front?: (c: CanvasRenderingContext2D, dt: number, time: number) => void;
+  front?: (c: Foreground, dt: number, time: number) => void;
   /** Where the welding arc is, in viewBox units: the signature's light stands there */
   arc?: [number, number] | null;
   /** The light's place in canvas px, given each frame: what the rain's beads catch */
@@ -110,14 +114,14 @@ export function rain(g: WordGeometry): FooterScene {
     front(c, dt) {
       for (let i = drip(180, dt); i > 0; i--) drops.push({ x: random() * (g.width + 120), y: -20, vx: -90, vy: 620 + random() * 160, age: 0, life: 3, length: 10 + random() * 18 });
       updateParticles(drops, dt, 0, (drop) => {
-        stroke(c, [drop.x, drop.y, drop.x + drop.length * .15, drop.y - drop.length], .9, INK, .3);
+        if (c) stroke(c, [drop.x, drop.y, drop.x + drop.length * .15, drop.y - drop.length], .9, INK, .3);
         const top = g.surface(drop.x);
         if (drop.y < top) return drop.y < g.height;
         if (top < g.height) land(drop.x, top);
         return false;
       });
       updateParticles(spray, dt, 520, (bit, px, py) => {
-        stroke(c, [px, py, bit.x, bit.y], .8, SPRAY, .7);
+        if (c) stroke(c, [px, py, bit.x, bit.y], .8, SPRAY, .7);
         return true;
       });
       // a run follows the top of its letter to the edge, then drips
@@ -131,9 +135,10 @@ export function rain(g: WordGeometry): FooterScene {
             run.vy = 40;
           }
         }
-        stroke(c, [px, py, run.x, run.y + (run.falling ? 4 : 0)], 1.6, run.falling ? INK : SPRAY, .85);
+        if (c) stroke(c, [px, py, run.x, run.y + (run.falling ? 4 : 0)], 1.6, run.falling ? INK : SPRAY, .85);
         return run.y < g.height;
       });
+      if (!c) return;
       const [lx, ly] = scene.lamp ?? [-1e4, -1e4], reach = 150 * g.scale;
       for (const bead of beads) {
         const glint = Math.max(0, 1 - Math.hypot(bead.x - lx, bead.y - ly) / reach);
@@ -197,7 +202,7 @@ export function weld(g: WordGeometry): FooterScene {
   };
 
   /** One frame of the arc: its sparks, the seam it lays and its glow */
-  const burn = (c: CanvasRenderingContext2D, dt: number, time: number) => {
+  const burn = (c: Foreground, dt: number, time: number) => {
     const y = g.surface(x) - 1;
     // the light follows the arc in steps (ARC_STEP), not every frame: each step re-runs the signature's lighting filter
     const arcX = 521 + x / g.scale, arcY = 140 + (y - 6 - g.wordTop) / g.scale;
@@ -211,7 +216,9 @@ export function weld(g: WordGeometry): FooterScene {
       seam.push({ x, y: g.surface(x) - .6, at: time });
       lastX = x;
     }
-    const radius = 10 + random() * 10 * burst, glow = c.createRadialGradient(x, y, 0, x, y, radius);
+    const radius = 10 + random() * 10 * burst;
+    if (!c) return;
+    const glow = c.createRadialGradient(x, y, 0, x, y, radius);
     glow.addColorStop(0, HOT);
     glow.addColorStop(.3, COPPER);
     glow.addColorStop(1, 'rgba(183,100,50,0)');
@@ -221,7 +228,7 @@ export function weld(g: WordGeometry): FooterScene {
   };
 
   /** Sparks fall, land once on a letter's top, bounce a little and die */
-  const fall = (c: CanvasRenderingContext2D, dt: number) => updateParticles(sparks, dt, 620, (spark, px, py) => {
+  const fall = (c: Foreground, dt: number) => updateParticles(sparks, dt, 620, (spark, px, py) => {
     const top = g.surface(spark.x);
     if (spark.vy > 0 && spark.y > top && !spark.landed) {
       spark.y = top;
@@ -231,7 +238,7 @@ export function weld(g: WordGeometry): FooterScene {
       spark.life = Math.min(spark.life, spark.age + .25);
     }
     const age = spark.age / spark.life;
-    stroke(c, [px, py, spark.x, spark.y], 1.5 - age * .8, sparkColour(age), (1 - age * age) * .95);
+    if (c) stroke(c, [px, py, spark.x, spark.y], 1.5 - age * .8, sparkColour(age), (1 - age * age) * .95);
     return spark.y < g.height + 4;
   });
 
@@ -242,7 +249,7 @@ export function weld(g: WordGeometry): FooterScene {
       burn(c, dt, time);
       fall(c, dt);
       seam = seam.filter((point) => time - point.at < SEAM_FOR);
-      drawSeam(c, seam, time);
+      if (c) drawSeam(c, seam, time);
     },
   };
   return scene;
@@ -309,11 +316,20 @@ export function grain(g: WordGeometry): FooterScene {
     }
     return x;
   };
+  const drawHeap = (c: CanvasRenderingContext2D) => {
+    c.globalAlpha = .9 * fade;
+    c.fillStyle = GRAIN;
+    for (let x = 0; x < heap.length; x++) if (heap[x] > 0) c.fillRect(x, g.surface(x) - heap[x], 1, heap[x]);
+    c.globalAlpha = .5 * fade;
+    c.fillStyle = '#8E7C5C';
+    for (let x = 0; x < heap.length; x += 3) if (heap[x] > 2) c.fillRect(x, g.surface(x) - heap[x] + (x * 7 % 5) + 1, 1.2, 1.2);
+  };
   return {
     front(c, dt) {
       for (const [stream, at] of GRAIN_STREAMS.entries()) for (let i = trickle[stream](120, dt); i > 0; i--) falling.push({ x: at * g.width + gauss() * 5, y: -6 - random() * 20, vx: gauss() * 3, vy: 140 + random() * 50, age: 0, life: 6 });
       updateParticles(falling, dt, 520, (bit, px, py) => {
-        stroke(c, [px, py, bit.x, bit.y], 1.6, random() < .05 ? COPPER : GRAIN, .85 * fade);
+        const colour = random() < .05 ? COPPER : GRAIN;
+        if (c) stroke(c, [px, py, bit.x, bit.y], 1.6, colour, .85 * fade);
         if (bit.y < ground(Math.round(bit.x))) return true;
         const x = settle(Math.round(bit.x));
         if (x >= 0 && x < heap.length && g.surface(x) < g.height) {
@@ -322,12 +338,7 @@ export function grain(g: WordGeometry): FooterScene {
         }
         return false;
       });
-      c.globalAlpha = .9 * fade;
-      c.fillStyle = GRAIN;
-      for (let x = 0; x < heap.length; x++) if (heap[x] > 0) c.fillRect(x, g.surface(x) - heap[x], 1, heap[x]);
-      c.globalAlpha = .5 * fade;
-      c.fillStyle = '#8E7C5C';
-      for (let x = 0; x < heap.length; x += 3) if (heap[x] > 2) c.fillRect(x, g.surface(x) - heap[x] + (x * 7 % 5) + 1, 1.2, 1.2);
+      if (c) drawHeap(c);
       if (total > g.width * GRAIN_FULL) fade = Math.max(0, fade - dt * .4);
       if (fade === 0) {
         heap.fill(0);
@@ -346,6 +357,7 @@ export function beam(g: WordGeometry): FooterScene {
   rest -= height;
   return {
     front(c, _dt, time) {
+      if (!c) return;
       const down = (1 - Math.cos(time * .55)) / 2, x = left + Math.sin(time * .9) * 8 * (1 - down), y = -height - 30 + (rest + height + 30) * down;
       const middle = x + width / 2;
       fillShape(c, [
@@ -430,6 +442,7 @@ export function masonry(g: WordGeometry): FooterScene {
   const h = COURSE * g.scale;
   return {
     front(c, _dt, time) {
+      if (!c) return;
       const p = time % cycle, fade = p < laid + 2.5 ? 1 : Math.max(0, 1 - (p - laid - 2.5));
       for (const block of blocks) {
         const since = p - block.at;
@@ -465,8 +478,10 @@ export function five(g: WordGeometry): FooterScene {
         for (let i = falls[kind](chance[kind] * 60, dt); i > 0; i--) bits.push({ kind, x: at[kind] * g.width + gauss() * spread[kind], y: -8, vx: 0, vy: speed[kind] * (.8 + random() * .4), age: 0, life: 10 });
       }
       updateParticles(bits, dt, 0, (bit, px, py) => {
-        const { colour, tail, width } = look(bit.kind);
-        stroke(c, [px, py, bit.x, bit.y + tail], width, colour, .85);
+        if (c) {
+          const { colour, tail, width } = look(bit.kind);
+          stroke(c, [px, py, bit.x, bit.y + tail], width, colour, .85);
+        }
         return bit.y < g.surface(bit.x);
       });
     },
@@ -560,25 +575,27 @@ export function missing(g: WordGeometry): FooterScene {
       const sway = p < LOWERED_IN ? Math.sin(p * 2.4) * 6 * (1 - p / LOWERED_IN) : 0;
       const dy = -(1 - down) * drop, alpha = p < 8.6 ? 1 : Math.max(0, 1 - (p - 8.6) / .9);
       if (p < LOWERED_IN) landed = false;
-      c.save();
-      c.setLineDash([4, 4]);
-      c.globalAlpha = .45 * (1 - down);
-      c.strokeStyle = COPPER;
-      c.lineWidth = 1;
-      c.stroke(place);
-      c.restore();
-      c.save();
-      c.translate(0, dy);
-      draw(c, place, sway, alpha);
-      c.restore();
-      const lift = p < LOWERED_IN ? 0 : Math.min(1, (p - LOWERED_IN) / .8);
-      if (lift < 1) slings(c, g.wordTop + dy - lift * 160, sway, 1 - lift);
+      if (c) {
+        c.save();
+        c.setLineDash([4, 4]);
+        c.globalAlpha = .45 * (1 - down);
+        c.strokeStyle = COPPER;
+        c.lineWidth = 1;
+        c.stroke(place);
+        c.restore();
+        c.save();
+        c.translate(0, dy);
+        draw(c, place, sway, alpha);
+        c.restore();
+        const lift = p < LOWERED_IN ? 0 : Math.min(1, (p - LOWERED_IN) / .8);
+        if (lift < 1) slings(c, g.wordTop + dy - lift * 160, sway, 1 - lift);
+      }
       if (p >= LOWERED_IN && !landed) {
         landed = true;
         for (let i = 0; i < 40; i++) dust.push({ x: left + random() * (right - left), y: g.height - 2, vx: gauss() * 40, vy: -20 - random() * 50, age: 0, life: .6 + random() * .5 });
       }
       updateParticles(dust, dt, 60, (bit, px, py) => {
-        stroke(c, [px, py, bit.x, bit.y], 1.4, INK, .5 * (1 - bit.age / bit.life));
+        if (c) stroke(c, [px, py, bit.x, bit.y], 1.4, INK, .5 * (1 - bit.age / bit.life));
         return true;
       });
     },
