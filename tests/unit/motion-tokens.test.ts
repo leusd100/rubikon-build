@@ -214,11 +214,16 @@ describe('Motion v1 tokens (M1-1)', () => {
     expect(shared).toEqual([]);
   });
 
-  it('declares choreography variables only in a top-level :root rule', () => {
+  it('keeps choreography on the document root or the owning lazy tour root', () => {
+    // Inserting inherited properties on :root during scrolling restyles the entire document.
+    const tourRoots = new Map([
+      ['components/angary/frame-tour.css', '.ft'],
+      ['components/directions/direction-node.css', '.dn'],
+    ]);
     const misplaced: string[] = [];
     for (const file of names) {
       for (const { name, value, selector, atRule } of propertyDeclarations(file)) {
-        if (isChoreography(name) && (selector !== ':root' || atRule !== null)) misplaced.push(`${file} | ${atRule ? `${atRule} | ` : ''}${selector} | ${name}: ${value}`);
+        if (isChoreography(name) && (selector !== (tourRoots.get(file) ?? ':root') || atRule !== null)) misplaced.push(`${file} | ${atRule ? `${atRule} | ` : ''}${selector} | ${name}: ${value}`);
       }
     }
     expect(misplaced).toEqual([]);
