@@ -3,7 +3,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { ThreeSceneModel } from '../../../lib/configurator/threeSceneModel';
+import type { HangarDomainModel } from '../../../lib/configurator/domainModel';
+import { buildThreeScene } from '../../../lib/configurator/threeSceneModel';
 import { LAYER_DURATION_MS, layerStartOffsetMs } from '../../../lib/configurator/buildUpSequence';
 import { hasLayerSettled } from '../../../lib/configurator/layerLifecycle';
 import { MATERIALS } from './materials';
@@ -27,7 +28,7 @@ import {
 // Meshes consume ThreeSceneModel. SceneEffects runs inside Canvas to access the active renderer.
 
 export function ThreeHangarView({
-  scene,
+  domain,
   shadows = true,
   maxDpr = 2,
   shadowMapSize = 1024,
@@ -39,7 +40,7 @@ export function ThreeHangarView({
   bottomInsetPx = 0,
   topInsetPx = 0,
 }: Readonly<{
-  scene: ThreeSceneModel;
+  domain: HangarDomainModel;
   shadows?: boolean;
   maxDpr?: number;
   /** SceneLighting reallocates the shadow map when switching between embedded and fullscreen quality. */
@@ -58,6 +59,7 @@ export function ThreeHangarView({
   /** Phase 3C optional scale reference — off by default (brief §6: "do not clutter the scene"). */
   showScaleFigure?: boolean;
 }>) {
+  const scene = useMemo(() => buildThreeScene(domain), [domain]);
   const { visible, building } = scene;
   // the profiled sheet's ribs drawn a step apart that keeps them a texture at this building's size (envelopePanelGeometry)
   const ribPitchM = inkRibPitchM(Math.max(building.footprint.widthM, building.footprint.lengthM));

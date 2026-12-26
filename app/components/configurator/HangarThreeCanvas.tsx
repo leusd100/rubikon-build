@@ -1,6 +1,6 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { Suspense, lazy } from 'react';
 import type { HangarDomainModel } from '../../lib/configurator/domainModel';
-import { buildThreeScene } from '../../lib/configurator/threeSceneModel';
+import { ridgeHeightM } from '../../lib/configurator/parametricModel';
 import { previewDescription } from './sheetLabels';
 import { ThreeDimensionOverlay } from './three/ThreeDimensionOverlay';
 import { ThreeErrorBoundary } from './three/ThreeErrorBoundary';
@@ -89,14 +89,16 @@ export function HangarThreeCanvas({
   onError: () => void;
   onOverlayInset: (px: number) => void;
 }>) {
-  const scene = useMemo(() => buildThreeScene(domain), [domain]);
+  // The HTML readout needs only the ridge height while the renderer and scene builder load.
+  const { widthM, lengthM, eaveHeightM } = domain.dimensions;
+  const ridgeM = ridgeHeightM(widthM, eaveHeightM, domain.roof.pitchDeg);
   const inPageSheet = onSheet && !isFullscreen;
   return (
     <div className="hc-preview-canvas">
       <ThreeErrorBoundary onError={onError}>
         <Suspense fallback={<ThreeLoading />}>
           <ThreeHangarView
-            scene={scene}
+            domain={domain}
             // Mobile keeps the geometry identical and only lowers presentation density —
             // no separate mobile building model.
             shadows={!isMobile}
@@ -147,10 +149,10 @@ export function HangarThreeCanvas({
         // the research screen keeps the visitor's choice across visits
         key={inPageSheet ? 'sheet' : 'view'}
         onBottomInsetChange={onOverlayInset}
-        widthM={domain.dimensions.widthM}
-        lengthM={domain.dimensions.lengthM}
-        eaveM={domain.dimensions.eaveHeightM}
-        ridgeM={scene.building.heights.ridgeM}
+        widthM={widthM}
+        lengthM={lengthM}
+        eaveM={eaveHeightM}
+        ridgeM={ridgeM}
       />
       {/* nothing in the request: the 3D has nothing to build — said, rather than an empty field with a shadow (10.10, QA) */}
       {!domain.scope.foundation && !domain.scope.frame && !domain.scope.walls && !domain.scope.roof && (
@@ -159,7 +161,7 @@ export function HangarThreeCanvas({
       {/* Travels with the same Canvas into fullscreen, where the rest of the page is inert.
           Remains available even when the visitor hides the visual dimension overlay. */}
       <p id={descriptionId} className="hc-visually-hidden">
-        {previewDescription('three', domain.dimensions, scene.building.heights.ridgeM)}
+        {previewDescription('three', domain.dimensions, ridgeM)}
       </p>
     </div>
   );
