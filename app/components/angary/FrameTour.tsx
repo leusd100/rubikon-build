@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
+import { memo, useMemo, useState, useSyncExternalStore, type CSSProperties, type RefObject } from 'react';
 import type { StageSize, TourFocus } from '../useDrawingTour';
 import { deriveDomainModel, sizesProvenance } from '../../lib/configurator/domainModel';
 import { deriveSummary } from '../../lib/configurator/deriveSummary';
@@ -264,34 +264,55 @@ const FrameStructure = memo(function FrameStructure({ g }: ArtworkProps) {
   );
 });
 
-const FrameLoads = memo(function FrameLoads({ g }: ArtworkProps) {
+// Keep the groups in place for the opacity transition. Create each set of paths on first use
+// and retain it so the outgoing layer can fade while the next step starts.
+type LoadProps = ArtworkProps & { readonly active: boolean };
+
+function useVisitedLoad(active: boolean) {
+  const [visited, setVisited] = useState(active);
+  if (active && !visited) setVisited(true);
+  return visited;
+}
+
+const SnowLoad = memo(function SnowLoad({ g, active }: LoadProps) {
+  const visited = useVisitedLoad(active);
   return (
-    <>
-      {/* snow: the links light in turn (--n), as the legend does, and the drops run on each link as it lights */}
-      <g className="ft-load" data-load="snow" aria-hidden="true">
-        <path className="ft-link ft-plane" style={at(0)} d={g.snowStrip} />
-        <path className="ft-link ft-edge" style={at(0)} d={g.stripEdges} />
-        {g.snowArrows.map((d, index) => <path key={d} className="ft-arrows" style={beat((index * 3) % 8)} d={d} />)}
-        <path className="ft-link" style={at(1)} d={g.stripPurlins} />
-        <path className="ft-link" style={at(2)} d={g.snowFrame} />
-        <path className="ft-link" style={at(3)} d={g.snowColumns} />
-        <path className="ft-link ft-link-footing" style={at(4)} d={g.snowFootings} />
-        <path className="ft-link" style={at(5)} d={g.snowGround} />
-        {g.snowFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} d={d} />)}
-      </g>
-      {/* wind: the same, then the bracing steps back while the first bay leans as it would without it */}
-      <g className="ft-load" data-load="wind" aria-hidden="true">
-        <path className="ft-link ft-plane" style={at(0)} d={g.endWall} />
-        {g.windArrows.map((d, index) => <path key={d} className="ft-arrows ft-arrows-wind" style={beat((Math.floor(index / 3) + 2 * (index % 3)) % 3)} d={d} />)}
-        <path className="ft-link" style={at(1)} d={g.windPosts} />
-        <path className="ft-link" style={at(2)} data-brace="" d={g.roofBracing} />
-        <path className="ft-link" style={at(3)} data-brace="" d={`${g.wallBracing}${g.farBracing}`} />
-        <path className="ft-link ft-link-footing" style={at(4)} d={g.braceFootings} />
-        <path className="ft-link" style={at(4)} d={g.windGround} />
-        {g.windFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} data-brace={BRACE_LINKS.has(link) ? '' : undefined} d={d} />)}
-        <path className="ft-ghost" d={g.ghost} />
-      </g>
-    </>
+    <g className="ft-load" data-load="snow" aria-hidden="true">
+      {visited && (
+        <>
+          <path className="ft-link ft-plane" style={at(0)} d={g.snowStrip} />
+          <path className="ft-link ft-edge" style={at(0)} d={g.stripEdges} />
+          {g.snowArrows.map((d, index) => <path key={d} className="ft-arrows" style={beat((index * 3) % 8)} d={d} />)}
+          <path className="ft-link" style={at(1)} d={g.stripPurlins} />
+          <path className="ft-link" style={at(2)} d={g.snowFrame} />
+          <path className="ft-link" style={at(3)} d={g.snowColumns} />
+          <path className="ft-link ft-link-footing" style={at(4)} d={g.snowFootings} />
+          <path className="ft-link" style={at(5)} d={g.snowGround} />
+          {g.snowFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} d={d} />)}
+        </>
+      )}
+    </g>
+  );
+});
+
+const WindLoad = memo(function WindLoad({ g, active }: LoadProps) {
+  const visited = useVisitedLoad(active);
+  return (
+    <g className="ft-load" data-load="wind" aria-hidden="true">
+      {visited && (
+        <>
+          <path className="ft-link ft-plane" style={at(0)} d={g.endWall} />
+          {g.windArrows.map((d, index) => <path key={d} className="ft-arrows ft-arrows-wind" style={beat((Math.floor(index / 3) + 2 * (index % 3)) % 3)} d={d} />)}
+          <path className="ft-link" style={at(1)} d={g.windPosts} />
+          <path className="ft-link" style={at(2)} data-brace="" d={g.roofBracing} />
+          <path className="ft-link" style={at(3)} data-brace="" d={`${g.wallBracing}${g.farBracing}`} />
+          <path className="ft-link ft-link-footing" style={at(4)} d={g.braceFootings} />
+          <path className="ft-link" style={at(4)} d={g.windGround} />
+          {g.windFlow.map(({ d, link }) => <path key={d} className="ft-flow" style={at(link)} data-brace={BRACE_LINKS.has(link) ? '' : undefined} d={d} />)}
+          <path className="ft-ghost" d={g.ghost} />
+        </>
+      )}
+    </g>
   );
 });
 
@@ -370,7 +391,8 @@ export function FrameTourStage({
                     ))}
                   </g>
                 )}
-                <FrameLoads g={g} />
+                <SnowLoad g={g} active={step === 4} />
+                <WindLoad g={g} active={step === 5} />
               </svg>
             </div>
           </div>
