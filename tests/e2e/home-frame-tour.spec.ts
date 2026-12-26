@@ -72,7 +72,24 @@ test('with reduced motion the tour stands still and a step switches at once', as
   const tour = page.locator('.hv2-frame-tour');
   await expect(tour).toBeVisible();
   await expect(tour).not.toHaveAttribute('data-touring', 'true');
-  await page.locator('.hv2-frame-steps button').nth(3).click();
+  const steps = page.locator('.hv2-frame-steps button');
+  const snow = tour.locator('.ft-load[data-load="snow"]');
+  const wind = tour.locator('.ft-load[data-load="wind"]');
+  await expect(tour.locator('.ft-load')).toHaveCount(2);
+  await expect(tour.locator('.ft-load path')).toHaveCount(0);
+  await steps.nth(2).click();
+  await expect(tour).toHaveAttribute('data-step', '3');
+  await expect(tour.locator('.ft-load path')).toHaveCount(0);
+
+  // A direct jump must draw wind without constructing snow. Keep it mounted when switching away.
+  await steps.nth(4).click();
+  await expect(wind.locator('.ft-ghost')).toHaveCount(1);
+  await expect(wind).toHaveCSS('opacity', '1');
+  await expect(snow.locator('path')).toHaveCount(0);
+  await steps.nth(3).click();
+  await expect(snow.locator('.ft-arrows').first()).toBeVisible();
+  await expect(wind.locator('.ft-ghost')).toHaveCount(1);
+  await expect(wind).toHaveCSS('opacity', '0');
   await expect(tour).toHaveAttribute('data-step', '4');
   await expect(page.locator('.hv2-frame-text p[aria-live]')).toContainText('Сніг');
 });
