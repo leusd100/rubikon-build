@@ -6,17 +6,11 @@ import { chooseSeparateWorks, openControlGroup } from './configurator.helpers';
 // The product rule under test throughout: these are two representations of ONE configured object.
 // Switching must never touch the configuration, and 3D must never become a dependency.
 
-/**
- * Matches the three.js / R3F LIBRARY payload only — never this project's own modules.
- *
- * A naive /three/i also matches `app/lib/configurator/threeSceneModel.ts` and
- * `app/components/configurator/three/*`, which is misleading: those are small pure modules with no
- * three.js import at all, and they are *meant* to load eagerly (the scene model feeds both views,
- * and the WebGL probe has to run before the toggle can be offered). Requiring a vendor path keeps
- * the assertion on the thing that actually costs ~230KB.
- */
-function isThreeLibrary(url: string): boolean {
-  return /node_modules|_next\/static\/chunks/.test(url) && /three/i.test(url);
+// The WebGL capability probe runs eagerly. The renderer and its scene builder load together on demand.
+function isThreePayload(url: string): boolean {
+  const { pathname } = new URL(url);
+  if (pathname.endsWith('/threeSceneModel.ts')) return true;
+  return /node_modules|_next\/static\/chunks/.test(pathname) && /three/i.test(pathname);
 }
 
 async function openConfigurator(page: Page) {
@@ -41,7 +35,7 @@ async function enterThreeMode(page: Page) {
 test.describe('configurator 3D mode (Phase 3A)', () => {
   test('starts in the technical view, with 3D offered but not loaded', async ({ page }) => {
     const threeRequests: string[] = [];
-    page.on('request', (r) => { if (isThreeLibrary(r.url())) threeRequests.push(r.url()); });
+    page.on('request', (r) => { if (isThreePayload(r.url())) threeRequests.push(r.url()); });
 
     await openConfigurator(page);
 
@@ -56,7 +50,7 @@ test.describe('configurator 3D mode (Phase 3A)', () => {
 
   test('loads the 3D renderer only once the visitor asks for it', async ({ page }) => {
     const threeRequests: string[] = [];
-    page.on('request', (r) => { if (isThreeLibrary(r.url())) threeRequests.push(r.url()); });
+    page.on('request', (r) => { if (isThreePayload(r.url())) threeRequests.push(r.url()); });
 
     await openConfigurator(page);
     expect(threeRequests).toHaveLength(0);
@@ -66,6 +60,30 @@ test.describe('configurator 3D mode (Phase 3A)', () => {
     expect(threeRequests.length).toBeGreaterThan(0);
     await expect(page.locator('.hc-preview-svg')).toHaveCount(0);
     await expect(threeButton(page)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('shows all dimensions while the 3D renderer is still downloading', async ({ page }) => {
+    await openConfigurator(page);
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => { release = resolve; });
+    await page.route((url) => isThreePayload(url.href), async (route) => {
+      await pending;
+      await route.continue();
+    });
+
+    const dimensions = page.locator('.hc-three-overlay dd');
+    let initial: string[];
+    try {
+      await threeButton(page).click();
+      await expect(page.locator('.hc-preview-loading')).toBeVisible();
+      const metres = /\d\s*м$/;
+      await expect(dimensions).toHaveText([metres, metres, metres, metres]);
+      initial = await dimensions.allTextContents();
+    } finally {
+      release();
+    }
+    await expect(page.locator('.hc-preview-surface canvas')).toBeVisible({ timeout: 20000 });
+    await expect(dimensions).toHaveText(initial);
   });
 
   test('switching Technical → 3D → Technical changes no configuration', async ({ page }) => {
@@ -151,7 +169,7 @@ test.describe('configurator 3D mode (Phase 3A)', () => {
   test('falls back to the technical view when the 3D chunk fails to load', async ({ page }) => {
     await openConfigurator(page);
     // Simulate the realistic failure: the lazily-imported renderer never arrives.
-    await page.route((url) => isThreeLibrary(url.href), (route) => route.abort());
+    await page.route((url) => isThreePayload(url.href), (route) => route.abort());
 
     await threeButton(page).click();
 
@@ -205,7 +223,7 @@ test.describe('configurator 3D — responsive', () => {
 
   test('mobile defaults to the technical view and does not preload the renderer', async ({ page }) => {
     const threeRequests: string[] = [];
-    page.on('request', (r) => { if (isThreeLibrary(r.url())) threeRequests.push(r.url()); });
+    page.on('request', (r) => { if (isThreePayload(r.url())) threeRequests.push(r.url()); });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await openConfigurator(page);
@@ -272,7 +290,7 @@ test.describe('configurator 3D — WebGL failures and teardown', () => {
   test('a browser with WebGL1 only is not offered 3D: three needs WebGL2', async ({ page }) => {
     const errors = pageErrors(page);
     const threeRequests: string[] = [];
-    page.on('request', (r) => { if (isThreeLibrary(r.url())) threeRequests.push(r.url()); });
+    page.on('request', (r) => { if (isThreePayload(r.url())) threeRequests.push(r.url()); });
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
       const asked: string[] = [];
