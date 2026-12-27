@@ -1,0 +1,63 @@
+name: Pulse PR Impact
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: pulse-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  impact:
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PULSE_ROUTES: '["/", "/angary"]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+      - name: Build both revisions
+        run: |
+          set -euo pipefail
+          for side in base head; do
+            (cd "$side" && pnpm install --frozen-lockfile && pnpm build)
+          done
+          (cd base && pnpm exec playwright install --with-deps chromium)
+      - name: Compare production builds
+        run: |
+          set -euo pipefail
+          (cd base && exec pnpm start --hostname 127.0.0.1 --port 4173) > "$RUNNER_TEMP/base.log" 2>&1 &
+          first=$!
+          (cd head && exec pnpm start --hostname 127.0.0.1 --port 4174) > "$RUNNER_TEMP/head.log" 2>&1 &
+          second=$!
+          trap 'kill "$first" "$second" 2>/dev/null || true' EXIT
+          for port in 4173 4174; do
+            curl -fsS --max-time 10 --retry 15 --retry-delay 2 --retry-connrefused "http://127.0.0.1:$port/" -o /dev/null
+          done
+          runner=base/.github/pulse
+          if [[ ! -f "$runner/run.mjs" ]]; then runner=head/.github/pulse; fi
+          node --input-type=module -e 'await (await import("./"+process.argv[1]+"/run.mjs")).main()' "$runner"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pulse-${{ github.run_id }}-${{ github.run_attempt }}
+          path: pulse.json
+          if-no-files-found: error
+          retention-days: 7
