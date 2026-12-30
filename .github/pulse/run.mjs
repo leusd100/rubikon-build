@@ -1,3 +1,10 @@
+import { createHash } from "node:crypto";
+import {
+  resourceFile,
+  resourceLimit,
+  resourceStats,
+  resourceTypes,
+} from "./public/resource.js";
 import defaults from "./budgets.json" with { type: "json" };
 import { planRoutes, planWithHistory, baseHistory } from "./impact-plan.mjs";
 import { appendFileSync, writeFileSync } from "node:fs";
@@ -74,7 +81,60 @@ function assetSeries({ base, head }, count, sites, entry, device) {
     variableBlockers: additions.some((paths) => paths.length !== stable.length),
   };
 }
-export async function measurePR(meta, paths, engine, execute = worker, sites) {
+// Only the runner sees pathnames. Query strings and fragments never enter the key.
+function resourceSeries(series, count, names) {
+  if (series.length !== count * 2 || series.some((s) => !s)) return null;
+  const groups = new Map();
+  for (const [index, requests] of series.entries()) {
+    for (const r of requests) {
+      const type = resourceTypes.includes(r.type) ? r.type : "Other";
+      const path = r.path.split(/[?#]/)[0];
+      const key = type + " " + path;
+      if (!groups.has(key)) {
+        const file = path.split("/").pop();
+        groups.set(key, {
+          type,
+          id: createHash("sha256").update(key).digest("hex").slice(0, 16),
+          ...(names && resourceFile.test(file) ? { file } : {}),
+          cells: Array(count * 2).fill(null),
+        });
+      }
+      const item = groups.get(key);
+      const cell = (item.cells[index] ??= [0, 0, 0]);
+      cell[0] += r.bytes;
+      cell[1] = Math.max(cell[1], r.ms);
+      cell[2]++;
+    }
+  }
+  return [...groups.values()]
+    .map((item) => {
+      const a = resourceStats(item.cells.slice(0, count)),
+        b = resourceStats(item.cells.slice(count));
+      return {
+        item,
+        rank: Math.max(a.spread, b.spread, Math.abs(a.mid - b.mid)),
+        time: a.hits && b.hits ? Math.abs(a.ms - b.ms) : 0,
+        size: Math.max(a.mid, b.mid),
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.rank - a.rank ||
+        Math.floor(b.time / 100) - Math.floor(a.time / 100) ||
+        b.size - a.size ||
+        a.item.id.localeCompare(b.item.id),
+    )
+    .slice(0, resourceLimit)
+    .map((x) => x.item);
+}
+export async function measurePR(
+  meta,
+  paths,
+  engine,
+  execute = worker,
+  sites,
+  names = false,
+) {
   if (
     !paths.length ||
     paths.length > 10 ||
@@ -94,6 +154,10 @@ export async function measurePR(meta, paths, engine, execute = worker, sites) {
       head: { mobile: [], desktop: [] },
     })),
   };
+  const network = paths.map(() => ({
+    mobile: { base: [], head: [] },
+    desktop: { base: [], head: [] },
+  }));
   const traces = paths.map(() => ({
     mobile: { base: [], head: [] },
     desktop: { base: [], head: [] },
@@ -108,6 +172,7 @@ export async function measurePR(meta, paths, engine, execute = worker, sites) {
           urls: paths.map((p) => origin + p),
           docker: true,
           ip4: "127.0.0.1",
+          transfers: true,
           plan: plan(1),
           engine,
         },
@@ -122,6 +187,11 @@ export async function measurePR(meta, paths, engine, execute = worker, sites) {
             !m.error &&
             m.lcp > 0 &&
             fields.every((k) => Number.isFinite(m[k]) && m[k] >= 0);
+          network[i][device][side].push(
+            valid && !m.blocked && !m.errors && Array.isArray(m.completed)
+              ? m.completed
+              : null,
+          );
           traces[i][device][side].push(
             valid ? summarizeResources(m.trace) : null,
           );
@@ -136,6 +206,11 @@ export async function measurePR(meta, paths, engine, execute = worker, sites) {
   }
   report.routes.forEach((row, i) => {
     const entry = report.impactPlan?.entries.find((e) => e.path === row.path);
+    for (const device of ["mobile", "desktop"]) {
+      const { base, head } = network[i][device];
+      const items = resourceSeries([...base, ...head], meta.count, names);
+      if (items?.length) (row.resources ??= {})[device] = items;
+    }
     if (entry) delete entry.matches;
     row.assets = Object.fromEntries(
       ["mobile", "desktop"].map((device) => [
@@ -396,6 +471,7 @@ export async function main() {
     await import("@playwright/test"),
     worker,
     sites,
+    env.PULSE_RESOURCE_NAMES === "true",
   );
   if (env.PULSE_VERIFY_CAUSES === "true")
     await verifyCauses(report, sites, await import("@playwright/test"));

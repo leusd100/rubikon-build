@@ -41,12 +41,20 @@ jobs:
     if: ${{ !cancelled() && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Only this rollout PR exercises the candidate runner alongside the base.
+    # Keep the normal job name and artifact identity on all other branches.
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ${{ fromJSON(github.head_ref == 'ci/pulse-resource-intelligence' && '["impact","resource-pilot"]' || '["impact"]') }}
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PULSE_SIMULATE_FIXES: 'true'
       PULSE_VERIFY_CAUSES: 'true'
+      PULSE_RESOURCE_NAMES: 'false'
       PULSE_IMPACT_MODE: observe
       PULSE_ROUTES: '["/", "/angary", "/betonni-roboty", "/metalokonstruktsii", "/napryamky", "/pokrivelni-roboty", "/polityka-konfidentsiinosti", "/pro-nas", "/yak-pratsyuiemo", "/zernoskhovyshcha"]'
     steps:
@@ -76,6 +84,7 @@ jobs:
       - name: Compare production builds
         id: measure
         env:
+          PULSE_CHECK: ${{ matrix.check }}
           PULSE_CI_HISTORY: ${{ needs.history.outputs.history }}
         run: |
           set -euo pipefail
@@ -88,14 +97,31 @@ jobs:
             curl -fsS --max-time 10 --retry 15 --retry-delay 2 --retry-connrefused "http://127.0.0.1:$port/" -o /dev/null
           done
           runner=base/.github/pulse
+          if [[ "$PULSE_CHECK" == resource-pilot ]]; then
+            runner=head/.github/pulse
+          fi
           node --input-type=module -e 'await (await import("./"+process.argv[1]+"/run.mjs")).main()' "$runner"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: pulse-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ matrix.check == 'resource-pilot' && 'pulse-resources' || 'pulse' }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: pulse.json
           if-no-files-found: error
           retention-days: 7
 
+      - name: Verify resource pilot coverage
+        if: matrix.check == 'resource-pilot'
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs'
+          import assert from 'node:assert/strict'
+          import { validateReport } from './head/.github/pulse/public/pr-report.js'
+          import { resourceGroups } from './head/.github/pulse/public/resource.js'
+          const report = validateReport(JSON.parse(readFileSync('pulse.json', 'utf8')))
+          const groups = resourceGroups(report)
+          assert.equal(groups.length, JSON.parse(process.env.PULSE_ROUTES).length * 2)
+          assert.ok(groups.every(g => g.rows.length && g.rest.every(n => n >= 0)))
+          console.log('Verified resource profiles', groups.length)
+          JS
       - name: Pulse budget gate
         if: steps.measure.outputs.pulse_block == 'true'
         run: |
