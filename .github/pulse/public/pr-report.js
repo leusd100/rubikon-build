@@ -1,3 +1,4 @@
+import { checkResources, resourceMarkdown } from "./resource.js";
 import { visualMarkdown } from "../visual/evidence.js";
 import {
   diagnose,
@@ -261,6 +262,7 @@ export function validateReport(report) {
               fail();
         }
       }
+    if (row.resources !== undefined) checkResources(row, report.count);
   }
   if (report.policy !== undefined) checkedPolicy(report.policy);
   checkedPlan(report);
@@ -356,6 +358,7 @@ export function formatPR(report, memory) {
         t.unknown +
         "**",
       ...(gate ? [budgetMarkdown(gate)] : []),
+      ...resourceMarkdown(report),
       ...(report.visual ? [visualMarkdown(report)] : []),
       ...(causes.length
         ? [

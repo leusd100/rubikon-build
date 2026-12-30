@@ -1,4 +1,7 @@
-export async function worker({ urls, ip4, docker, plan, engine, probe }, emit) {
+export async function worker(
+  { urls, ip4, docker, plan, engine, probe, transfers },
+  emit,
+) {
   const { chromium } = engine ?? (await import("playwright-core"));
   const { hostname, origin } = new URL(urls[0]);
   const browser = await chromium.launch({
@@ -198,10 +201,47 @@ export async function worker({ urls, ip4, docker, plan, engine, probe }, emit) {
               }, probe.strategy);
             const client = await ctx.newCDPSession(page);
             await client.send("Network.enable");
-            client.on(
-              "Network.loadingFinished",
-              (e) => (bytes += e.encodedDataLength),
-            );
+            // PR diagnostics share the exact event and cutoff used by total bytes.
+            const pending = new Map(),
+              completed = [];
+            if (transfers) {
+              client.on("Network.requestWillBeSent", (e) => {
+                if (pending.size < 2000)
+                  pending.set(e.requestId, { start: e.timestamp });
+              });
+              client.on("Network.responseReceived", (e) => {
+                const item = pending.get(e.requestId);
+                if (!item) return;
+                try {
+                  const u = new URL(e.response.url);
+                  if (u.origin === origin && u.pathname.length <= 512) {
+                    item.path = u.pathname;
+                    item.type = e.type;
+                  }
+                } catch {
+                  /* Unattributed bytes remain in the total. */
+                }
+              });
+              client.on("Network.loadingFailed", (e) =>
+                pending.delete(e.requestId),
+              );
+            }
+            client.on("Network.loadingFinished", (e) => {
+              bytes += e.encodedDataLength;
+              if (!transfers) return;
+              const item = pending.get(e.requestId);
+              pending.delete(e.requestId);
+              if (item?.path && completed.length < 2000)
+                completed.push({
+                  path: item.path,
+                  type: item.type,
+                  bytes: e.encodedDataLength,
+                  ms: Math.max(
+                    0,
+                    Math.round((e.timestamp - item.start) * 1000),
+                  ),
+                });
+            });
             page.on("response", (res) => {
               if (res.status() >= 400) errors++;
             });
@@ -348,7 +388,14 @@ export async function worker({ urls, ip4, docker, plan, engine, probe }, emit) {
             emit({
               i,
               device,
-              metrics: { ...metrics, errors, blocked, requests, bytes },
+              metrics: {
+                ...metrics,
+                errors,
+                blocked,
+                requests,
+                bytes,
+                ...(transfers ? { completed } : {}),
+              },
             });
           } catch (e) {
             emit({
