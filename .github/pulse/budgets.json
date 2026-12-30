@@ -1,0 +1,11 @@
+{
+  "mode": "advisory",
+  "rules": {
+    "lcp": { "growth": 500, "severity": "critical" },
+    "cls": { "growth": 0.05, "severity": "critical" },
+    "jsBytes": { "growth": 65536, "severity": "critical" },
+    "cssBytes": { "growth": 32768, "severity": "warning" },
+    "imageBytes": { "growth": 204800, "severity": "warning" },
+    "newBlockers": { "max": 0, "severity": "warning" }
+  }
+}
