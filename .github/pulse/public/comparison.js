@@ -49,7 +49,10 @@ export function comparePages(before, after, device) {
       if (!x || !y) return { name, key, unit, x, y, status: "gap" };
       const delta = +(y.mid - x.mid).toFixed(8);
       const limit = Math.max(floor, x.mid * ratio);
-      const overlap = x.max >= y.min && y.max >= x.min;
+      // Small transfer differences can separate otherwise matching samples.
+      // Keep the original values and require the usual spread or median shift.
+      const tolerance = key === "bytes" ? 1024 : 0;
+      const overlap = Math.max(y.min - x.max, x.min - y.max) <= tolerance;
       const noisy =
         overlap &&
         (Math.max(x.max - x.min, y.max - y.min) >= limit ||
