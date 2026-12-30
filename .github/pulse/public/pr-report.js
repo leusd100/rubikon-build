@@ -233,6 +233,7 @@ export function validateReport(report) {
     !/^\d+(?:\.\d+){1,4}$/.test(report.chromium)
   )
     fail();
+  let mediaTrials = 0;
   const seen = new Set();
   for (const row of report.routes) {
     if (
@@ -262,7 +263,12 @@ export function validateReport(report) {
               fail();
         }
       }
-    if (row.resources !== undefined) checkResources(row, report.count);
+    if (row.resources !== undefined) {
+      checkResources(row, report.count);
+      for (const items of Object.values(row.resources))
+        for (const item of items ?? [])
+          if (item.experiment && ++mediaTrials > 2) fail();
+    }
   }
   if (report.policy !== undefined) checkedPolicy(report.policy);
   checkedPlan(report);

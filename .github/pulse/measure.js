@@ -50,6 +50,10 @@ export async function worker(
               errors = 0,
               requests = 0,
               bytes = 0;
+            let mediaDeadline,
+              mediaResponses = 0,
+              released = 0;
+            const media = probe?.kind === "Media";
             let hits = 0,
               targetURL;
             let page;
@@ -129,16 +133,36 @@ export async function worker(
                 }
               }
               if (probe && new URL(req.url()).pathname === probe.path) {
+                if (media && hits && targetURL !== req.url()) errors++;
                 hits++;
                 targetURL = req.url();
                 if (
                   req.resourceType() !==
-                    (probe.kind === "JS" ? "script" : "stylesheet") ||
+                    (media
+                      ? "media"
+                      : probe.kind === "JS"
+                        ? "script"
+                        : "stylesheet") ||
                   req.frame() !== page.mainFrame() ||
                   req.redirectedFrom()
                 )
                   errors++;
-                else if (probe.empty)
+                else if (media) {
+                  // All range requests share the same initial hold.
+                  mediaDeadline ??= performance.now() + probe.deferMs;
+                  const wait = mediaDeadline - performance.now();
+                  if (wait > 0)
+                    await new Promise((resolve) => setTimeout(resolve, wait));
+                  if (page.isClosed()) return;
+                  requests++;
+                  try {
+                    await route.continue();
+                    released++;
+                  } catch {
+                    errors++;
+                  }
+                  return;
+                } else if (probe.empty)
                   return route.fulfill({
                     status: 200,
                     contentType:
@@ -203,28 +227,38 @@ export async function worker(
             await client.send("Network.enable");
             // PR diagnostics share the exact event and cutoff used by total bytes.
             const pending = new Map(),
+              unfinished = [],
               completed = [];
+            function track(item, type, url) {
+              try {
+                const u = new URL(url);
+                if (u.origin === origin && u.pathname.length <= 512) {
+                  item.path = u.pathname;
+                  item.type = type;
+                }
+              } catch {
+                /* Ignore non-HTTP entries. */
+              }
+            }
             if (transfers) {
               client.on("Network.requestWillBeSent", (e) => {
-                if (pending.size < 2000)
-                  pending.set(e.requestId, { start: e.timestamp });
+                const item = { start: e.timestamp };
+                if (e.request?.url) track(item, e.type, e.request.url);
+                if (pending.size < 2000) pending.set(e.requestId, item);
               });
               client.on("Network.responseReceived", (e) => {
                 const item = pending.get(e.requestId);
-                if (!item) return;
-                try {
-                  const u = new URL(e.response.url);
-                  if (u.origin === origin && u.pathname.length <= 512) {
-                    item.path = u.pathname;
-                    item.type = e.type;
-                  }
-                } catch {
-                  /* Unattributed bytes remain in the total. */
-                }
+                if (item) track(item, e.type, e.response.url);
               });
-              client.on("Network.loadingFailed", (e) =>
-                pending.delete(e.requestId),
-              );
+              client.on("Network.loadingFailed", (e) => {
+                const item = pending.get(e.requestId);
+                if (item?.path && unfinished.length < 2000)
+                  unfinished.push({
+                    ...item,
+                    state: e.canceled ? "cancelled" : "failed",
+                  });
+                pending.delete(e.requestId);
+              });
             }
             client.on("Network.loadingFinished", (e) => {
               bytes += e.encodedDataLength;
@@ -243,6 +277,14 @@ export async function worker(
                 });
             });
             page.on("response", (res) => {
+              if (
+                media &&
+                res.url() === targetURL &&
+                res.request().resourceType() === "media"
+              ) {
+                if ([200, 206].includes(res.status())) mediaResponses++;
+                else errors++;
+              }
               if (res.status() >= 400) errors++;
             });
             await page.addInitScript(() => {
@@ -368,6 +410,7 @@ export async function worker(
               metrics.probe = {
                 hits,
                 targetURL,
+                ...(media ? { released, mediaResponses } : {}),
                 loaded: probe.strategy
                   ? await page.evaluate((href) => {
                       const tags = document.querySelectorAll(
@@ -394,7 +437,17 @@ export async function worker(
                 blocked,
                 requests,
                 bytes,
-                ...(transfers ? { completed } : {}),
+                ...(transfers
+                  ? {
+                      completed,
+                      unfinished: [
+                        ...unfinished,
+                        ...Array.from(pending.values())
+                          .filter((r) => r.path)
+                          .map((r) => ({ ...r, state: "pending" })),
+                      ],
+                    }
+                  : {}),
               },
             });
           } catch (e) {
