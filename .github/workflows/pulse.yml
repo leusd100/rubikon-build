@@ -8,15 +8,47 @@ concurrency:
   group: pulse-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
-  impact:
+  history:
     if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      history: ${{ steps.sync.outputs.history }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+      - name: Read previous Pulse reports
+        id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -f base/.github/pulse/sync-history.mjs ]]; then
+            node base/.github/pulse/sync-history.mjs
+          fi
+  impact:
+    needs: history
+    if: ${{ !cancelled() && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
-      PULSE_ROUTES: '["/", "/angary"]'
+      PULSE_SIMULATE_FIXES: 'true'
+      PULSE_VERIFY_CAUSES: 'true'
+      PULSE_IMPACT_MODE: observe
+      PULSE_ROUTES: '["/", "/angary", "/betonni-roboty", "/metalokonstruktsii", "/napryamky", "/pokrivelni-roboty", "/polityka-konfidentsiinosti", "/pro-nas", "/yak-pratsyuiemo", "/zernoskhovyshcha"]'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -42,6 +74,9 @@ jobs:
           done
           (cd base && pnpm exec playwright install --with-deps chromium)
       - name: Compare production builds
+        id: measure
+        env:
+          PULSE_CI_HISTORY: ${{ needs.history.outputs.history }}
         run: |
           set -euo pipefail
           (cd base && exec pnpm start --hostname 127.0.0.1 --port 4173) > "$RUNNER_TEMP/base.log" 2>&1 &
@@ -53,7 +88,6 @@ jobs:
             curl -fsS --max-time 10 --retry 15 --retry-delay 2 --retry-connrefused "http://127.0.0.1:$port/" -o /dev/null
           done
           runner=base/.github/pulse
-          if [[ ! -f "$runner/run.mjs" ]]; then runner=head/.github/pulse; fi
           node --input-type=module -e 'await (await import("./"+process.argv[1]+"/run.mjs")).main()' "$runner"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -61,3 +95,9 @@ jobs:
           path: pulse.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Pulse budget gate
+        if: steps.measure.outputs.pulse_block == 'true'
+        run: |
+          echo "::error::Pulse found a critical performance budget regression. See the job summary."
+          exit 1
