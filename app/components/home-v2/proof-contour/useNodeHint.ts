@@ -68,9 +68,9 @@ type Clear = Readonly<{ words: Box[]; rings: Box[]; seamName: Box[] }>;
 
 /** The first place clear of all; then one where «Схема ›» gives way; then one over another node's ring; else the one
  *  that covers least (crowded) */
-function choose(candidates: Place[], inFrame: Place[], { words, rings, seamName }: Clear) {
+function choose(candidates: Place[], inFrame: Place[], { words, rings, seamName }: Clear, air = AIR) {
   const fixed = [...words, ...rings];
-  const cover = (place: Place, others: Box[]) => others.reduce((sum, other) => sum + overlap(place.box, { left: other.left - AIR, right: other.right + AIR, top: other.top - AIR, bottom: other.bottom + AIR }), 0);
+  const cover = (place: Place, others: Box[]) => others.reduce((sum, other) => sum + overlap(place.box, { left: other.left - air, right: other.right + air, top: other.top - air, bottom: other.bottom + air }), 0);
   const clear = inFrame.find((place) => cover(place, [...fixed, ...seamName]) === 0);
   if (clear) return { chosen: clear, yieldName: false, overRing: false, crowded: false };
   const yielding = inFrame.find((place) => cover(place, fixed) === 0);
@@ -108,6 +108,7 @@ export function useNodeHint(stageRef: RefObject<HTMLDivElement | null>, hintRef:
         seamName: boxes('.hv2-contour-seamtags > span:last-child'),
       };
       // the line's size in one line and in two
+      delete hint.dataset.compact;
       const sizes = ([1, 2] as const).map((lines) => {
         hint.dataset.lines = String(lines);
         return { lines, width: button.offsetWidth, height: button.offsetHeight };
@@ -122,7 +123,19 @@ export function useNodeHint(stageRef: RefObject<HTMLDivElement | null>, hintRef:
       // (the shorter run only once every place at the usual runs is crowded: LEADS_TIGHT)
       if (best.crowded) {
         const tight = placed(LEADS_TIGHT);
-        if (!tight.crowded) best = tight;
+        // At tablet widths Firefox includes the SVG stroke in the ring bounds. The normal
+        // leads can all miss the frame. Prefer a crowded hint inside it to a clipped one.
+        if (!tight.crowded || (!fits(best.chosen) && fits(tight.chosen))) best = tight;
+      }
+      // A narrow drawing can leave only a small gap between the stamp and the
+      // truss label. Measure the compact two-line version before accepting overlap.
+      if (best.crowded) {
+        hint.dataset.compact = '';
+        hint.dataset.lines = '2';
+        const compact = candidatesOf(ringAt, [{ lines: 2, width: button.offsetWidth, height: button.offsetHeight }], LEADS_TIGHT);
+        const inset = choose(compact, compact.filter(fits), clear, 1);
+        if (inset.crowded) delete hint.dataset.compact;
+        else best = inset;
       }
       const { chosen, yieldName, overRing, crowded } = best;
       hint.dataset.lines = String(chosen.lines);
