@@ -122,7 +122,9 @@ export function useNodeHint(stageRef: RefObject<HTMLDivElement | null>, hintRef:
       // (the shorter run only once every place at the usual runs is crowded: LEADS_TIGHT)
       if (best.crowded) {
         const tight = placed(LEADS_TIGHT);
-        if (!tight.crowded) best = tight;
+        // At tablet widths Firefox includes the SVG stroke in the ring bounds. The normal
+        // leads can all miss the frame. Prefer a crowded hint inside it to a clipped one.
+        if (!tight.crowded || (!fits(best.chosen) && fits(tight.chosen))) best = tight;
       }
       const { chosen, yieldName, overRing, crowded } = best;
       hint.dataset.lines = String(chosen.lines);

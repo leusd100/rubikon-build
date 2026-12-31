@@ -320,6 +320,26 @@ test.describe('fit', () => {
     }
   });
 
+  test('the whole node Г hint fits inside the clipped drawing at tablet width', async ({ page }, testInfo) => {
+    test.skip(!KEYBOARD_PROJECTS.includes(testInfo.project.name), 'tablet viewport with a pointer');
+    await skipBanner(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await open(page, '/');
+    const stage = page.locator('#real-object .hv2-contour-stage');
+    await stage.scrollIntoViewIfNeeded();
+    const hint = stage.locator('.hv2-contour-node-hint-button');
+    await expect(hint).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await settle(page);
+    const bounds = await hint.evaluate((button) => {
+      const frame = button.closest('.hv2-contour-stage')!.getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      return [box.left - frame.left, frame.right - box.right, box.top - frame.top, frame.bottom - box.bottom];
+    });
+    expect(Math.min(...bounds)).toBeGreaterThanOrEqual(0);
+  });
+
   test('on a 1250 × 613 window the X-Ray photo and its title block’s way on to a brief are seen together under the header', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop-chromium', 'each test sets its own windows');
     await skipBanner(page);
