@@ -1719,6 +1719,9 @@ main[data-home="v2"] :is(.hv2-contour-node-hint-button, .hv2-contour-node-strip-
 main[data-home="v2"] :is(.hv2-contour-node-hint-button, .hv2-contour-node-strip-button):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 /* (until useNodeHint has measured it, the photo's corner: it is placed before the first paint it is shown in) */
 main[data-home="v2"] .hv2-contour-node-hint-button { position: absolute; top: var(--hint-y, 12px); left: var(--hint-x, 12px); pointer-events: auto; }
+/* useNodeHint measures both sizes in the same frame. Even a .01ms transition on inherited type returns stale widths. */
+main[data-home="v2"] .hv2-contour-node-hint-button span { transition-property: none; }
+main[data-home="v2"] .hv2-contour-node-hint[data-compact] .hv2-contour-node-hint-button { gap: 5px; padding: 1px 7px 1px 4px; font-size: 12px; line-height: 1.16; }
 /* two lines where the room beside the ring is narrow */
 main[data-home="v2"] .hv2-contour-node-hint[data-lines="2"] [data-part="2"] { display: block; }
 main[data-home="v2"] :is(.hv2-contour-node-hint-button, .hv2-contour-node-strip-button) .hv2-contour-node-letter { flex: none; font: 700 12px/1 var(--font-condensed), sans-serif; }

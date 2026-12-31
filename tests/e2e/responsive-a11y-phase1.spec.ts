@@ -338,6 +338,7 @@ test.describe('fit', () => {
       return [box.left - frame.left, frame.right - box.right, box.top - frame.top, frame.bottom - box.bottom];
     });
     expect(Math.min(...bounds)).toBeGreaterThanOrEqual(0);
+    await expect(stage.locator('.hv2-contour-node-hint')).not.toHaveAttribute('data-crowded', /.*/);
   });
 
   test('on a 1250 × 613 window the X-Ray photo and its title block’s way on to a brief are seen together under the header', async ({ page }, testInfo) => {
