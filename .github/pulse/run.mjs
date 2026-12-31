@@ -1,13 +1,21 @@
 import { createHash } from "node:crypto";
 import {
   resourceFile,
+  resourceGroups,
+  mediaDelay,
+  mediaVerdict,
   resourceLimit,
   resourceStats,
   resourceTypes,
 } from "./public/resource.js";
 import defaults from "./budgets.json" with { type: "json" };
 import { planRoutes, planWithHistory, baseHistory } from "./impact-plan.mjs";
-import { appendFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  writeFileSync,
+  lstatSync,
+  readFileSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { plan } from "./series.js";
 import { worker } from "./measure.js";
@@ -81,8 +89,86 @@ function assetSeries({ base, head }, count, sites, entry, device) {
     variableBlockers: additions.some((paths) => paths.length !== stable.length),
   };
 }
+// Match build artifacts locally. Never persist their contents or digests.
+export function buildDigests(root = ".") {
+  const cache = new Map();
+  let remaining = 64 * 1024 * 1024;
+  return (side, path) => {
+    if (
+      !["base", "head"].includes(side) ||
+      !/^\/_next\/static\/chunks\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.m?js$/.test(
+        path,
+      )
+    )
+      return null;
+    const key = side + path;
+    if (cache.has(key)) return cache.get(key);
+    let file = root;
+    cache.set(key, null);
+    try {
+      for (const part of [side, ".next", ...path.slice(7).split("/")]) {
+        file += "/" + part;
+        if (lstatSync(file).isSymbolicLink()) return null;
+      }
+      const stat = lstatSync(file);
+      if (
+        !stat.isFile() ||
+        !stat.size ||
+        stat.size > Math.min(remaining, 8 * 1024 * 1024)
+      )
+        return null;
+      remaining -= stat.size;
+      const digest = createHash("sha256")
+        .update(readFileSync(file))
+        .digest("hex");
+      cache.set(key, digest);
+      return digest;
+    } catch {
+      return null;
+    }
+  };
+}
+function matchScripts(groups, count, digest) {
+  const matches = new Map();
+  for (const [key, item] of groups) {
+    if (item.type !== "Script" || item.states) continue;
+    const path = key.slice(7);
+    for (const [side, offset] of [
+      ["base", 0],
+      ["head", count],
+    ]) {
+      if (!item.cells.slice(offset, offset + count).some(Boolean)) continue;
+      const hash = digest(side, path);
+      if (!hash) continue;
+      item.compared = true;
+      if (!matches.has(hash)) matches.set(hash, { base: [], head: [] });
+      matches.get(hash)[side].push(key);
+    }
+  }
+  for (const { base, head } of matches.values()) {
+    if (base.length !== 1 || head.length !== 1 || base[0] === head[0]) continue;
+    const before = groups.get(base[0]),
+      after = groups.get(head[0]);
+    if (
+      !before ||
+      !after ||
+      before.cells.slice(count).some(Boolean) ||
+      after.cells.slice(0, count).some(Boolean)
+    )
+      continue;
+    if (
+      !before.cells.slice(0, count).every(Boolean) ||
+      !after.cells.slice(count).every(Boolean)
+    )
+      continue;
+    after.beforeId = before.id;
+    if (before.file) after.beforeFile = before.file;
+    after.cells = before.cells.slice(0, count).concat(after.cells.slice(count));
+    groups.delete(base[0]);
+  }
+}
 // Only the runner sees pathnames. Query strings and fragments never enter the key.
-function resourceSeries(series, count, names) {
+function resourceSeries(series, count, names, digest) {
   if (series.length !== count * 2 || series.some((s) => !s)) return null;
   const groups = new Map();
   for (const [index, requests] of series.entries()) {
@@ -100,13 +186,21 @@ function resourceSeries(series, count, names) {
         });
       }
       const item = groups.get(key);
+      if (r.state) {
+        item.states ??= Array(count * 2).fill(null);
+        const prev = item.states[index];
+        item.states[index] = prev && prev !== r.state ? "mixed" : r.state;
+        continue;
+      }
       const cell = (item.cells[index] ??= [0, 0, 0]);
       cell[0] += r.bytes;
       cell[1] = Math.max(cell[1], r.ms);
       cell[2]++;
     }
   }
+  if (digest) matchScripts(groups, count, digest);
   return [...groups.values()]
+    .filter((item) => item.cells.some(Boolean))
     .map((item) => {
       const a = resourceStats(item.cells.slice(0, count)),
         b = resourceStats(item.cells.slice(count));
@@ -134,6 +228,8 @@ export async function measurePR(
   execute = worker,
   sites,
   names = false,
+  digest,
+  verifyMedia = false,
 ) {
   if (
     !paths.length ||
@@ -189,7 +285,7 @@ export async function measurePR(
             fields.every((k) => Number.isFinite(m[k]) && m[k] >= 0);
           network[i][device][side].push(
             valid && !m.blocked && !m.errors && Array.isArray(m.completed)
-              ? m.completed
+              ? m.completed.concat(m.unfinished ?? [])
               : null,
           );
           traces[i][device][side].push(
@@ -208,7 +304,12 @@ export async function measurePR(
     const entry = report.impactPlan?.entries.find((e) => e.path === row.path);
     for (const device of ["mobile", "desktop"]) {
       const { base, head } = network[i][device];
-      const items = resourceSeries([...base, ...head], meta.count, names);
+      const items = resourceSeries(
+        [...base, ...head],
+        meta.count,
+        names,
+        digest,
+      );
       if (items?.length) (row.resources ??= {})[device] = items;
     }
     if (entry) delete entry.matches;
@@ -225,10 +326,61 @@ export async function measurePR(
       ]),
     );
   });
+  if (verifyMedia) {
+    validateReport(report);
+    const candidates = [];
+    for (const group of resourceGroups(report)) {
+      const index = paths.indexOf(group.path);
+      const requests = network[index][group.device].head.flat();
+      for (const row of group.rows) {
+        if (row.type !== "Media" || !row.explains) continue;
+        const targets = new Set(
+          requests
+            .filter((r) => r.type === "Media")
+            .map((r) => r.path.split(/[?#]/)[0])
+            .filter(
+              (path) =>
+                /\.(mp4|webm)$/i.test(path) &&
+                createHash("sha256")
+                  .update("Media " + path)
+                  .digest("hex")
+                  .slice(0, 16) === row.id,
+            ),
+        );
+        if (targets.size !== 1) continue;
+        const item = report.routes[index].resources[group.device].find(
+          (r) => r.id === row.id,
+        );
+        candidates.push({
+          item,
+          path: group.path,
+          device: group.device,
+          target: [...targets][0],
+          spread: Math.max(row.base.spread, row.head.spread),
+        });
+      }
+    }
+    for (const c of candidates
+      .sort((a, b) => b.spread - a.spread)
+      .slice(0, 2)) {
+      try {
+        c.item.experiment = await experiment(
+          report,
+          c,
+          { kind: "Media", path: c.target },
+          engine,
+          execute,
+        );
+      } catch {
+        c.item.experiment = { reason: "incomplete" };
+      }
+    }
+  }
   return validateReport(report);
 }
 // Compare fresh head-only contexts. The target URL and screenshots never leave this function.
 async function experiment(report, cause, site, engine, execute) {
+  const media = site.kind === "Media";
   const control = [],
     empty = [];
   const config = plan(1);
@@ -246,7 +398,9 @@ async function experiment(report, cause, site, engine, execute) {
           docker: true,
           engine,
           plan: config,
-          probe: { ...site, empty: omit },
+          probe: media
+            ? { ...site, deferMs: omit ? mediaDelay : 0 }
+            : { ...site, empty: omit },
         },
         (event) => {
           if (event.version) version = event.version;
@@ -271,15 +425,35 @@ async function experiment(report, cause, site, engine, execute) {
       )
         return { reason: "incomplete" };
       const p = m.probe;
-      const resources = m.trace.resources.filter((r) => r.path === site.path);
-      if (
-        p.hits !== 1 ||
-        !p.targetURL ||
-        resources.length !== 1 ||
-        resources[0].kind !== site.kind ||
-        (!omit && !resources[0].blocking)
-      )
-        return { reason: "target" };
+      if (media) {
+        if (
+          !p.hits ||
+          p.released !== p.hits ||
+          !p.mediaResponses ||
+          !p.targetURL ||
+          new URL(p.targetURL).origin !== "http://127.0.0.1:4174" ||
+          new URL(p.targetURL).pathname !== site.path
+        )
+          return { reason: "target" };
+        if (
+          !Number.isFinite(m.cls) ||
+          m.cls < 0 ||
+          typeof p.text !== "string" ||
+          !Buffer.isBuffer(p.screen) ||
+          !p.screen.length
+        )
+          return { reason: "incomplete" };
+      } else {
+        const resources = m.trace.resources.filter((r) => r.path === site.path);
+        if (
+          p.hits !== 1 ||
+          !p.targetURL ||
+          resources.length !== 1 ||
+          resources[0].kind !== site.kind ||
+          (!omit && !resources[0].blocking)
+        )
+          return { reason: "target" };
+      }
       reference ??= m;
       if (reference.probe.targetURL !== p.targetURL)
         return { reason: "target" };
@@ -292,7 +466,9 @@ async function experiment(report, cause, site, engine, execute) {
       (omit ? empty : control).push(m.lcp);
     }
   }
-  return { control, empty };
+  return media
+    ? { control, delayed: empty, delay: mediaDelay }
+    : { control, empty };
 }
 
 export async function verifyCauses(report, sites, engine, execute = worker) {
@@ -472,7 +648,46 @@ export async function main() {
     worker,
     sites,
     env.PULSE_RESOURCE_NAMES === "true",
+    buildDigests(),
+    env.PULSE_VERIFY_MEDIA === "true",
   );
+  // Replay the two desktop hypotheses from #397 even if today's byte spread is stable.
+  // Keep forced trials separate from the automatically selected resources and CI gate.
+  if (env.PULSE_CHECK === "resource-pilot") {
+    const engine = await import("@playwright/test");
+    for (const [path, target] of [
+      ["/", "/media/about/blueprint-v4.mp4"],
+      ["/pro-nas", "/media/about/about-floor-plan-8725798-v3.mp4"],
+    ]) {
+      const id = createHash("sha256")
+        .update("Media " + target)
+        .digest("hex")
+        .slice(0, 16);
+      const route = report.routes.find((r) => r.path === path);
+      if (!route) continue;
+      let trial = route.resources?.desktop?.find(
+        (r) => r.id === id,
+      )?.experiment;
+      const source = trial ? "automatic" : "replay";
+      if (!trial) {
+        try {
+          trial = await experiment(
+            report,
+            { path, device: "desktop" },
+            { kind: "Media", path: target },
+            engine,
+            worker,
+          );
+        } catch {
+          trial = { reason: "incomplete" };
+        }
+      }
+      const line =
+        "Desktop · " + path + " · " + source + " · " + mediaVerdict(trial);
+      console.log(line);
+      appendFileSync(env.GITHUB_STEP_SUMMARY, line + "\n\n");
+    }
+  }
   if (env.PULSE_VERIFY_CAUSES === "true")
     await verifyCauses(report, sites, await import("@playwright/test"));
   if (env.PULSE_SIMULATE_FIXES === "true")

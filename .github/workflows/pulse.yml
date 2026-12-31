@@ -47,12 +47,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: ${{ fromJSON(github.head_ref == 'ci/pulse-resource-intelligence' && '["impact","resource-pilot"]' || '["impact"]') }}
+        check: ${{ fromJSON(github.head_ref == 'ci/pulse-media-lcp' && '["impact","resource-pilot"]' || '["impact"]') }}
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_NUMBER: ${{ github.event.pull_request.number }}
       PULSE_SIMULATE_FIXES: 'true'
+      PULSE_VERIFY_MEDIA: 'true'
       PULSE_VERIFY_CAUSES: 'true'
       PULSE_RESOURCE_NAMES: 'false'
       PULSE_IMPACT_MODE: observe
